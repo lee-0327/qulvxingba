@@ -4695,7 +4695,7 @@ body:has(.travel-nav) .status {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":21,"date":"2026-12-03","notes":["在支出明细批量选择相册照片，核对后补到已有支出。","可用已配置的 AI 图片识别建议匹配，也可以自己选择对应账目。"]}</script>
+  <script type="application/json" id="app-release">{"version":22,"date":"2026-12-03","notes":["在支出明细批量选择相册照片，核对后补到已有支出。","可用已配置的 AI 图片识别建议匹配，也可以自己选择对应账目。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -10169,6 +10169,7 @@ body:has(.travel-nav) .status {
     try {
       sync(session);
       for (let index = 0; index < rows.length; index += scanGroup) {
+        if (recognizer.destination() !== destination) throw new Error("AI 接口已更改，请重新确认后再识别。");
         const group = rows.slice(index, index + scanGroup);
         tell(`正在识别 ${index + 1}–${index + group.length} / ${rows.length} 张照片…`);
         const results = await recognizer.scan(group.map(({image}) => image), {signal: controller.signal});
