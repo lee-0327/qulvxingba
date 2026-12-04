@@ -4490,7 +4490,7 @@ body:has(.travel-nav) .status {
       </div>
       <div class="top-actions">
         <button type="button" class="button quiet" data-action="switch" id="switch-button" hidden>切换账本</button>
-        <button type="button" class="button tonal" data-action="new-trip">新建旅行</button>
+        <button type="button" class="button tonal" data-action="new-trip" disabled>新建旅行</button>
       </div>
     </header>
     <p class="storage-error" role="alert" id="storage-error" hidden></p>
@@ -4704,7 +4704,7 @@ body:has(.travel-nav) .status {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":23,"date":"2026-12-04","notes":["AI 记账草稿会提示还需填写的项目。保存时如缺日期或垫付人，会定位到对应字段。","保存失败的原因显示在保存按钮旁边，草稿和凭证可继续编辑后再保存。"]}</script>
+  <script type="application/json" id="app-release">{"version":24,"date":"2026-12-04","notes":["账本和凭证改用容量更大的浏览器存储，原有资料会自动迁移。","AI 记账和补传凭证可继续保留照片，账本仍可离线使用和导出备份。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -4825,6 +4825,272 @@ body:has(.travel-nav) .status {
   }
 
   globalThis.TripLedger = Object.freeze({ parseAmount, parseQuickEntry, splitEven, summarize });
+})();
+
+;
+(() => {
+  "use strict";
+
+  const legacyKey = "qingji-trip-ledger-v1";
+  const databaseName = legacyKey;
+  const storeName = "state";
+  const recordKey = "ledger";
+  const sentinel = '{"migration":"indexeddb"}';
+  const signalKey = "qingji-trip-ledger-change-v1";
+  const listeners = new Set();
+  let initializing;
+  let database;
+  let mode;
+  let empty;
+  let validate;
+  let channel;
+
+  const legacyValue = () => globalThis.localStorage.getItem(legacyKey);
+
+  function storageError(message) {
+    const error = new Error(message);
+    error.name = "LedgerStorageError";
+    return error;
+  }
+
+  function missingLedger() {
+    return storageError("这个浏览器曾迁移账本，但暂时无法读取账本数据库。请在原来的浏览器窗口重试。");
+  }
+
+  function legacyConflict() {
+    return storageError("检测到旧版页面上的账本发生了变化。两份数据均已保留，请关闭其他旧版页面后重试。");
+  }
+
+  function legacyState(value) {
+    if (value === sentinel) throw missingLedger();
+    return validate(value === null ? empty() : JSON.parse(value));
+  }
+
+  function isUnavailable(error) {
+    return ["SecurityError", "NotSupportedError", "NotAllowedError", "InvalidStateError"].includes(error?.name);
+  }
+
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const factory = globalThis.indexedDB;
+      if (typeof factory?.open !== "function") {
+        reject(new DOMException("IndexedDB is unavailable", "NotSupportedError"));
+        return;
+      }
+      const request = factory.open(databaseName, 1);
+      let blocked = false;
+      request.onblocked = () => {
+        blocked = true;
+        reject(storageError("账本数据库正在其他窗口中使用。请关闭其他旅行账本页面后重试。"));
+      };
+      request.onupgradeneeded = () => {
+        if (blocked) request.transaction.abort();
+        else request.result.createObjectStore(storeName);
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const connection = request.result;
+        if (blocked || !connection.objectStoreNames.contains(storeName)) {
+          connection.close();
+          reject(missingLedger());
+          return;
+        }
+        connection.onversionchange = () => connection.close();
+        resolve(connection);
+      };
+    });
+  }
+
+  function transact(kind, visit) {
+    return new Promise((resolve, reject) => {
+      const transaction = kind === "readwrite"
+        ? database.transaction(storeName, kind, {durability: "strict"})
+        : database.transaction(storeName, kind);
+      const store = transaction.objectStore(storeName);
+      let result;
+      let failure;
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () => reject(failure ?? transaction.error ?? storageError("账本数据库操作没有完成，请重试。"));
+
+      const finish = (value) => { result = value; };
+      const put = (record) => store.put(record, recordKey);
+      const read = (callback) => {
+        const request = store.get(recordKey);
+        request.onsuccess = () => {
+          try {
+            callback(request.result);
+          } catch (error) {
+            failure = error;
+            transaction.abort();
+          }
+        };
+      };
+      read((record) => visit({record, put, read, finish}));
+    });
+  }
+
+  function ensureSentinel(value) {
+    if (value === sentinel) return;
+    if (value !== null) throw legacyConflict();
+    globalThis.localStorage.setItem(legacyKey, sentinel);
+  }
+
+  async function migrate() {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const ready = await transact("readwrite", ({record, put, finish}) => {
+        const value = legacyValue();
+        if (record && !record.pending) {
+          const state = validate(record.state);
+          ensureSentinel(value);
+          finish({state});
+          return;
+        }
+        if (value === sentinel) {
+          if (!record) throw missingLedger();
+          const state = validate(record.state);
+          put({state});
+          finish({state});
+          return;
+        }
+        if (value === null && record?.pending === "legacy") throw legacyConflict();
+        const state = legacyState(value);
+        const pending = value === null ? "empty" : "legacy";
+        if (record?.pending !== pending || JSON.stringify(record.state) !== JSON.stringify(state)) {
+          put({state, pending});
+          return;
+        }
+        // A prior transaction already committed this copy before we free legacy storage.
+        if (legacyValue() !== value) return;
+        globalThis.localStorage.setItem(legacyKey, sentinel);
+        put({state});
+        finish({state});
+      });
+      if (ready) return ready.state;
+    }
+    throw legacyConflict();
+  }
+
+  async function initialize() {
+    if (!database) {
+      try {
+        database = await openDatabase();
+      } catch (error) {
+        if (!isUnavailable(error)) throw error;
+        const state = legacyState(legacyValue());
+        mode = "legacy";
+        return state;
+      }
+    }
+    const state = await migrate();
+    mode = "indexeddb";
+    return state;
+  }
+
+  async function init({empty: emptyState, validate: validateState}) {
+    if (mode) return read();
+    if (!initializing) {
+      empty = emptyState;
+      validate = validateState;
+      initializing = initialize().finally(() => { initializing = undefined; });
+    }
+    return initializing;
+  }
+
+  async function waitForInit() {
+    if (initializing) await initializing;
+    if (!mode) throw storageError("账本还没载入，请关闭这个窗口后重试。");
+  }
+
+  function readCanonical(record) {
+    if (!record || record.pending) throw missingLedger();
+    const state = validate(record.state);
+    ensureSentinel(legacyValue());
+    return state;
+  }
+
+  async function read() {
+    await waitForInit();
+    if (mode === "legacy") return legacyState(legacyValue());
+    return transact("readonly", ({record, finish}) => finish(readCanonical(record)));
+  }
+
+  function apply(mutate, state) {
+    const outcome = mutate(state);
+    if (typeof outcome?.then === "function") {
+      Promise.resolve(outcome).catch(() => {});
+      throw new TypeError("Ledger changes must be synchronous.");
+    }
+    return outcome !== false;
+  }
+
+  function observersChanged() {
+    for (const listener of listeners) listener();
+  }
+
+  function storageChanged(event) {
+    if (event.key === null || event.key === legacyKey || event.key === signalKey) observersChanged();
+  }
+
+  function connectChannel() {
+    if (channel || typeof globalThis.BroadcastChannel !== "function") return;
+    try {
+      channel = new BroadcastChannel(databaseName);
+      channel.onmessage = (event) => {
+        if (event.data === "changed") observersChanged();
+      };
+    } catch { /* Storage events can signal tabs without BroadcastChannel. */ }
+  }
+
+  function announce() {
+    connectChannel();
+    if (channel) {
+      try {
+        channel.postMessage("changed");
+        return;
+      } catch { /* Send a storage event instead. */ }
+    }
+    try {
+      globalThis.localStorage.setItem(signalKey, `${Date.now()}-${Math.random()}`);
+    } catch { /* The database commit has already succeeded. */ }
+  }
+
+  async function update(mutate) {
+    await waitForInit();
+    if (mode === "legacy") {
+      const value = legacyValue();
+      const state = legacyState(value);
+      if (!apply(mutate, state)) return {changed: false, state: legacyState(legacyValue())};
+      const next = validate(state);
+      const serialized = JSON.stringify(next);
+      if (legacyValue() !== value) throw legacyConflict();
+      globalThis.localStorage.setItem(legacyKey, serialized);
+      return {changed: true, state: next};
+    }
+    const result = await transact("readwrite", ({record, put, read, finish}) => {
+      const state = readCanonical(record);
+      if (!apply(mutate, state)) {
+        read((current) => finish({changed: false, state: readCanonical(current)}));
+        return;
+      }
+      const next = validate(state);
+      put({state: next});
+      finish({changed: true, state: next});
+    });
+    if (result.changed) announce();
+    return result;
+  }
+
+  function subscribe(listener) {
+    if (!listeners.size) globalThis.addEventListener("storage", storageChanged);
+    listeners.add(listener);
+    connectChannel();
+    return () => {
+      listeners.delete(listener);
+      if (!listeners.size) globalThis.removeEventListener("storage", storageChanged);
+    };
+  }
+
+  globalThis.TravelLedgerStorage = Object.freeze({init, read, update, subscribe});
 })();
 
 ;
@@ -5244,7 +5510,9 @@ body:has(.travel-nav) .status {
 
   function bindCloseButtons(dialog) {
     for (const button of dialog.querySelectorAll("[data-plan-close]")) {
-      button.addEventListener("click", () => dialog.close());
+      button.addEventListener("click", () => {
+        if (!button.disabled) dialog.close();
+      });
     }
   }
 
@@ -5344,10 +5612,13 @@ body:has(.travel-nav) .status {
     bindCloseButtons(sheet);
     sheet.querySelector("form").addEventListener("submit", (event) => {
       event.preventDefault();
-      savePlan(sheet);
+      void savePlan(sheet);
     });
-    sheet.querySelector("#plan-delete").addEventListener("click", () => deletePlan(sheet));
+    sheet.querySelector("#plan-delete").addEventListener("click", () => { void deletePlan(sheet); });
     sheet.querySelector("#plan-restaurant").addEventListener("change", () => applyRestaurant(sheet));
+    sheet.addEventListener("cancel", (event) => {
+      if (editor?.pending) event.preventDefault();
+    });
     return sheet;
   }
 
@@ -5376,9 +5647,9 @@ body:has(.travel-nav) .status {
     }
     const restaurant = restaurantOf(trip, item?.restaurantId || restaurantId);
     const sheet = ensureEditor();
-    if (sheet.open) return false;
+    if (sheet.open || editor?.pending) return false;
 
-    editor = {ctx, tripId: trip.id, id, fromDraft: Boolean(draft), restaurantId: restaurant?.id};
+    editor = {ctx, tripId: trip.id, id, fromDraft: Boolean(draft), restaurantId: restaurant?.id, pending: false};
     const restaurants = restaurantsOf(trip);
     const {escapeHtml} = ctx;
     const select = sheet.querySelector("#plan-restaurant");
@@ -5415,14 +5686,36 @@ body:has(.travel-nav) .status {
     return true;
   }
 
-  function showPlanError(sheet, message) {
+  function showPlanError(sheet, message = "") {
     const error = sheet.querySelector("#plan-error");
     error.textContent = message;
-    error.hidden = false;
+    error.hidden = !message;
   }
 
-  function savePlan(sheet) {
-    const {ctx, tripId, id, fromDraft} = editor;
+  async function updatePlan(sheet, session, change, failureMessage) {
+    const error = sheet.querySelector("#plan-error");
+    const controls = sheet.querySelectorAll(":is(button, input, select, textarea):not(:disabled)");
+    session.pending = true;
+    sheet.setAttribute("aria-busy", "true");
+    for (const control of controls) control.disabled = true;
+    showPlanError(sheet);
+    try {
+      if (await session.ctx.update(session.tripId, change, error)) return true;
+    } catch {
+      // The ledger adapter normally reports its own write failure.
+    } finally {
+      session.pending = false;
+      sheet.removeAttribute("aria-busy");
+      for (const control of controls) control.disabled = false;
+    }
+    if (error.hidden && sheet.open) showPlanError(sheet, failureMessage);
+    return false;
+  }
+
+  async function savePlan(sheet) {
+    const session = editor;
+    if (!sheet.open || !session || session.pending) return;
+    const {ctx, tripId, id, fromDraft} = session;
     const value = (field) => sheet.querySelector(`#plan-${field}`).value.trim();
     const title = value("title");
     const date = value("date");
@@ -5435,19 +5728,24 @@ body:has(.travel-nav) .status {
 
     const restaurantId = value("restaurant");
     const plan = {id: id || ctx.uid(), title, date, time: value("time"), kind: value("kind"), place, notes};
-    const success = ctx.update(tripId, (trip) => {
+    let focusDate = false;
+    const success = await updatePlan(sheet, session, (trip) => {
       const entries = plansOf(trip);
       const original = id ? entries.find((entry) => entry.id === id) : undefined;
       if (id && !original) throw new ctx.LedgerChangeError("这条安排已删除，请重新添加。");
       const range = ctx.tripDates(trip);
       if (date !== original?.date && !withinTripDates(date, range)) {
-        sheet.querySelector("#plan-date").focus();
+        focusDate = true;
         throw new ctx.LedgerChangeError(`请选择 ${range.startDate} 至 ${range.endDate} 之间的日期。`);
       }
       if (restaurantOf(trip, restaurantId)) plan.restaurantId = restaurantId;
       trip.itinerary = id ? entries.map((entry) => entry.id === id ? plan : entry) : [...entries, plan];
-    }, sheet.querySelector("#plan-error"));
-    if (!success) return;
+    }, "暂时无法保存这条安排，请再试一次。");
+    if (!sheet.open || editor !== session) return;
+    if (!success) {
+      if (focusDate) sheet.querySelector("#plan-date").focus();
+      return;
+    }
     unfoldDay(tripId, date);
     sheet.close();
     if (!fromDraft && selectedDates.has(tripId)) selectDate(ctx, tripId, date);
@@ -5455,10 +5753,18 @@ body:has(.travel-nav) .status {
     ctx.notify(id ? "安排已更新" : "已加入行程");
   }
 
-  function deletePlan(sheet) {
-    const {ctx, tripId, id} = editor;
+  async function deletePlan(sheet) {
+    const session = editor;
+    if (!sheet.open || !session || session.pending) return;
+    const {ctx, id} = session;
     if (!id || !confirm("删除这条行程安排？")) return;
-    if (!ctx.update(tripId, (trip) => { trip.itinerary = plansOf(trip).filter((entry) => entry.id !== id); })) return;
+    const deleted = await updatePlan(sheet, session, (trip) => {
+      const entries = plansOf(trip);
+      const next = entries.filter((entry) => entry.id !== id);
+      if (next.length === entries.length) throw new ctx.LedgerChangeError("这条安排已删除。");
+      trip.itinerary = next;
+    }, "暂时无法删除这条安排，请再试一次。");
+    if (!deleted || !sheet.open || editor !== session) return;
     sheet.close();
     ctx.notify("安排已删除");
   }
@@ -5581,6 +5887,7 @@ body:has(.travel-nav) .status {
   let filterTripId;
   let sheet;
   let editor;
+  const pendingVisits = new Set();
 
   function linkedItinerary(trip, id) {
     return (trip.itinerary ?? []).filter((item) => item.restaurantId === id);
@@ -5665,6 +5972,7 @@ body:has(.travel-nav) .status {
   }
 
   function closeEditor() {
+    if (editor.pending) return;
     if (!editor.dirty || globalThis.confirm('关闭后，这次填写的内容不会保存。要关闭吗？')) {
       sheet.close();
     }
@@ -5722,13 +6030,14 @@ body:has(.travel-nav) .status {
         sheet.querySelector('.food-delete-confirm').hidden = true;
         sheet.querySelector('[data-food-delete]').focus();
       }
-      if (button?.hasAttribute('data-food-confirm-delete')) deleteRestaurant();
+      if (button?.hasAttribute('data-food-confirm-delete')) void deleteRestaurant();
     });
   }
 
   function openEditor(trip, restaurant, ctx, draft) {
     if (!sheet) buildSheet();
-    editor = { tripId: trip.id, id: restaurant?.id, ctx, dirty: false };
+    if (sheet.open || editor?.pending) return false;
+    editor = { tripId: trip.id, id: restaurant?.id, ctx, dirty: false, pending: false };
     sheet.querySelector('h2').textContent = restaurant ? '编辑餐馆' : draft ? '核对餐馆草稿' : '加餐馆';
     const form = sheet.querySelector('form');
     const values = restaurant ?? draft ?? {};
@@ -5736,20 +6045,41 @@ body:has(.travel-nav) .status {
     sheet.querySelector('[data-food-delete]').hidden = !restaurant;
     sheet.querySelector('.food-delete-confirm').hidden = true;
     showError();
-    if (!sheet.open) sheet.showModal();
+    sheet.showModal();
     form.elements.namedItem('name').focus();
+    return true;
   }
 
   function open(ctx, draft) {
     const trip = ctx.getTrip();
-    if (!trip || sheet?.open) return false;
-    openEditor(trip, null, ctx, draft);
-    return true;
+    return Boolean(trip) && openEditor(trip, null, ctx, draft);
   }
 
-  function saveEditor(event) {
+  async function updateEditor(session, apply, failureMessage) {
+    const error = sheet.querySelector('#food-error');
+    const controls = sheet.querySelectorAll(':is(button, input, textarea):not(:disabled)');
+    session.pending = true;
+    sheet.setAttribute('aria-busy', 'true');
+    for (const control of controls) control.disabled = true;
+    showError();
+    try {
+      if (await session.ctx.update(session.tripId, apply, error)) return true;
+    } catch {
+      // The ledger adapter normally reports its own write failure.
+    } finally {
+      session.pending = false;
+      sheet.removeAttribute('aria-busy');
+      for (const control of controls) control.disabled = false;
+    }
+    if (error.hidden && sheet.open) showError(failureMessage);
+    return false;
+  }
+
+  async function saveEditor(event) {
     event.preventDefault();
-    const { ctx, tripId, id } = editor;
+    const session = editor;
+    if (!sheet.open || !session || session.pending) return;
+    const { ctx, id } = session;
     const form = event.currentTarget;
     const values = {};
     for (const [name, label, limit] of fields) {
@@ -5774,22 +6104,18 @@ body:has(.travel-nav) .status {
     const previous = filter;
     if (!id) filter = 'all';
     const savedId = id ?? ctx.uid();
-    let found = !id;
-    const saved = ctx.update(tripId, (trip) => {
+    const saved = await updateEditor(session, (trip) => {
       if (!id) {
         (trip.restaurants ??= []).unshift({ id: savedId, ...values });
         return;
       }
       const restaurant = (trip.restaurants ?? []).find((item) => item.id === id);
-      if (restaurant) {
-        Object.assign(restaurant, values);
-        found = true;
-      }
-    }, sheet.querySelector('#food-error'));
-    if (!saved || !found) {
+      if (!restaurant) throw new ctx.LedgerChangeError('这家餐馆已被移除。可以关闭后重新收藏。');
+      Object.assign(restaurant, values);
+    }, '暂时无法保存，请再试一次。');
+    if (!sheet.open || editor !== session) return;
+    if (!saved) {
       filter = previous;
-      if (saved) showError('这家餐馆已被移除。可以关闭后重新收藏。');
-      else if (sheet.querySelector('#food-error').hidden) showError('暂时无法保存，请再试一次。');
       return;
     }
     sheet.close();
@@ -5804,6 +6130,7 @@ body:has(.travel-nav) .status {
   }
 
   function confirmDelete() {
+    if (editor.pending) return;
     const trip = editor.ctx.getTrip();
     if (trip?.id === editor.tripId && linkedItinerary(trip, editor.id).length) {
       showError(plannedDeleteMessage());
@@ -5813,21 +6140,42 @@ body:has(.travel-nav) .status {
     sheet.querySelector('[data-food-keep]').focus();
   }
 
-  function deleteRestaurant() {
-    const { ctx, tripId, id } = editor;
-    let stillPlanned = false;
-    const saved = ctx.update(tripId, (trip) => {
-      stillPlanned = linkedItinerary(trip, id).length > 0;
-      if (!stillPlanned) trip.restaurants = (trip.restaurants ?? []).filter((item) => item.id !== id);
-    }, sheet.querySelector('#food-error'));
-    if (!saved || stillPlanned) {
-      if (stillPlanned) showError(plannedDeleteMessage());
-      else if (sheet.querySelector('#food-error').hidden) showError('暂时无法删除，请再试一次。');
-      return;
-    }
+  async function deleteRestaurant() {
+    const session = editor;
+    if (!sheet.open || !session?.id || session.pending) return;
+    const { ctx, id } = session;
+    const saved = await updateEditor(session, (trip) => {
+      if (linkedItinerary(trip, id).length) throw new ctx.LedgerChangeError(plannedDeleteMessage());
+      const restaurants = trip.restaurants ?? [];
+      const next = restaurants.filter((item) => item.id !== id);
+      if (next.length === restaurants.length) throw new ctx.LedgerChangeError('这家餐馆已被移除。');
+      trip.restaurants = next;
+    }, '暂时无法删除，请再试一次。');
+    if (!saved || !sheet.open || editor !== session) return;
     sheet.close();
     document.querySelector('[data-action="food-new"]')?.focus();
     ctx.notify('已删除餐馆');
+  }
+
+  async function toggleVisited(tripId, restaurant, button, ctx) {
+    const key = `${tripId}\0${restaurant.id}`;
+    if (pendingVisits.has(key)) return;
+    pendingVisits.add(key);
+    button.disabled = true;
+    const next = !restaurant.visited;
+    try {
+      const saved = await ctx.update(tripId, (current) => {
+        const item = (current.restaurants ?? []).find((entry) => entry.id === restaurant.id);
+        if (!item) throw new ctx.LedgerChangeError('这家餐馆已被移除。');
+        item.visited = next;
+      });
+      if (saved) ctx.notify(next ? '已标为吃过' : '已撤销吃过标记');
+    } catch {
+      ctx.notify('暂时无法更新用餐状态，请再试一次。');
+    } finally {
+      button.disabled = false;
+      pendingVisits.delete(key);
+    }
   }
 
   function handle(action, button, ctx) {
@@ -5862,13 +6210,7 @@ body:has(.travel-nav) .status {
         restaurantId: restaurant.id, ...(itinerary ? { itineraryId: itinerary.id } : {}),
       });
     }
-    if (action === 'food-visited') {
-      const next = !restaurant.visited;
-      if (ctx.update(trip.id, (current) => {
-        const item = (current.restaurants ?? []).find((entry) => entry.id === restaurant.id);
-        if (item) item.visited = next;
-      })) ctx.notify(next ? '已标为吃过' : '已撤销吃过标记');
-    }
+    if (action === 'food-visited') void toggleVisited(trip.id, restaurant, button, ctx);
     return true;
   }
 
@@ -6436,14 +6778,14 @@ body:has(.travel-nav) .status {
 
   const format = "qingji-trip-backup";
   const schemaVersion = 1;
-  const maxBytes = 16 * 1024 * 1024;
+  const maxBytes = 64 * 1024 * 1024;
   const maxExpenseCents = 99_999_999_999;
   const badData = "备份数据不完整或已损坏，请重新导出备份。";
   const badDates = "备份中的日期无效，请重新导出备份。";
   const badMembers = "备份中的同行人或分摊关系无效，请重新导出备份。";
   const badCover = "备份中的封面照片无效，请重新导出备份。";
   const badReceipts = "备份中的支出凭证照片无效，请重新导出备份。";
-  const tooLarge = "备份文件超过 16 MB，暂时无法处理。";
+  const tooLarge = "备份文件超过 64 MB，暂时无法处理。";
 
   function check(condition, message = badData) {
     if (!condition) throw new Error(message);
@@ -8742,6 +9084,8 @@ body:has(.travel-nav) .status {
   let approvedConfig;
   let connectionGeneration = 0;
   let request;
+  let savingAutomatically = false;
+  let ledgerAction = false;
   let recognition;
   let recording;
   let preparing = false;
@@ -8843,6 +9187,26 @@ body:has(.travel-nav) .status {
     return {expense, saved: Boolean(expense) || active.saved.has(action), removed: Boolean(automatic && !expense)};
   }
 
+  function ledgerBusy() {
+    return Boolean(request) || preparing || ledgerAction;
+  }
+
+  async function runLedgerAction(conversation, failure, action) {
+    if (!host || active !== conversation || ledgerBusy()) return;
+    const container = host;
+    const isCurrent = () => host === container && active === conversation;
+    ledgerAction = true;
+    sync();
+    try {
+      await action(isCurrent);
+    } catch {
+      if (isCurrent()) status("ai-status", failure, {error: true});
+    } finally {
+      ledgerAction = false;
+      sync();
+    }
+  }
+
   function addDraft(parent, entry, action) {
     const card = document.createElement("div");
     card.className = "ai-draft";
@@ -8867,32 +9231,36 @@ body:has(.travel-nav) .status {
     if (!saved) {
       const review = addText(card, "button tonal", removed ? "重新核对" : "核对并记下", "button");
       review.type = "button";
+      review.dataset.aiLedgerAction = "";
+      review.disabled = ledgerBusy();
+      const conversation = active;
       const ref = action.kind === "expense" && entry.receiptRefs?.find(({index}) => entry.actions[index] === action);
-      review.addEventListener("click", async () => {
-        const conversation = active;
-        stopSpeech();
-        review.disabled = Boolean(ref);
-        try {
+      review.addEventListener("click", () => {
+        runLedgerAction(conversation, "暂时无法打开这条草稿。请重试。", async (isCurrent) => {
+          stopSpeech();
           const receipt = ref ? await historyStore.readReceipt(conversation.trip.id, ref.id) : null;
-          if (!host || active !== conversation || !conversation.history.includes(entry)) return;
+          if (!isCurrent() || !conversation.history.includes(entry) || conversation.saved.has(action)) return;
           if (ref && !receipt) status("ai-status", "这张截图凭证已无法读取，可在核对支出时手动添加。");
-          conversation.review(action, () => {
+          if (document.activeElement === text) text.blur();
+          await conversation.review(action, () => {
             conversation.saved.add(action);
             persist(conversation);
             if (host && active === conversation) renderConversation({preserveScroll: true});
-          }, {receipt});
-        } finally {
-          review.disabled = false;
-        }
+          }, {receipt, isCurrent});
+        });
       });
     } else if (expense && typeof active.editSavedExpense === "function") {
       const edit = addText(card, "button tonal", "修改", "button");
       edit.type = "button";
+      edit.dataset.aiLedgerAction = "";
+      edit.disabled = ledgerBusy();
       const conversation = active;
       edit.addEventListener("click", () => {
-        if (!host || active !== conversation || request || preparing) return;
-        stopSpeech();
-        conversation.editSavedExpense(conversation.trip.id, expense.id);
+        runLedgerAction(conversation, "暂时无法打开这笔支出。请重试。", async (isCurrent) => {
+          stopSpeech();
+          if (document.activeElement === text) text.blur();
+          await conversation.editSavedExpense(conversation.trip.id, expense.id, {isCurrent});
+        });
       });
     }
     parent.append(card);
@@ -8909,16 +9277,23 @@ body:has(.travel-nav) .status {
     const undo = addText(banner, "button quiet", "撤销", "button");
     undo.type = "button";
     undo.dataset.aiUndo = "";
-    undo.disabled = Boolean(request) || preparing;
+    undo.dataset.aiLedgerAction = "";
+    undo.disabled = ledgerBusy();
     const conversation = active;
     undo.addEventListener("click", () => {
-      if (!host || active !== conversation || !conversation.history.includes(entry) || request || preparing) return;
-      let undone = false;
-      try { undone = entry.undo(); } catch { /* Preserve the current ledger if undo cannot complete. */ }
-      if (!undone) return status("ai-status", "暂时无法撤销。请在记账页核对这笔支出。");
-      entry.undo = undefined;
-      status("ai-status", "已撤销本次自动记下的支出。");
-      renderConversation({preserveScroll: true});
+      const failure = "暂时无法撤销。请在记账页核对这笔支出。";
+      runLedgerAction(conversation, failure, async (isCurrent) => {
+        if (!conversation.history.includes(entry) || typeof entry.undo !== "function") return;
+        if (!await entry.undo()) {
+          if (isCurrent()) status("ai-status", failure, {error: true});
+          return;
+        }
+        entry.undo = undefined;
+        if (host && active === conversation) {
+          status("ai-status", "已撤销本次自动记下的支出。");
+          renderConversation({preserveScroll: true});
+        }
+      });
     });
   }
 
@@ -9047,7 +9422,7 @@ body:has(.travel-nav) .status {
       const remove = addText(tile, "button quiet", "×", "button");
       remove.type = "button";
       remove.setAttribute("aria-label", `移除图片 ${index + 1}`);
-      remove.disabled = Boolean(request) || preparing;
+      remove.disabled = ledgerBusy();
       remove.addEventListener("click", () => {
         active.images.splice(index, 1);
         renderAttachments();
@@ -9118,16 +9493,17 @@ body:has(.travel-nav) .status {
   payloadDetails.addEventListener("toggle", syncPayload);
 
   function sync() {
-    const busy = Boolean(request) || preparing;
+    const busy = ledgerBusy();
     const voiceBusy = Boolean(recognition || recording);
     get("ai-send").disabled = busy || voiceBusy || (!text.value.trim() && !active?.images.length);
     get("ai-add-image").disabled = busy || voiceBusy || active?.images.length >= maxImages;
     get("ai-add-image").title = inputMode === "text" ? "在接口设置切换到文字和图片" : "";
     get("ai-speech").disabled = busy || Boolean(recording && recording.phase !== "recording");
+    get("ai-history-button").disabled = get("ai-new-chat").disabled = !active?.trip || savingAutomatically || ledgerAction;
     text.readOnly = busy;
-    get("ai-cancel-send").hidden = !request;
+    get("ai-cancel-send").hidden = !request || savingAutomatically;
     for (const button of attachments.querySelectorAll("button")) button.disabled = busy;
-    for (const button of messages.querySelectorAll("[data-ai-undo]")) button.disabled = busy;
+    for (const button of messages.querySelectorAll("[data-ai-ledger-action]")) button.disabled = busy;
     syncPayload();
   }
 
@@ -9229,7 +9605,7 @@ body:has(.travel-nav) .status {
 
   keyboardButton.addEventListener("click", keyboardDictation);
   voice.addEventListener("click", () => {
-    if (!active?.trip || request || preparing) return;
+    if (!active?.trip || ledgerBusy()) return;
     if (preferredVoice === "provider") return void recordForProvider();
     if (recognition) {
       const take = recognition;
@@ -9419,7 +9795,7 @@ body:has(.travel-nav) .status {
     const files = [...target.files];
     target.value = "";
     const conversation = active;
-    if (!files.length || preparing || inputMode === "text" || !conversation) return;
+    if (!files.length || ledgerBusy() || inputMode === "text" || !conversation) return;
     if (conversation.images.length + files.length > maxImages) {
       return status("ai-status", `每次最多发送 ${maxImages} 张图片，可以分批发送。`, {error: true});
     }
@@ -9473,7 +9849,9 @@ body:has(.travel-nav) .status {
     if (!settings.open) connection.cancel();
   });
 
-  get("ai-cancel-send").addEventListener("click", () => request?.abort());
+  get("ai-cancel-send").addEventListener("click", () => {
+    if (!savingAutomatically) request?.abort();
+  });
 
   function recentDrafts(conversation, input, mode, generation) {
     if (conversation.images.length || !/(刚才|刚刚|上一(?:条|轮|笔|个|张)|前面|上面|之前|这(?:个|条|笔|家|天)|改成|改为|改到|调整为|补充|把.{1,24}改)/u.test(input)) return [];
@@ -9484,14 +9862,20 @@ body:has(.travel-nav) .status {
       && (mode === "auto" || modeByKind[action.kind] === mode)).slice(0, 4);
   }
 
-  function automaticallyRecord(conversation, actions, receipts) {
+  async function automaticallyRecord(conversation, actions, receipts) {
     if (conversation.trip.members?.length !== 1 || typeof conversation.commitAutoExpenses !== "function"
       || !actions.some((action) => action.kind === "expense" && action.autoSaveEligible === true)) return {};
+    savingAutomatically = true;
+    conversation.pending.reply = {state: "thinking", text: "正在保存支出…"};
+    renderConversation({preserveScroll: true});
+    sync();
     try {
-      const {saved, undo} = conversation.commitAutoExpenses(conversation.trip.id, actions, {receipts});
+      const {saved, undo} = await conversation.commitAutoExpenses(conversation.trip.id, actions, {receipts});
       return saved?.length ? {autoSaved: saved, undo} : {};
     } catch {
       return {}; // Keep every draft available for manual review when the ledger can't be updated.
+    } finally {
+      savingAutomatically = false;
     }
   }
 
@@ -9559,9 +9943,10 @@ body:has(.travel-nav) .status {
     if (!keepDraft) {
       conversation.text = "";
       conversation.images = [];
-      text.value = "";
     }
     persist(conversation);
+    if (!host || active !== conversation) return;
+    text.value = conversation.text;
     renderConversation({preserveScroll: true});
     renderAttachments();
     sync();
@@ -9569,7 +9954,7 @@ body:has(.travel-nav) .status {
 
   get("ai-composer").addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (request || preparing || recognition || recording || !active?.trip) return;
+    if (ledgerBusy() || recognition || recording || !active?.trip) return;
     const input = text.value.trim();
     if (!input && !active.images.length) return;
     const conversation = active;
@@ -9632,17 +10017,18 @@ body:has(.travel-nav) .status {
       if (running.signal.aborted || active !== conversation || generation !== connectionGeneration || !host) return;
       const {receipts, receiptRefs, missingReceipt} = await prepareReceipts(conversation, data.actions, originals, input, running.signal);
       if (running.signal.aborted || active !== conversation || generation !== connectionGeneration || !host) return;
-      const automatic = allowAutomatic && autoRecord.checked ? automaticallyRecord(conversation, data.actions, receipts) : {};
+      const automatic = allowAutomatic && autoRecord.checked ? await automaticallyRecord(conversation, data.actions, receipts) : {};
       const noImageDrafts = Boolean(originals.length && !data.actions.length);
-      status("ai-status", noImageDrafts
-        ? "这次没整理出草稿。截图还在，可以补一句用途再发，或从「AI 接口」测试图片识别。"
-        : missingReceipt ? "有截图未能保留为凭证，可在核对支出时手动添加。" : "");
-      if (noImageDrafts) text.value = conversation.text;
+      if (host && active === conversation) {
+        status("ai-status", noImageDrafts
+          ? "这次没整理出草稿。截图还在，可以补一句用途再发，或从「AI 接口」测试图片识别。"
+          : missingReceipt ? "有截图未能保留为凭证，可在核对支出时手动添加。" : "");
+      }
       finishExchange(conversation, user, {
         text: data.message, actions: data.actions, generation, imageResults: imageOutcomes(data.imageResults, originals.length), receiptRefs, ...automatic
       }, {keepDraft: noImageDrafts});
     } catch (error) {
-      if (host && active === conversation && generation === connectionGeneration) {
+      if (host && active === conversation && generation === connectionGeneration && conversation.pending?.user === user) {
         const description = running.signal.aborted ? "已停止等待，文字和图片还在。"
           : error.message || "暂时未能整理这条消息，可以重试。";
         conversation.pending.reply = {state: "notice", text: description};
@@ -9670,7 +10056,7 @@ body:has(.travel-nav) .status {
   });
 
   function cancelInput() {
-    request?.abort();
+    if (!savingAutomatically) request?.abort();
     connection.cancel();
     stopSpeech();
   }
@@ -9775,11 +10161,13 @@ body:has(.travel-nav) .status {
         autoSaved: entry.autoSaved, imageResults: entry.imageResults, highlights: entry.highlights, receiptRefs: entry.receiptRefs,
         savedIndices: entry.actions.flatMap((action, index) => conversation.saved.has(action) ? [index] : []) });
     const saved = historyStore.save(conversation.trip.id, {id: conversation.id, updatedAt: Date.now(), history: entries});
-    get("ai-history-note").textContent = saved ? "聊天文字和草稿保存在本机" : "浏览器暂时无法保存聊天历史，本次对话仍可使用。";
+    if (host && active === conversation) {
+      get("ai-history-note").textContent = saved ? "聊天文字和草稿保存在本机" : "浏览器暂时无法保存聊天历史，本次对话仍可使用。";
+    }
   }
 
   function changeConversation(record) {
-    if (!host || !active?.trip || active.id === record?.id) return;
+    if (!host || !active?.trip || active.id === record?.id || savingAutomatically || ledgerAction) return;
     if ((active.text.trim() || active.images.length) && !confirm("切换对话会清空当前未发送的消息和图片。继续吗？")) return;
     const {trip, today, review, commitAutoExpenses, editSavedExpense, openSettings, localAnswer} = active;
     sessions.set(trip.id, newConversation(record));
@@ -9788,7 +10176,7 @@ body:has(.travel-nav) .status {
 
   get("ai-new-chat").addEventListener("click", () => changeConversation());
   get("ai-history-button").addEventListener("click", () => {
-    if (!active?.trip || historySheet.open) return;
+    if (!active?.trip || historySheet.open || savingAutomatically || ledgerAction) return;
     const list = get("ai-history-list");
     list.replaceChildren();
     const records = historyStore.list(active.trip.id);
@@ -9822,8 +10210,6 @@ body:has(.travel-nav) .status {
     host = container;
     get("ai-trip-name").textContent = trip?.name || "尚未选择旅行";
     get("ai-composer").hidden = !trip;
-    get("ai-history-button").disabled = !trip;
-    get("ai-new-chat").disabled = !trip;
     if (!changed) {
       if (ledgerChanged && active.history.some((entry) => entry.autoSaved?.length)) renderConversation({preserveScroll: true});
       return;
@@ -10035,8 +10421,10 @@ body:has(.travel-nav) .status {
       row.select.replaceChildren(...options);
     }
     row.select.value = row.expenseId;
+    row.select.disabled = session.busy === "save";
     row.select.setAttribute("aria-invalid", String(Boolean(conflict)));
     row.remove.disabled = Boolean(session.busy);
+    row.preview.disabled = session.busy === "save";
     row.evidenceText.textContent = row.evidence?.length ? evidenceLabel(row.evidence) : "";
     row.evidenceText.hidden = !row.evidenceText.textContent;
 
@@ -10058,16 +10446,20 @@ body:has(.travel-nav) .status {
     const online = navigator.onLine !== false;
     const recognizer = globalThis.TravelReceiptRecognizer;
     const available = online && recognizer?.available();
+    const saving = session.busy === "save";
     let conflict = false;
     for (const row of session.rows) if (updateRow(row, expenses || [], session)) conflict = true;
 
     controls.count.textContent = selected ? `已选 ${selected} / ${session.rows.length} 张` : `${session.rows.length} / ${maxPhotos} 张照片`;
-    controls.save.textContent = selected ? `保存 ${selected} 张凭证` : "保存凭证";
+    controls.save.textContent = saving ? "正在保存…" : selected ? `保存 ${selected} 张凭证` : "保存凭证";
     controls.save.disabled = !selected || Boolean(session.busy) || !expenses || conflict;
     controls.add.disabled = Boolean(session.busy) || session.rows.length >= maxPhotos || !expenses?.length;
     controls.scan.disabled = Boolean(session.busy) || !session.rows.length || !available || !expenses?.length;
     controls.stop.hidden = session.busy !== "scan";
     controls.list.hidden = !session.rows.length;
+    for (const button of sheet.querySelectorAll("[data-close]")) button.disabled = saving;
+    if (saving) sheet.setAttribute("aria-busy", "true");
+    else sheet.removeAttribute("aria-busy");
     controls.availability.textContent = !expenses ? "这趟旅行暂时无法读取，请重新打开。"
       : !expenses.length ? "记下第一笔支出后，可以为它添加凭证。"
       : !online ? "当前离线，可以手动选择支出。"
@@ -10101,7 +10493,7 @@ body:has(.travel-nav) .status {
     preview.addEventListener("click", () => session.openPhoto(image, label));
     const remove = node.querySelector(".receipt-batch-remove");
     remove.setAttribute("aria-label", `移除${label}`);
-    const row = {image, expenseId: "", manual: false, candidates: [], preferred: "", evidence: null, node, select, remove,
+    const row = {image, expenseId: "", manual: false, candidates: [], preferred: "", evidence: null, node, select, remove, preview,
       guidance, evidenceText: node.querySelector(".receipt-batch-evidence")};
     select.addEventListener("change", () => {
       row.expenseId = select.value;
@@ -10205,7 +10597,7 @@ body:has(.travel-nav) .status {
     }
   }
 
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     const session = active;
     if (!session || !isActive(session) || session.busy) return;
@@ -10222,9 +10614,22 @@ body:has(.travel-nav) .status {
     const note = skipped ? `还有 ${skipped} 张未选支出，本次会跳过，原照片仍在设备中。` : "";
     if (!confirm(`保存这 ${selected.length} 张凭证照片？${note}`)) return;
     const assignments = selected.map(({expenseId, image}) => ({expenseId, image}));
-    if (session.commit(assignments, controls.error)) {
-      sheet.dataset.dirty = "";
-      sheet.close();
+    session.busy = "save";
+    sync(session);
+    try {
+      const saved = await session.commit(assignments, controls.error);
+      if (!isActive(session)) return;
+      if (saved) {
+        sheet.dataset.dirty = "";
+        sheet.close();
+      } else if (controls.error.hidden) {
+        tell("凭证暂时没有保存，请再试一次。", true);
+      }
+    } catch {
+      if (isActive(session) && controls.error.hidden) tell("凭证暂时没有保存，请再试一次。", true);
+    } finally {
+      session.busy = "";
+      if (isActive(session)) sync(session);
     }
   }
 
@@ -10265,13 +10670,14 @@ body:has(.travel-nav) .status {
     controls.stop.addEventListener("click", () => active?.controller?.abort());
     sheet.querySelector("form").addEventListener("submit", save);
     sheet.addEventListener("cancel", (event) => {
-      if (sheet.dataset.dirty && !confirm("离开后，这次填写的内容不会保存。要关闭吗？")) event.preventDefault();
+      if (active?.busy === "save" || (sheet.dataset.dirty && !confirm("离开后，这次填写的内容不会保存。要关闭吗？"))) event.preventDefault();
     });
     sheet.addEventListener("close", () => {
       if (sheet.open) return;
       active?.controller?.abort();
       active = null;
       sheet.dataset.dirty = "";
+      sheet.removeAttribute("aria-busy");
       controls.list.replaceChildren();
       controls.input.value = "";
     });
@@ -10283,7 +10689,7 @@ body:has(.travel-nav) .status {
   function open({trip, getTrip, commit, openPhoto} = {}) {
     if (!trip?.id || typeof getTrip !== "function" || typeof commit !== "function" || typeof openPhoto !== "function") return false;
     ensureSheet();
-    if (sheet.open) return false;
+    if (sheet.open || active?.busy === "save") return false;
     active?.controller?.abort();
     active = {tripId: trip.id, getTrip, commit, openPhoto, rows: [], sequence: 0, busy: "", controller: null};
     controls.list.replaceChildren();
@@ -10523,7 +10929,7 @@ body:has(.travel-nav) .status {
   const { parseAmount, parseQuickEntry, splitEven, summarize } = globalThis.TripLedger;
   const receipts = globalThis.TravelReceipts;
   const receiptEditor = globalThis.TravelReceiptEditor;
-  const KEY = "qingji-trip-ledger-v1";
+  const storage = globalThis.TravelLedgerStorage;
   const TAB_KEY = "qingji-trip-ledger-tab";
   const APP_NAME = "去旅行吧";
   const coverSource = "assets/trip-cover.5a04429b4f93.webp";
@@ -10579,6 +10985,7 @@ body:has(.travel-nav) .status {
   };
 
   const tripSheet = $("trip-sheet");
+  const newTripButton = document.querySelector('.top-actions [data-action="new-trip"]');
   const cover = globalThis.TravelCover;
   const coverEditor = cover.mountEditor(tripSheet);
   const expenseSheet = $("expense-sheet");
@@ -10586,6 +10993,8 @@ body:has(.travel-nav) .status {
   const settlementSheet = $("settlement-sheet");
   const blankState = () => ({ version: 1, activeId: null, trips: [] });
   let state = blankState();
+  let ledgerReady = false;
+  let ledgerQueue = Promise.resolve();
   let activeView = readView();
   let categoriesFilter = "";
   let tripFormId = null;
@@ -10632,9 +11041,7 @@ body:has(.travel-nav) .status {
     if (changed) window.scrollTo(0, 0);
   }
 
-  function readState() {
-    const stored = localStorage.getItem(KEY);
-    const data = stored ? JSON.parse(stored) : blankState();
+  function validateLedgerState(data) {
     if (data?.version !== 1 || !Array.isArray(data.trips)) throw new Error("Invalid ledger data");
     for (const trip of data.trips) {
       if (!trip?.id || !trip.name || !Array.isArray(trip.expenses) || !Array.isArray(trip.members)) {
@@ -10646,34 +11053,73 @@ body:has(.travel-nav) .status {
     return data;
   }
 
-  function refresh() {
-    try {
-      state = readState();
-      setMessage($("storage-error"));
-    } catch {
-      setMessage($("storage-error"), "无法读取这个浏览器中的账本。请在普通浏览窗口重新打开此页面。");
-    }
-    render();
+  function queueLedger(work) {
+    const pending = ledgerQueue.then(work);
+    ledgerQueue = pending.catch(() => {});
+    return pending;
   }
 
-  function save(change, errorElement, {quotaMessage} = {}) {
-    try {
-      const current = readState();
-      if (change(current) === false) return false;
-      localStorage.setItem(KEY, JSON.stringify(current));
-      state = current;
-      setMessage($("storage-error"));
-      render();
+  function showReadFailure(error) {
+    const message = error?.name === "LedgerStorageError" ? error.message
+      : "暂时无法读取此浏览器中的账本。请在原来使用的浏览器窗口重新打开网页后重试。";
+    setMessage($("storage-error"), message);
+  }
+
+  function refresh() {
+    return queueLedger(async () => {
+      if (!ledgerReady) return;
+      try {
+        state = await storage.read();
+      } catch (error) {
+        return showReadFailure(error);
+      }
+      renderLedgerState();
+    });
+  }
+
+  function renderLedgerState() {
+    setMessage($("storage-error"));
+    render();
+    const opened = getTrip(settlementTripId);
+    if (settlementSheet.open && opened) renderSettlement(opened);
+  }
+
+  function save(change, errorElement) {
+    return queueLedger(async () => {
+      let result;
+      try {
+        result = await storage.update(change);
+      } catch (error) {
+        const message = error instanceof LedgerChangeError || error?.name === "LedgerStorageError"
+          ? error.message
+          : (error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED")
+            ? "网页存储空间不足，这次更改还在当前界面。请在原来使用的浏览器中打开后重试。"
+            : "这次更改还没有保存。请确认浏览器允许此网页保存数据，再试一次。";
+        if (errorElement) setMessage(errorElement, message);
+        else notify(message);
+        return false;
+      }
+      if (!result.changed) return false;
+      state = result.state;
+      renderLedgerState();
       return true;
-    } catch (error) {
-      const message = error instanceof LedgerChangeError
-        ? error.message
-        : (error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED")
-          ? quotaMessage || "本机存储已满。请先备份，再腾出本机存储空间后重试。"
-          : "这次更改还没有保存。请确认浏览器允许本地存储并有足够空间，再试一次。";
-      if (errorElement) setMessage(errorElement, message);
-      else notify(message);
-      return false;
+    });
+  }
+
+  async function whileSaving(sheet, operation) {
+    sheet.dataset.saving = "1";
+    const body = sheet.querySelector(".sheet-body");
+    const buttons = [...sheet.querySelectorAll(".sheet-actions button:not(:disabled)")];
+    body.inert = true;
+    buttons.forEach((button) => { button.disabled = true; });
+    sheet.setAttribute("aria-busy", "true");
+    try {
+      return await operation();
+    } finally {
+      delete sheet.dataset.saving;
+      body.inert = false;
+      buttons.forEach((button) => { button.disabled = false; });
+      sheet.removeAttribute("aria-busy");
     }
   }
 
@@ -11055,8 +11501,9 @@ body:has(.travel-nav) .status {
     if (!trip) $("trip-name").focus();
   }
 
-  function saveTrip(event) {
+  async function saveTrip(event) {
     event.preventDefault();
+    if (tripSheet.dataset.saving) return;
     const error = $("trip-error");
     const coverChange = coverEditor.value();
     if (coverChange.pending) return setMessage(error, "封面照片正在准备，请稍后再保存。");
@@ -11081,7 +11528,7 @@ body:has(.travel-nav) .status {
 
     const id = tripFormId || uid();
     const details = { name, members, link, startDate, endDate };
-    const success = save((current) => {
+    const success = await whileSaving(tripSheet, () => save((current) => {
       if (tripFormId) {
         const trip = getCurrentTrip(current, id);
         if (trip.members.length !== existingMembers.length
@@ -11105,7 +11552,7 @@ body:has(.travel-nav) .status {
         current.trips.unshift(trip);
       }
       current.activeId = id;
-    }, error);
+    }, error));
     if (success) {
       tripSheet.close();
       if (!tripFormId) setView("itinerary");
@@ -11225,8 +11672,9 @@ body:has(.travel-nav) .status {
     field.focus({preventScroll: true});
   }
 
-  function saveExpense(event) {
+  async function saveExpense(event) {
     event.preventDefault();
+    if (expenseSheet.dataset.saving) return;
     clearExpenseProblem();
     const error = $("expense-error");
     const receiptChange = receiptEditor.value();
@@ -11256,7 +11704,7 @@ body:has(.travel-nav) .status {
     let confirmedDuplicate = false;
     if (expenseFromAI) {
       try {
-        if (hasDuplicate(getAITrip(readState(), expenseFormTripId))) {
+        if (hasDuplicate(getAITrip(state, expenseFormTripId))) {
           confirmedDuplicate = confirm("已有一笔同日、同名、同金额的支出。确认再记一笔吗？");
           if (!confirmedDuplicate) return setMessage(error, "请核对账本中的同一笔支出。");
         }
@@ -11264,7 +11712,7 @@ body:has(.travel-nav) .status {
         return setMessage(error, failure instanceof LedgerChangeError ? failure.message : "暂时读不到这趟旅行。");
       }
     }
-    const success = save((current) => {
+    const success = await whileSaving(expenseSheet, () => save((current) => {
       const trip = expenseFromAI ? getAITrip(current, expenseFormTripId) : getCurrentTrip(current, expenseFormTripId);
       if (expenseFromAI && !confirmedDuplicate && hasDuplicate(trip)) {
         throw new LedgerChangeError("刚出现一笔同日、同名、同金额的支出。请核对后再次保存。");
@@ -11288,9 +11736,7 @@ body:has(.travel-nav) .status {
         if (receiptChange.images.length) expense.receiptImages = receiptChange.images;
         trip.expenses.push(expense);
       }
-    }, error, {quotaMessage: receiptChange.images.length
-      ? "本机存储已满，草稿和照片还在。可移除凭证照片后再保存，或先备份并腾出空间。"
-      : undefined});
+    }, error));
     if (success) {
       expenseSheet.close();
       expenseOnSaved?.();
@@ -11298,12 +11744,12 @@ body:has(.travel-nav) .status {
     }
   }
 
-  function deleteExpense() {
-    if (!expenseFormId || !confirm("删除这笔支出？AA 结算会随之更新。")) return;
-    const success = save((current) => {
+  async function deleteExpense() {
+    if (expenseSheet.dataset.saving || !expenseFormId || !confirm("删除这笔支出？AA 结算会随之更新。")) return;
+    const success = await whileSaving(expenseSheet, () => save((current) => {
       const trip = getCurrentTrip(current, expenseFormTripId);
       trip.expenses = trip.expenses.filter((item) => item.id !== expenseFormId);
-    }, $("expense-error"));
+    }, $("expense-error")));
     if (success) {
       expenseSheet.close();
       notify("支出已删除");
@@ -11313,19 +11759,14 @@ body:has(.travel-nav) .status {
   function openReceiptBatch(trip) {
     const openedExpenses = new Map(trip.expenses.map((expense) => [expense.id, expense]));
     const latestTrip = () => {
-      try {
-        const current = readState();
-        const active = current.trips.find(({id}) => id === current.activeId) || current.trips[0];
-        return active?.id === trip.id ? active : null;
-      } catch {
-        return null;
-      }
+      const active = getTrip() || state.trips[0];
+      return active?.id === trip.id ? active : null;
     };
-    const commit = (assignments, errorElement) => {
+    const commit = async (assignments, errorElement) => {
       let added = 0;
       let skipped = 0;
       let duplicateOnly = false;
-      const success = save((current) => {
+      const success = await save((current) => {
         const active = current.trips.find(({id}) => id === current.activeId) || current.trips[0];
         if (active?.id !== trip.id) throw new LedgerChangeError("旅行已切换，请关闭窗口后在原账本重新补传。");
         const currentExpenses = new Map(active.expenses.map((expense) => [expense.id, expense]));
@@ -11423,7 +11864,7 @@ body:has(.travel-nav) .status {
       if (!confirm(`从文件恢复 ${incoming.trips.length} 本旅行账本？本机已有的同一账本会跳过。`)) return;
       let added = 0;
       let skipped = 0;
-      const success = save((current) => {
+      const success = await save((current) => {
         const existing = new Set(current.trips.map(({id}) => id));
         const trips = incoming.trips.filter(({id}) => !existing.has(id));
         added = trips.length;
@@ -11496,9 +11937,9 @@ body:has(.travel-nav) .status {
     });
   }
 
-  function selectTrip(id) {
+  async function selectTrip(id) {
     categoriesFilter = "";
-    if (save((current) => {
+    if (await save((current) => {
       getCurrentTrip(current, id);
       current.activeId = id;
     })) {
@@ -11508,6 +11949,7 @@ body:has(.travel-nav) .status {
   }
 
   function mayClose(dialog) {
+    if (dialog.dataset.saving) return false;
     return !dialog.dataset.dirty || confirm("离开后，这次填写的内容不会保存。要关闭吗？");
   }
 
@@ -11530,12 +11972,13 @@ body:has(.travel-nav) .status {
 
   const aiText = (value) => typeof value === "string" ? value.trim() : "";
 
-  function commitAutoExpenses(tripId, actions, {receipts: actionReceipts} = {}) {
+  async function commitAutoExpenses(tripId, actions, {receipts: actionReceipts} = {}) {
     const saved = [];
     if (activeView !== "ai" || !actions.some((action) => action.autoSaveEligible)) return {saved};
     const records = new Map();
     const todayValue = today();
-    const success = save((current) => {
+    const success = await save((current) => {
+      if (activeView !== "ai") return false;
       const trip = getAITrip(current, tripId);
       if (trip.members.length !== 1) return false;
       const [{id: payerId}] = trip.members;
@@ -11570,10 +12013,10 @@ body:has(.travel-nav) .status {
     return {saved, undo};
   }
 
-  function editSavedExpense(tripId, expenseId) {
-    if (activeView !== "ai" || expenseSheet.open) return false;
+  function editSavedExpense(tripId, expenseId, {isCurrent} = {}) {
+    if (activeView !== "ai" || expenseSheet.open || isCurrent?.() === false) return false;
     try {
-      const trip = getAITrip(readState(), tripId);
+      const trip = getAITrip(state, tripId);
       const expense = trip.expenses.find(({id}) => id === expenseId);
       if (expense) return openExpenseForm(trip, expense);
       notify("这笔支出已经删除。");
@@ -11583,7 +12026,8 @@ body:has(.travel-nav) .status {
     return false;
   }
 
-  function reviewAIAction(tripId, action, onSaved, {receipt} = {}) {
+  function reviewAIAction(tripId, action, onSaved, {receipt, isCurrent} = {}) {
+    if (isCurrent?.() === false) return false;
     if (activeView !== "ai" || !["itinerary", "restaurant", "expense"].includes(action?.kind)) {
       notify("这条草稿无法在当前功能中打开。");
       return false;
@@ -11591,7 +12035,7 @@ body:has(.travel-nav) .status {
 
     let trip;
     try {
-      trip = getAITrip(readState(), tripId);
+      trip = getAITrip(state, tripId);
     } catch (error) {
       notify(error instanceof LedgerChangeError ? error.message : "暂时读不到这趟旅行。");
       return false;
@@ -11601,10 +12045,10 @@ body:has(.travel-nav) .status {
       ...viewContext,
       getTrip: () => trip,
       setView: () => setView("ai"),
-      update: (id, mutate, errorElement) => {
-        const success = save((current) => {
+      update: async (id, mutate, errorElement) => {
+        const success = await save((current) => {
           if (id !== tripId) throw new LedgerChangeError("这条草稿属于另一趟旅行。");
-          mutate(getAITrip(current, tripId));
+          return mutate(getAITrip(current, tripId));
         }, errorElement);
         if (success) onSaved?.();
         return success;
@@ -11648,7 +12092,7 @@ body:has(.travel-nav) .status {
       case "settings-export": if (trip?.expenses.length) exportSettlement(trip); return;
       case "settings-copy": if (trip?.expenses.length) void copySettlement(trip, true); return;
       case "settings-backup": {
-        try { globalThis.TravelBackup.download(readState()); notify("JSON 备份已生成。"); }
+        try { globalThis.TravelBackup.download(state); notify("JSON 备份已生成。"); }
         catch (error) { notify(error.message || "暂时无法生成备份。"); }
         return;
       }
@@ -11741,18 +12185,29 @@ body:has(.travel-nav) .status {
       const replacement = [...$("content").querySelectorAll("button[data-filter='category']")]
         .find((chip) => chip.dataset.value === value);
       replacement?.focus();
-    } else if (button.dataset.action) {
+    } else if (ledgerReady && button.dataset.action) {
       handleAction(button);
     }
   });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== KEY) return;
-    refresh();
-    const opened = getTrip(settlementTripId);
-    if (settlementSheet.open && opened) renderSettlement(opened);
+
+  storage.subscribe(() => void refresh());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void refresh();
   });
 
-  refresh();
+  async function initializeLedger() {
+    try {
+      state = await storage.init({empty: blankState, validate: validateLedgerState});
+    } catch (error) {
+      $("startup-loading").hidden = true;
+      return showReadFailure(error);
+    }
+    ledgerReady = true;
+    newTripButton.disabled = false;
+    renderLedgerState();
+  }
+
+  void initializeLedger();
 })();
 
 ;
