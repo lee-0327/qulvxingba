@@ -2336,6 +2336,15 @@ summary {
   margin-right: auto;
 }
 
+#expense-error {
+  flex: 1 0 100%;
+  order: -1;
+}
+
+#expense-form .pill:has(input[aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4529,7 +4538,7 @@ body:has(.travel-nav) .status {
   </dialog>
 
   <dialog class="sheet" id="expense-sheet" aria-labelledby="expense-heading">
-    <form id="expense-form">
+    <form id="expense-form" novalidate>
       <div class="sheet-head">
         <h2 id="expense-heading">记一笔</h2>
         <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
@@ -4576,12 +4585,12 @@ body:has(.travel-nav) .status {
           <input type="file" id="expense-receipt-input" accept="image/*" multiple hidden>
           <p class="hint" id="expense-receipt-status" role="status" hidden></p>
         </fieldset>
-        <p class="form-error" id="expense-error" role="alert" hidden></p>
       </div>
       <div class="sheet-actions">
         <button type="button" class="button danger" id="expense-delete" data-action="delete-expense" hidden>删除这笔</button>
         <button type="button" class="button quiet" data-close>取消</button>
         <button type="submit" class="button primary">保存支出</button>
+        <p class="form-error" id="expense-error" role="alert" hidden></p>
       </div>
     </form>
   </dialog>
@@ -4695,7 +4704,7 @@ body:has(.travel-nav) .status {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":22,"date":"2026-12-03","notes":["在支出明细批量选择相册照片，核对后补到已有支出。","可用已配置的 AI 图片识别建议匹配，也可以自己选择对应账目。"]}</script>
+  <script type="application/json" id="app-release">{"version":23,"date":"2026-12-04","notes":["AI 记账草稿会提示还需填写的项目。保存时如缺日期或垫付人，会定位到对应字段。","保存失败的原因显示在保存按钮旁边，草稿和凭证可继续编辑后再保存。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -10647,7 +10656,7 @@ body:has(.travel-nav) .status {
     render();
   }
 
-  function save(change, errorElement) {
+  function save(change, errorElement, {quotaMessage} = {}) {
     try {
       const current = readState();
       if (change(current) === false) return false;
@@ -10659,7 +10668,9 @@ body:has(.travel-nav) .status {
     } catch (error) {
       const message = error instanceof LedgerChangeError
         ? error.message
-        : "这次更改还没有保存。请确认浏览器允许本地存储并有足够空间，再试一次。";
+        : (error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED")
+          ? quotaMessage || "本机存储已满。请先备份，再腾出本机存储空间后重试。"
+          : "这次更改还没有保存。请确认浏览器允许本地存储并有足够空间，再试一次。";
       if (errorElement) setMessage(errorElement, message);
       else notify(message);
       return false;
@@ -11122,7 +11133,6 @@ body:has(.travel-nav) .status {
     $("expense-date").value = values.date || (fromAI ? "" : today());
     $("expense-category").value = values.category || "其他";
     $("expense-place").value = values.place || "";
-    refreshExpenseContext();
     const payer = expense?.payerId || (trip.members.length === 1 ? trip.members[0].id : "");
     const selected = new Set(expense?.participantIds || trip.members.map((member) => member.id));
     $("payer-pills").innerHTML = trip.members.map(({id, name}) => `<label class="pill">
@@ -11132,11 +11142,13 @@ body:has(.travel-nav) .status {
       <input type="checkbox" name="participant" value="${escapeHtml(id)}" ${selected.has(id) ? "checked" : ""}>
       <span>${escapeHtml(name)}</span></label>`).join("");
     setMessage($("quick-feedback"));
-    setMessage($("expense-error"));
+    clearExpenseProblem();
+    refreshExpenseContext();
     updateSplitPreview();
     expenseSheet.dataset.dirty = "";
     expenseSheet.showModal();
-    if (!matchMedia("(max-width: 700px)").matches) $("expense-amount").focus();
+    expenseSheet.scrollTop = 0;
+    if (!matchMedia("(max-width: 700px)").matches) $("expense-amount").focus({preventScroll: true});
     return true;
   }
 
@@ -11187,20 +11199,35 @@ body:has(.travel-nav) .status {
   function updateSelected(mode) {
     const payer = getPayer();
     if (mode === "payer" && !payer) {
-      setMessage($("expense-error"), "请先选择垫付人。");
-      $("payer-pills").querySelector("input")?.focus();
+      showExpenseProblem("请先选择垫付人。", $("payer-pills").querySelector("input"));
       return;
     }
     for (const input of $("split-pills").querySelectorAll("input")) {
       input.checked = mode === "all" || input.value === payer;
     }
     expenseSheet.dataset.dirty = "1";
-    setMessage($("expense-error"));
+    clearExpenseProblem();
+    refreshExpenseContext();
     updateSplitPreview();
+  }
+
+  function clearExpenseProblem() {
+    setMessage($("expense-error"));
+    for (const field of expenseSheet.querySelectorAll('[aria-invalid="true"]')) field.removeAttribute("aria-invalid");
+  }
+
+  function showExpenseProblem(message, field) {
+    setMessage($("expense-error"), message);
+    if (!field) return;
+    if (field.id === "expense-date") $("expense-details").open = true;
+    field.setAttribute("aria-invalid", "true");
+    (field.closest("label.field, fieldset") || field).scrollIntoView({block: "center", inline: "nearest"});
+    field.focus({preventScroll: true});
   }
 
   function saveExpense(event) {
     event.preventDefault();
+    clearExpenseProblem();
     const error = $("expense-error");
     const receiptChange = receiptEditor.value();
     if (receiptChange.pending) return setMessage(error, "凭证照片正在准备，请稍后再保存。");
@@ -11212,14 +11239,16 @@ body:has(.travel-nav) .status {
     const category = $("expense-category").value;
     const place = $("expense-place").value.trim();
     if (!amountCents) {
-      $("expense-amount").focus();
-      return setMessage(error, "请输入大于 0 元的金额，最多保留两位小数。");
+      return showExpenseProblem("请输入大于 0 元的金额，最多保留两位小数。", $("expense-amount"));
     }
-    if (!title) return setMessage(error, "请填写这笔钱的用途。");
-    if (title.length > 70 || place.length > 24) return setMessage(error, "项目最多 70 个字，地点最多 24 个字。");
-    if (!payerId) return setMessage(error, "请选择是谁垫付的。");
-    if (!participantIds.length) return setMessage(error, "请选择至少一位分摊人。");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setMessage(error, "请选择一个有效的日期。");
+    if (!title || title.length > 70) return showExpenseProblem("请填写支出项目，最多 70 个字。", $("expense-title"));
+    if (!Number.isFinite(calendarDay(date))) return showExpenseProblem("请选择这笔支出的日期。", $("expense-date"));
+    if (!payerId) return showExpenseProblem("请选择是谁垫付的。", $("payer-pills").querySelector("input"));
+    if (!participantIds.length) return showExpenseProblem("请选择至少一位分摊人。", $("split-pills").querySelector("input"));
+    if (place.length > 24) {
+      $("expense-details").open = true;
+      return showExpenseProblem("地点最多 24 个字。", $("expense-place"));
+    }
 
     const expense = { id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
     const hasDuplicate = (trip) => trip.expenses.some((entry) => entry.title === title && entry.date === date
@@ -11259,7 +11288,9 @@ body:has(.travel-nav) .status {
         if (receiptChange.images.length) expense.receiptImages = receiptChange.images;
         trip.expenses.push(expense);
       }
-    }, error);
+    }, error, {quotaMessage: receiptChange.images.length
+      ? "本机存储已满，草稿和照片还在。可移除凭证照片后再保存，或先备份并腾出空间。"
+      : undefined});
     if (success) {
       expenseSheet.close();
       expenseOnSaved?.();
@@ -11481,8 +11512,16 @@ body:has(.travel-nav) .status {
   }
 
   function refreshExpenseContext() {
-    if (expenseFromAI) return setMessage($("expense-context"), "AI 草稿 · 请核对后保存");
     const date = $("expense-date").value;
+    if (expenseFromAI) {
+      const missing = [];
+      if (!parseAmount($("expense-amount").value)) missing.push("金额");
+      if (!$("expense-title").value.trim()) missing.push("项目");
+      if (!Number.isFinite(calendarDay(date))) missing.push("日期");
+      if (!getPayer()) missing.push("垫付人");
+      if (!getSelected().length) missing.push("分摊人");
+      return setMessage($("expense-context"), missing.length ? `还需填写或选择${missing.join("、")}` : "核对支出和分摊后保存");
+    }
     const origin = expenseLinks.itineraryId ? "行程" : "餐厅";
     const linked = Boolean(expenseLinks.itineraryId || expenseLinks.restaurantId);
     setMessage($("expense-context"), linked
@@ -11669,9 +11708,11 @@ body:has(.travel-nav) .status {
   for (const [sheet, message] of [[tripSheet, $("trip-error")], [expenseSheet, $("expense-error")]]) {
     sheet.addEventListener("input", (event) => {
       sheet.dataset.dirty = "1";
-      setMessage(message);
-      if (sheet === expenseSheet) updateSplitPreview();
-      if (event.target.id === "expense-date") refreshExpenseContext();
+      if (sheet === expenseSheet) {
+        clearExpenseProblem();
+        updateSplitPreview();
+        if (expenseFromAI || event.target.id === "expense-date") refreshExpenseContext();
+      } else setMessage(message);
     });
     sheet.addEventListener("cancel", (event) => {
       if (!mayClose(sheet)) event.preventDefault();
