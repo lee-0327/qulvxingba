@@ -4882,7 +4882,7 @@ body:has(.travel-nav) .status {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":26,"date":"2026-12-07","notes":["查看结算会直接列出每位同行人的实际花费。","展开个人明细可核对共同分摊、单独承担，以及每笔支出各自承担的金额。"]}</script>
+  <script type="application/json" id="app-release">{"version":27,"date":"2026-12-07","notes":["导出的 Excel 会在对应支出同一行的右侧直接显示凭证照片。","多张凭证并排显示，点击凭证编号仍可跳到照片工作表查看大图。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -5344,6 +5344,8 @@ body:has(.travel-nav) .status {
   const drawingType = 'application/vnd.openxmlformats-officedocument.drawing+xml';
   const rowHeightPoints = 18;
   const pixelsPerRow = rowHeightPoints * 4 / 3;
+  const previewPadding = 8;
+  const previewColumnWidth = 25;
   const crcTable = new Uint32Array(256);
 
   for (let index = 0; index < crcTable.length; index++) {
@@ -5427,30 +5429,35 @@ body:has(.travel-nav) .status {
   }
 
   function worksheet(headers, widths, rows, {
-    rowNumbers, links, drawing = false, filter = !drawing, headings = [], integers,
+    rowNumbers, rowHeights, links, linkColumn = headers.length - 1, drawing = false,
+    filter = !drawing, headings = [], integers,
   } = {}) {
     const lastColumn = String.fromCharCode(64 + headers.length);
     const cells = [headers, ...rows].map((row, rowIndex) => {
       const rowNumber = rowNumbers?.[rowIndex - 1] ?? rowIndex + 1;
       const heading = rowIndex === 0 || headings.includes(rowNumber);
+      const height = rowHeights?.get(rowNumber);
       const cellXml = row.map((value, columnIndex) => {
         const column = String.fromCharCode(65 + columnIndex);
         const cell = `${column}${rowNumber}`;
         if (typeof value === 'number' && Number.isFinite(value)) {
-          return integers?.has(cell) ? `<c r="${cell}"><v>${value}</v></c>` : `<c r="${cell}" s="2"><v>${value.toFixed(2)}</v></c>`;
+          return integers?.has(cell) ? `<c r="${cell}"><v>${value}</v></c>`
+            : `<c r="${cell}" s="${height ? 5 : 2}"><v>${value.toFixed(2)}</v></c>`;
         }
-        const style = heading ? ' s="1"' : column === lastColumn && links?.has(rowNumber) ? ' s="3"' : '';
-        return `<c r="${cell}" t="inlineStr"${style}><is><t xml:space="preserve">${xmlText(value)}</t></is></c>`;
+        const linked = columnIndex === linkColumn && links?.has(rowNumber);
+        const style = heading ? 1 : linked ? (height ? 6 : 3) : (height ? 4 : 0);
+        return `<c r="${cell}" t="inlineStr"${style ? ` s="${style}"` : ''}><is><t xml:space="preserve">${xmlText(value)}</t></is></c>`;
       }).join('');
-      return `<row r="${rowNumber}">${cellXml}</row>`;
+      return `<row r="${rowNumber}"${height ? ` ht="${height}" customHeight="1"` : ''}>${cellXml}</row>`;
     }).join('');
 
     const columns = widths.map((width, index) =>
       `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`
     ).join('');
     const range = `A1:${lastColumn}${rowNumbers?.at(-1) ?? rows.length + 1}`;
+    const linkLetter = String.fromCharCode(65 + linkColumn);
     const hyperlinkElements = links?.size ? `<hyperlinks>${Array.from(links, ([row, targetRow]) =>
-      `<hyperlink ref="${lastColumn}${row}" location="${xmlText(`'${photoSheetName}'!A${targetRow}`)}"/>`
+      `<hyperlink ref="${linkLetter}${row}" location="${xmlText(`'${photoSheetName}'!A${targetRow}`)}"/>`
     ).join('')}</hyperlinks>` : '';
     const drawingParts = drawing ? ' xmlns:r="' + documentRelationships + '"' : '';
 
@@ -5480,11 +5487,14 @@ body:has(.travel-nav) .status {
     </fills>
     <borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
     <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-    <cellXfs count="${withLinks ? 4 : 3}">
+    <cellXfs count="${withLinks ? 7 : 3}">
       <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
       <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
       <xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>${withLinks ? `
-      <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>` : ''}
+      <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+      <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf>
+      <xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf>
+      <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>` : ''}
     </cellXfs>
     <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
   </styleSheet>`;
@@ -5496,7 +5506,7 @@ body:has(.travel-nav) .status {
     for (const expense of expenses) {
       const images = receiptMap?.get(expense.id);
       if (!images?.length) continue;
-      const group = { row, references: [] };
+      const group = { row, photos: [] };
       byExpense.set(expense.id, group);
       for (const { bytes, width, height } of images) {
         if (!(bytes instanceof Uint8Array) || !bytes.length || !Number.isSafeInteger(width) || width < 1
@@ -5508,39 +5518,61 @@ body:has(.travel-nav) .status {
         const displayHeight = Math.max(1, Math.round(height * scale));
         const nextRow = row + Math.ceil((displayHeight + 16) / pixelsPerRow) + 1;
         if (nextRow - 1 > 1048576) throw new RangeError('凭证照片超过单个 Excel 工作表可容纳的数量。');
-        photos.push({ expense, index, reference, row, bytes, displayWidth, displayHeight });
-        group.references.push(reference);
+        const photo = { expense, index, reference, row, bytes, width, height, displayWidth, displayHeight };
+        photos.push(photo);
+        group.photos.push(photo);
         row = nextRow;
       }
     }
     return { byExpense, photos };
   }
 
-  function photoFiles(sheetNumber, photos) {
+  function createPreviewLayout(firstColumn) {
+    const anchors = [];
+    const rowHeights = new Map();
+    function add(row, photos) {
+      for (const [position, photo] of photos.entries()) {
+        const scale = Math.min(1, 148 / photo.width, 228 / photo.height);
+        const displayWidth = Math.max(1, Math.round(photo.width * scale));
+        const displayHeight = Math.max(1, Math.round(photo.height * scale));
+        anchors.push({ ...photo, row: row - 1, column: firstColumn + position, displayWidth, displayHeight });
+        const points = Math.ceil((displayHeight + 2 * previewPadding) * 3 / 4);
+        rowHeights.set(row, Math.max(rowHeights.get(row) ?? rowHeightPoints, points));
+      }
+    }
+    return { anchors, rowHeights, add };
+  }
+
+  function drawingFiles(sheetNumber, photos) {
     // Drawing coordinates are in EMUs, and row indices start at zero.
     const emus = (pixels) => pixels * 9525;
-    const images = photos.map(({ expense, index, reference, row, displayWidth, displayHeight }) => `
-      <xdr:oneCellAnchor>
-        <xdr:from><xdr:col>0</xdr:col><xdr:colOff>${emus(8)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${emus(8)}</xdr:rowOff></xdr:from>
-        <xdr:ext cx="${emus(displayWidth)}" cy="${emus(displayHeight)}"/>
+    const marker = (tag, column, row, x, y) => `<xdr:${tag}><xdr:col>${column}</xdr:col><xdr:colOff>${emus(x)}</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>${emus(y)}</xdr:rowOff></xdr:${tag}>`;
+    const images = photos.map(({ expense, index, reference, row, column, displayWidth, displayHeight }) => {
+      const inline = column !== undefined;
+      const anchor = inline ? 'twoCellAnchor' : 'oneCellAnchor';
+      const position = marker('from', column ?? 0, row, previewPadding, previewPadding);
+      const dimensions = inline ? marker('to', column, row, previewPadding + displayWidth, previewPadding + displayHeight)
+        : `<xdr:ext cx="${emus(displayWidth)}" cy="${emus(displayHeight)}"/>`;
+      return `<xdr:${anchor}${inline ? ' editAs="twoCell"' : ''}>
+        ${position}${dimensions}
         <xdr:pic>
           <xdr:nvPicPr><xdr:cNvPr id="${index}" name="${reference}" descr="${xmlText(expense.title)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>
           <xdr:blipFill><a:blip r:embed="rId${index}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>
           <xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>
         </xdr:pic>
         <xdr:clientData/>
-      </xdr:oneCellAnchor>`).join('');
+      </xdr:${anchor}>`;
+    }).join('');
     const imageRelationships = photos.map(({ index }) =>
       `<Relationship Id="rId${index}" Type="${documentRelationships}/image" Target="../media/receipt${index}.jpeg"/>`
     ).join('');
 
     return [
       [`xl/worksheets/_rels/sheet${sheetNumber}.xml.rels`, `${xmlDeclaration}<Relationships xmlns="${packageRelationships}">
-        <Relationship Id="rId1" Type="${documentRelationships}/drawing" Target="../drawings/drawing1.xml"/>
+        <Relationship Id="rId1" Type="${documentRelationships}/drawing" Target="../drawings/drawing${sheetNumber}.xml"/>
       </Relationships>`],
-      ['xl/drawings/drawing1.xml', `${xmlDeclaration}<xdr:wsDr xmlns:xdr="${drawingNamespace}" xmlns:a="${graphicsNamespace}" xmlns:r="${documentRelationships}">${images}</xdr:wsDr>`],
-      ['xl/drawings/_rels/drawing1.xml.rels', `${xmlDeclaration}<Relationships xmlns="${packageRelationships}">${imageRelationships}</Relationships>`],
-      ...photos.map(({ index, bytes }) => [`xl/media/receipt${index}.jpeg`, bytes]),
+      [`xl/drawings/drawing${sheetNumber}.xml`, `${xmlDeclaration}<xdr:wsDr xmlns:xdr="${drawingNamespace}" xmlns:a="${graphicsNamespace}" xmlns:r="${documentRelationships}">${images}</xdr:wsDr>`],
+      [`xl/drawings/_rels/drawing${sheetNumber}.xml.rels`, `${xmlDeclaration}<Relationships xmlns="${packageRelationships}">${imageRelationships}</Relationships>`],
     ];
   }
 
@@ -5550,6 +5582,20 @@ body:has(.travel-nav) .status {
 
     const { byExpense, photos } = layoutPhotos(trip.expenses, receiptMap);
     const hasPhotos = photos.length > 0;
+    const expenseHeaders = ['日期', '项目', '分类', '地点', '金额', '垫付人', '参与分摊', '每人分摊'];
+    const expenseWidths = [14, 27, 14, 24, 15, 16, 26, 45];
+    const linkColumn = expenseHeaders.length;
+    let previewCount = 0;
+    for (const { photos: group } of byExpense.values()) previewCount = Math.max(previewCount, group.length);
+    if (hasPhotos) {
+      expenseHeaders.push('凭证编号');
+      expenseWidths.push(30);
+      for (let position = 1; position <= previewCount; position++) {
+        expenseHeaders.push(`凭证照片 ${position}`);
+        expenseWidths.push(previewColumnWidth);
+      }
+    }
+
     const expenseRow = (expense, shares) => {
       const participantIds = [...new Set(expense.participantIds)];
       const split = shares ?? globalThis.TripLedger.splitEven(expense.amountCents, participantIds);
@@ -5559,13 +5605,20 @@ body:has(.travel-nav) .status {
         participantIds.map(memberName).join('、'),
         participantIds.map((id) => `${memberName(id)} ${(split[id] / 100).toFixed(2)}`).join('；'),
       ];
-      if (hasPhotos) row.push(byExpense.get(expense.id)?.references.join('、') ?? '');
+      if (hasPhotos) {
+        row.push(byExpense.get(expense.id)?.photos.map(({ reference }) => reference).join('、') ?? '');
+        for (let position = 0; position < previewCount; position++) row.push('');
+      }
       return row;
     };
     const links = new Map();
+    const expensePreview = createPreviewLayout(linkColumn + 1);
     const expenseRows = trip.expenses.map((expense, index) => {
-      const photo = byExpense.get(expense.id);
-      if (photo) links.set(index + 2, photo.row);
+      const group = byExpense.get(expense.id);
+      if (group) {
+        links.set(index + 2, group.row);
+        expensePreview.add(index + 2, group.photos);
+      }
       return expenseRow(expense);
     });
 
@@ -5578,37 +5631,42 @@ body:has(.travel-nav) .status {
       memberName(transfer.fromId), memberName(transfer.toId), transfer.amountCents / 100,
     ]);
 
-    const expenseHeaders = ['日期', '项目', '分类', '地点', '金额', '垫付人', '参与分摊', '每人分摊'];
-    const expenseWidths = [14, 27, 14, 24, 15, 16, 26, 45];
-    if (hasPhotos) {
-      expenseHeaders.push('凭证编号');
-      expenseWidths.push(30);
-    }
-
     const { splitGroups = globalThis.TripLedger.summarize(trip).splitGroups } = summary;
     const groupLabel = globalThis.TripLedger.splitGroupLabel;
     const splitRows = splitGroups.map(({ count, items, totalCents }) => [groupLabel(count), items.length, totalCents / 100]);
     const integers = new Set(splitRows.map((_, index) => `B${index + 2}`));
     const detailHeading = splitRows.length + 3;
     const splitLinks = new Map();
+    const splitPreview = createPreviewLayout(linkColumn + 2);
     splitRows.push([], ['分摊人数', ...expenseHeaders]);
     for (const { count, items } of splitGroups) {
       for (const { expense, shares } of items) {
-        const photo = byExpense.get(expense.id);
-        if (photo) splitLinks.set(splitRows.length + 2, photo.row);
+        const group = byExpense.get(expense.id);
+        if (group) {
+          const row = splitRows.length + 2;
+          splitLinks.set(row, group.row);
+          splitPreview.add(row, group.photos);
+        }
         splitRows.push([groupLabel(count), ...expenseRow(expense, shares)]);
       }
     }
     const sheets = [
-      ['消费明细', worksheet(expenseHeaders, expenseWidths, expenseRows, { links })],
+      ['消费明细', worksheet(expenseHeaders, expenseWidths, expenseRows, {
+        links, linkColumn, rowHeights: expensePreview.rowHeights, drawing: hasPhotos, filter: true,
+      })],
       ['成员汇总', worksheet(
         ['成员', '已垫付', '应分摊', '应收应付（正收负付）'], [18, 17, 17, 28], balanceRows,
       )],
       ['转账清单', worksheet(['付款人', '收款人', '转账金额'], [18, 18, 17], transferRows)],
       ['按分摊人数', worksheet(['分摊人数', '笔数', '金额小计', ...expenseHeaders.slice(2).map(() => '')],
-        [23, ...expenseWidths], splitRows, { links: splitLinks, filter: false, headings: [detailHeading], integers })],
+        [23, ...expenseWidths], splitRows, {
+          links: splitLinks, linkColumn: linkColumn + 1, rowHeights: splitPreview.rowHeights, drawing: hasPhotos,
+          filter: false, headings: [detailHeading], integers,
+        })],
     ];
+    const drawings = [];
     if (hasPhotos) {
+      drawings.push([1, expensePreview.anchors], [sheets.length, splitPreview.anchors], [sheets.length + 1, photos]);
       const rows = photos.map(({ reference, expense }) => [reference, expense.date, expense.title, expense.amountCents / 100]);
       sheets.push([photoSheetName, worksheet(['凭证编号', '日期', '项目', '金额'], [16, 15, 55, 16], rows,
         { rowNumbers: photos.map(({ row }) => row), drawing: true })]);
@@ -5616,6 +5674,9 @@ body:has(.travel-nav) .status {
 
     const contentTypeOverrides = sheets.map((sheet, index) =>
       `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+    ).join('');
+    const drawingTypeOverrides = drawings.map(([number]) =>
+      `<Override PartName="/xl/drawings/drawing${number}.xml" ContentType="${drawingType}"/>`
     ).join('');
     const sheetReferences = sheets.map(([name], index) =>
       `<sheet name="${xmlText(name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`
@@ -5630,9 +5691,8 @@ body:has(.travel-nav) .status {
         <Default Extension="xml" ContentType="application/xml"/>
         <Override PartName="/xl/workbook.xml" ContentType="${workbookType}.main+xml"/>
         <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-        ${contentTypeOverrides}${hasPhotos ? `
-        <Default Extension="jpeg" ContentType="image/jpeg"/>
-        <Override PartName="/xl/drawings/drawing1.xml" ContentType="${drawingType}"/>` : ''}
+        ${contentTypeOverrides}${hasPhotos ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : ''}
+        ${drawingTypeOverrides}
       </Types>`],
       ['_rels/.rels', `${xmlDeclaration}<Relationships xmlns="${packageRelationships}">
         <Relationship Id="rId1" Type="${documentRelationships}/officeDocument" Target="xl/workbook.xml"/>
@@ -5646,7 +5706,8 @@ body:has(.travel-nav) .status {
       </Relationships>`],
       ['xl/styles.xml', styles(hasPhotos)],
       ...sheets.map((sheet, index) => [`xl/worksheets/sheet${index + 1}.xml`, sheet[1]]),
-      ...(hasPhotos ? photoFiles(sheets.length, photos) : []),
+      ...drawings.flatMap(([number, anchors]) => drawingFiles(number, anchors)),
+      ...photos.map(({ index, bytes }) => [`xl/media/receipt${index}.jpeg`, bytes]),
     ]);
   }
 
@@ -7452,7 +7513,7 @@ body:has(.travel-nav) .status {
           <div class="settings-heading"><h3 id="settings-trip-title">${settingIcon("钱包")}当前旅行</h3>${tripLabel}</div>
           <ul class="settings-rows">
             <li class="settings-row">
-              <div class="settings-row-copy"><strong>导出账单</strong><p>${hasExpenses ? "Excel 包含按分摊人数统计的金额与明细，以及已保存的凭证照片。" : "记下支出后，可以导出 Excel 或复制结算。"}</p></div>
+              <div class="settings-row-copy"><strong>导出账单</strong><p>${hasExpenses ? "Excel 包含按分摊人数的统计与明细，并在对应支出旁显示凭证照片。" : "记下支出后，可以导出 Excel 或复制结算。"}</p></div>
               <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-export"${canExport}>导出 Excel</button></div>
             </li>
             <li class="settings-row">
