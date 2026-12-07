@@ -3926,6 +3926,10 @@ body:has(.travel-nav) .status {
   margin-top: 9px;
 }
 
+.settlement-spend-note {
+  margin-top: 4px;
+}
+
 .settlement-member {
   min-width: 0;
   padding: 9px 11px 4px;
@@ -3952,11 +3956,39 @@ body:has(.travel-nav) .status {
   line-height: 1.25;
 }
 
-.settlement-member-title p {
-  margin-top: 3px;
+.settlement-member-cost {
+  min-width: 0;
+  max-width: 58%;
+  flex: 0 0 auto;
+  text-align: end;
+}
+
+.settlement-member-cost dt, .settlement-member-paid {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.45;
+}
+
+.settlement-member-spend {
+  color: var(--accent);
+  font-size: clamp(18px, 5.1vw, 25px);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.settlement-member-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 7px;
+}
+
+.settlement-member-paid {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .settlement-net {
@@ -4035,6 +4067,30 @@ body:has(.travel-nav) .status {
 .settlement-person-body h5 {
   margin: 3px 0 0;
   font-size: 13px;
+}
+
+.settlement-person-breakdown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.settlement-person-breakdown > div {
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--neutral-soft);
+  overflow-wrap: anywhere;
+}
+
+.settlement-person-breakdown dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settlement-person-breakdown dd {
+  font-size: 14px;
+  font-weight: 650;
 }
 
 .settlement-person-transfers,
@@ -4826,7 +4882,7 @@ body:has(.travel-nav) .status {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":25,"date":"2026-12-07","notes":["查看结算可按分摊人数核对合计和每笔支出，并解释两种结算查看方式。","Excel 新增按分摊人数的汇总与明细，嵌入已保存的凭证照片，点凭证编号可跳到对应照片。"]}</script>
+  <script type="application/json" id="app-release">{"version":26,"date":"2026-12-07","notes":["查看结算会直接列出每位同行人的实际花费。","展开个人明细可核对共同分摊、单独承担，以及每笔支出各自承担的金额。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -11122,21 +11178,29 @@ body:has(.travel-nav) .status {
     const {escapeHtml, money} = ctx;
     return `<div class="settlement-members">${summary.balances.map((member, index) => {
       const {id, name, paidCents, shareCents, netCents} = member;
+      const shared = summary.sharedShares.get(id) ?? 0;
       const rows = details.get(id);
       const netClass = netCents > 0 ? "receive" : netCents < 0 ? "send" : "balanced";
       const balance = netCents ? `${netCents > 0 ? "应收" : "应付"} ${money(Math.abs(netCents))}` : "已平衡";
       return `<article class="settlement-member" data-balance="${netClass}">
         <div class="settlement-member-top">
           ${avatar(name, escapeHtml)}
-          <div class="settlement-member-title"><h4>${escapeHtml(name)}</h4>
-            <p>已付 ${money(paidCents)} <span aria-hidden="true">·</span> 应摊 ${money(shareCents)}</p></div>
+          <div class="settlement-member-title"><h4>${escapeHtml(name)}</h4></div>
+          <dl class="settlement-member-cost"><dt>实际花费</dt><dd class="settlement-member-spend">${money(shareCents)}</dd></dl>
+        </div>
+        <div class="settlement-member-meta">
+          <span class="settlement-member-paid">已垫付 ${money(paidCents)}</span>
           <span class="settlement-net">${balance}</span>
         </div>
         <details class="settlement-person"${mode === "personal" && index === 0 ? " open" : ""}>
           <summary>个人明细 <span>${rows.length} 笔</span></summary>
           <div class="settlement-person-body">
+            <dl class="settlement-person-breakdown">
+              <div data-spend-kind="shared"><dt>共同分摊</dt><dd>${money(shared)}</dd></div>
+              <div data-spend-kind="solo"><dt>单独承担</dt><dd>${money(shareCents - shared)}</dd></div>
+            </dl>
             <h5>建议转账</h5>${personalTransfers(summary.transfers, member, names, ctx)}
-            <h5>支出分摊</h5>${personalExpenses(rows, names, ctx)}
+            <h5>逐笔明细</h5>${personalExpenses(rows, names, ctx)}
           </div>
         </details>
       </article>`;
@@ -11188,18 +11252,19 @@ body:has(.travel-nav) .status {
         ${modes.map(([name, label]) => `<button type="button" class="button quiet" data-action="settlement-mode" data-mode="${name}" aria-pressed="${name === selected}">${label}</button>`).join("")}
       </div>
       <dl class="settlement-mode-guide" id="settlement-mode-guide">
-        <div><dt>按个人</dt><dd>查看每个人的垫付、应摊和逐笔明细。</dd></div>
+        <div><dt>按个人</dt><dd>查看每个人的实际花费、垫付和逐笔明细。</dd></div>
         <div><dt>合并结算</dt><dd>把已垫付和应摊的金额相抵，列出谁转给谁。</dd></div>
       </dl>
       <dl class="settlement-totals"><div><dt>总支出</dt><dd>${money(summary.totalCents)}</dd></div>
         <div><dt>共同分担</dt><dd>${money(summary.sharedCents)}</dd></div></dl>
     </div>
-    ${splitGroups(summary.splitGroups, names, ctx)}
-    ${transferSection}
     <section class="settlement-block" aria-labelledby="settlement-members-title">
-      <div class="settlement-title-row"><h3 id="settlement-members-title">${selected === "personal" ? "按同行人查看" : "成员汇总"}</h3></div>
+      <div class="settlement-title-row"><h3 id="settlement-members-title">每人花了多少</h3></div>
+      <p class="hint settlement-spend-note">实际花费包含共同分摊和单独承担。</p>
       ${memberCards(summary, details, names, ctx, selected)}
     </section>
+    ${splitGroups(summary.splitGroups, names, ctx)}
+    ${transferSection}
     <div class="settlement-bottom"><button type="button" class="button quiet" data-view="spending">查看消费统计</button></div>
     <div class="copy-fallback" id="copy-fallback" hidden>
       <label class="field">结算文本<textarea id="copy-text" rows="5" readonly></textarea></label>
