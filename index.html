@@ -4645,6 +4645,970 @@ body:has(.travel-nav) .status {
   }
 }
 
+:root {
+  --paper:#f8f8f4; --surface:#fffefa; --ink:#192f29; --accent:#195744; --muted:#586a62;
+  --accent-soft:#e7f2e9; --neutral-soft:#edf2ea; --line:#dfe5dc; --cinnabar:#aa4129;
+  --topbar-height:calc(56px + env(safe-area-inset-top,0px)); --gutter:16px;
+  --travel-nav-height:64px; --travel-nav-bottom:env(safe-area-inset-bottom,0px);
+  --elevate:0 3px 9px rgba(20,71,50,.06); --shadow-panel:none; --radius-panel:18px;
+  --radius-small:12px; --strong:#124738; --soft-ink:#d9e9d9;
+}
+html {scrollbar-width:none}
+html::-webkit-scrollbar {display:none}
+body {font-variant-numeric:tabular-nums; font-size:15px}
+.button {box-shadow:none; font-weight:600}
+.topbar {border:0; padding-block:calc(5px + env(safe-area-inset-top,0px)) 5px; background:var(--paper); column-gap:4px}
+.brand {gap:7px; font-weight:750; font-size:17px}
+.brand strong {white-space:nowrap}
+.brand svg {width:28px; height:28px}
+#preview-state {min-height:44px; background:none; border:0; padding:0; color:var(--muted); font-size:11px; font-weight:500; white-space:nowrap}
+#preview-state::after {display:inline-block; width:5px; height:5px; margin:0 2px 3px 6px; content:""; transform:rotate(45deg); border-right:1px solid; border-bottom:1px solid}
+.guide-scenes button {display:flex; text-align:left; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; min-height:53px; width:100%; border:0; border-top:1px solid var(--line); background:none; color:var(--accent); font-weight:620}
+.guide-scenes button svg {flex:none}
+.guide-scenes>strong {display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.guide-scenes button+strong {margin-top:15px}
+.top-actions {gap:0}
+.top-actions .button {padding-inline:6px; background:transparent; font-size:13px; border:0}
+#content {padding-top:4px}
+.page-footer {font-size:12px}
+.travel-nav {inset:auto 0 0; max-width:none; padding:5px 7px calc(5px + var(--travel-nav-bottom)); border:0; border-block-start:1px solid var(--line); border-radius:0; background:var(--surface); box-shadow:0 -4px 18px #23403108}
+.travel-nav button {border-radius:15px; font-size:12px; font-weight:500; color:#56685f}
+.travel-nav button[aria-current=page] {background:#e3efe5; color:var(--strong); font-weight:700}
+.travel-nav button[aria-current=page] .travel-nav-icon {stroke-width:2.1}
+.travel-nav button[data-view=ai] svg {fill:#cce3c8; color:var(--accent)}
+.field-cover,.field-bill {overflow:hidden; border-radius:18px; background:#164938; box-shadow:var(--elevate)}
+.field-picture {display:grid; position:relative; isolation:isolate; min-height:116px; padding:12px 16px 12px; align-items:end; background:#ecefe4; color:#102f29}
+.field-picture .trip-cover-image {position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 56%; opacity:1}
+.field-picture::before {content:""; z-index:-1; position:absolute; inset:0; background:linear-gradient(90deg,rgba(253,250,236,.74),rgba(253,250,236,.28) 56%,transparent 90%),linear-gradient(0deg,rgba(255,253,239,.8),transparent 46%)}
+.field-picture:has(.trip-cover-photo) {color:white}
+.field-picture:has(.trip-cover-photo)::before {background:linear-gradient(0deg,#0a241ee0,transparent),linear-gradient(90deg,#0c271f70,transparent)}
+.field-cover-copy {min-width:0; margin-top:36px}
+.field-cover h1 {font-size:27px; font-weight:750; line-height:1.3; overflow-wrap:anywhere}
+.field-cover-copy p {font-size:12px; font-weight:550; line-height:1.75; margin-top:5px}
+.field-cover-edit {position:absolute; right:6px; top:4px; border:0; background:transparent; padding:0 6px; height:44px; display:flex; align-items:center; font-size:12px; font-weight:600; color:#204938}
+.field-cover-edit::before {position:absolute; inset:7px 0; content:""; background:#fffefaed; z-index:-1; border-radius:16px; border:1px solid #153f3514}
+.field-cover-edit svg {width:14px; margin-right:4px}
+.field-next {display:flex; border:none; color:white; width:100%; background:var(--strong); gap:14px; align-items:center; text-align:start; padding:13px 16px; font-size:16px}
+.field-next:hover {background:#215642}
+.field-time,.field-to {display:grid; min-width:0; gap:3px; line-height:1.35}
+.field-time {flex:none; padding-right:14px; border-right:1px dashed #c8e4cc77}
+.field-next span {color:var(--soft-ink); font-size:12px}
+.field-time span {color:#ffcf90}
+.field-time strong {font-weight:600; font-size:21px; line-height:1.15}
+.field-to {flex:1}
+.field-to>* {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.field-next svg {flex:none; margin-left:auto}
+.field-next.end {min-height:52px}
+.field-next.end > strong {font-size:15px}
+body[data-view=restaurants] .field-picture {min-height:108px}
+body[data-view=restaurants] .field-cover-copy {margin-top:26px}
+.itinerary-panel,.food-panel,.ledger-panel {margin-top:10px; padding:0; background:transparent; border:0; box-shadow:none; border-radius:0}
+.itinerary-panel {--plan-marker:#c0482e; --plan-row-gap:6px; --plan-time-top:12px; --plan-time-font-size:14px}
+.plan-date-toolbar {gap:3px; margin:0; padding-block:0 5px; align-items:center; border-bottom:1px solid var(--line)}
+.plan-date-rail {padding:1px 0; gap:3px; scrollbar-width:none}
+.plan-date-choice {gap:4px; min-width:47px; border:0; border-radius:13px; padding:5px 4px; font-weight:500; color:var(--muted); flex:1 0 auto; background:transparent}
+.plan-date-choice time {font-size:14px; font-weight:650}
+.plan-date-choice[aria-current="date"]:not([aria-pressed=true]) {color:var(--cinnabar)}
+.plan-date-choice[aria-pressed="true"],.plan-date-choice[aria-pressed="true"]:hover {background:var(--strong); color:white}
+.plan-date-all,.plan-date-jump {margin-top:0; flex:none; min-width:43px; font-weight:640}
+.plan-date-all:not([aria-pressed=true]) {border-right:1px solid var(--line); border-radius:0}
+.itinerary-panel .section-heading {min-height:52px; margin:0; gap:4px; flex-wrap:wrap}
+.itinerary-panel #plan-heading {color:var(--muted); font-size:12px; display:flex; align-items:center; gap:4px; font-weight:500}
+.go-costs {color:var(--strong); font-size:13px; font-weight:600; overflow-wrap:anywhere}
+.field-fold {display:flex; gap:7px; align-items:center; min-height:44px; padding:0 7px 0 0; border:0; background:none; color:var(--ink); font-weight:680; font-size:14px}
+.field-fold::after {content:""; width:6px; height:6px; transform:rotate(-45deg); border-right:1.5px solid var(--accent); border-bottom:1.5px solid var(--accent)}
+.field-fold[aria-expanded=true]::after {transform:rotate(45deg) translateY(-2px)}
+.is-single-day .plan-day:not([open])::after {content:"这天的安排已收起"; display:block; text-align:center; color:var(--muted); font-size:14px; padding:26px 0}
+.itinerary-panel .item-actions {gap:4px; flex-wrap:wrap}
+.itinerary-panel .section-heading .button {display:inline-flex; font-size:13px; gap:5px; padding-inline:7px; border:0; background:transparent}
+.itinerary-panel .section-heading .button.tonal {padding-right:0}
+.itinerary-panel .plan-day-heading {border:0; border-radius:11px; background:#eaf0e7; min-height:44px; padding:6px 12px; color:var(--muted)}
+.plan-day-date {font-weight:680; font-size:15px}
+.itinerary-panel .plan-list {padding-top:5px}
+.itinerary-panel .plan-marker::after {background:#d68f79}
+.itinerary-panel .plan-item {align-items:stretch}
+.itinerary-panel .plan-stop {padding-left:0}
+.plan-item .plan-card {display:flow-root; border:0; border-radius:12px; padding:0 10px 2px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); transition:background .15s}
+.plan-item.next-stop .plan-card {background:#fff9ef; box-shadow:inset 0 0 0 1px #ebd1b4}
+.itinerary-panel .next-stop .plan-time {color:var(--cinnabar)}
+.plan-item.next-stop .plan-marker::before {width:10px; height:10px; box-shadow:0 0 0 4px #f3ddd3}
+.plan-item.is-located .plan-card {box-shadow:inset 0 0 0 2px #ca7359; background:#fff4e6}
+.plan-item:focus:not(:focus-visible) {outline:none}
+.plan-card .plan-item-heading {display:grid; grid-template-columns:auto minmax(0,1fr) auto; min-height:44px; gap:6px}
+.plan-card .plan-item-heading h3 {font-size:16px; line-height:1.5; padding-block:8px}
+.plan-item-heading .category-chip {font-size:0; padding:5px; gap:0; border-radius:8px}
+.plan-item-heading .category-chip svg {width:16px; height:16px}
+.plan-item-heading .button, .food-card-head .button {min-width:44px; margin-right:-9px; padding:0; color:var(--muted)}
+.plan-card .travel-meta, .plan-card .plan-notes {margin:0; font-size:13px; line-height:1.55}
+.plan-card .plan-notes {margin-top:2px}
+.plan-card .item-actions {display:flex; justify-content:flex-start; gap:0 5px; min-width:0; align-items:center}
+.plan-card .plan-item-main > .item-actions {float:right; margin-inline:6px 0}
+.plan-card .plan-item-main {display:flow-root}
+.plan-card .plan-item-main:has(.item-actions) {padding-bottom:7px}
+.plan-card .plan-item-main:has(.item-actions) .travel-meta:only-of-type {padding-block:6px}
+.plan-card .plan-item-main .item-actions {margin-top:-6px}
+.plan-card .button.tonal {border:0; background:transparent; padding-inline:0; font-size:13px; margin-left:auto}
+.plan-costs {min-width:0; max-width:100%; border:0; font-size:12px; font-weight:570; color:var(--accent)}
+.plan-costs[open] {width:100%}
+.plan-costs summary {display:flex; align-items:center; min-height:44px; cursor:pointer; overflow-wrap:anywhere}
+.plan-costs summary::after {content:'⌄'; font-size:13px; margin-left:4px; transform:translateY(-2px)}
+.plan-costs[open] summary::after {transform:rotate(180deg) translateY(-2px)}
+.plan-costs summary::-webkit-details-marker {display:none}
+.plan-cost-row {display:flex; text-align:left; align-items:center; width:100%; justify-content:space-between; min-height:44px; border:0; border-bottom:1px solid var(--line); padding:4px; background:transparent; font-size:13px; gap:4px; overflow-wrap:anywhere}
+.plan-cost-row span {min-width:0}
+.plan-cost-row strong {flex:none}
+#plan-share-sheet .sheet-actions {gap:5px; justify-content:space-between; padding-inline:12px}
+#plan-share-sheet .sheet-actions .button {padding:5px 9px; font-size:13px; flex:1 1 auto; white-space:nowrap}
+.food-panel .section-heading {margin-bottom:5px}
+.food-filters {margin:0 0 8px}
+.food-filters .button {flex:1; font-size:13px; padding-inline:4px}
+.food-list {grid-template-columns:1fr}
+.food-card {gap:2px; background:var(--surface); padding:5px 12px 7px}
+.food-card-head {display:grid; grid-template-columns:minmax(0,1fr) auto 35px; gap:5px}
+.food-card .food-status {padding:3px 7px}
+.food-card-head h3 {font-size:16px}
+.food-card .item-actions {gap:5px; margin-top:5px; border-top:1px solid var(--line)}
+.food-card .item-actions .button {font-size:13px; padding-inline:8px}
+.food-card .food-copy {font-size:13px; margin-top:3px}
+.food-card .food-copy strong {color:var(--accent)}
+.field-bill {color:#fffef9; background:var(--strong); padding:4px 14px 0; position:relative}
+.field-bill-heading,.field-members header {display:flex; align-items:center; justify-content:space-between; gap:5px}
+.field-bill-heading h1 {font-size:19px; overflow-wrap:anywhere; font-weight:630}
+.field-bill-heading .button {border:0; background:transparent; color:#ffda9d; padding:0; flex:none; font-size:14px}
+.field-numbers {display:grid; grid-template-columns:1.06fr 1fr 1fr; padding:7px 0 13px; gap:5px; border-bottom:1px dashed #ecf7ec55}
+.field-numbers>div {min-width:0}
+.field-numbers dt {color:#d5e9dc; font-size:12px}
+.field-numbers dd {font-weight:660; font-size:clamp(16px,4.85vw,24px); line-height:1.5; overflow-wrap:anywhere}
+.field-numbers>div:last-child dd {color:#ffda9d}
+.bill-links {display:flex; align-items:center; justify-content:space-around}
+.bill-links button {min-height:44px; border:0; background:transparent; color:inherit; display:flex; gap:2px; padding-inline:1px; align-items:center; justify-content:center; font-size:13px; flex:1}
+.bill-links svg,.field-members button svg {width:13px; opacity:.82}
+.field-members {margin-top:11px; padding:0 13px 4px; border:1px solid var(--line); border-radius:16px; background:var(--surface)}
+.field-members header {height:40px}
+.field-members h2, .ledger-heading h2 {font-size:16px}
+.field-members header span {color:var(--muted); font-size:12px}
+.field-members button {display:grid; min-height:45px; width:100%; border:none; border-top:1px solid var(--line); background:transparent; padding:5px 0; grid-template-columns:27px minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.5fr) 12px; align-items:center; text-align:left; gap:6px; overflow-wrap:anywhere; font-size:14px}
+.field-members b,.field-net {text-align:end}
+.field-members b {font-size:15px}
+.field-initial {display:grid; place-items:center; font-weight:700; width:27px; height:27px; border-radius:50%; background:var(--category-tint); color:var(--category-ink); font-size:13px}
+.field-net {font-size:12px; color:var(--muted)}
+.field-net[data-net="1"] {color:var(--accent)}
+.field-net[data-net="-1"] {color:var(--cinnabar)}
+.field-members button svg {color:var(--muted)}
+.ledger-stack {margin:6px 0 0}
+.ledger-panel {margin:0}
+.ledger-heading {padding:0 0 4px; gap:2px}
+.ledger-title-group {gap:6px}
+.ledger-title-group .count {background:transparent; padding:0; color:var(--muted); font-size:12px}
+.ledger-heading .button.tonal {font-size:13px; background:none; border:0; padding-inline:3px}
+.ledger-heading .filters {padding:0; flex:1 1 100%}
+.ledger-heading .category-filters {flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+.ledger-heading .category-filter {white-space:nowrap; min-height:40px; padding:3px 10px; font-size:13px}
+.ledger-panel .day-group {padding:0}
+.ledger-panel .day-group+.day-group {padding-top:0}
+.ledger-panel .expense-receipts {display:inline-flex; margin:0; padding:0; font-size:11px; line-height:1.2; background:transparent}
+.ledger-panel .day-heading {background:transparent; padding:4px 0 2px; min-height:28px; font-size:12px; border-bottom:1px solid var(--line)}
+.ledger-panel .day-heading h3 {font-size:13px}
+.ledger-panel .expense-row {min-height:62px; padding:7px 1px; gap:9px}
+.expense-copy small {font-size:12px}
+#settlement-body {gap:9px; padding:8px 12px 14px}
+.settlement-sheet .sheet-head {padding-block:6px}
+#settlement-body :is(.settlement-top,.settlement-block) {padding:12px}
+#settlement-body .settlement-top {gap:7px}
+#settlement-body .settlement-modes .button {font-size:14px}
+.demo-note {font-size:13px; color:var(--accent); margin-bottom:12px}
+#field-impact {display:grid;gap:3px; color:var(--accent);font-size:13px; padding:10px 12px; border-radius:10px; background:var(--accent-soft);overflow-wrap:anywhere}
+#field-impact strong {font-size:15px;color:var(--strong);white-space:pre-wrap}
+.answer-details {display:block; padding:0; min-height:44px; border:0; background:transparent; font-weight:650; color:var(--accent); font-size:14px; text-align:left; margin:6px 0 -6px}
+#plan-share-text {font-weight:400}
+#ai-view .ai-messages {background:#f0f4ed}
+#ai-view .ai-empty {margin:auto; width:100%}
+#ai-view .ai-empty-art {width:80px; height:72px}
+#ai-view .ai-empty h3 {font-size:21px; color:var(--strong)}
+.ai-examples {display:grid; width:min(100%,266px); margin:20px auto; gap:7px}
+.ai-examples button.tonal {display:flex; justify-content:space-between; padding-inline:14px; font-size:14px; background:var(--surface)}
+.ai-examples button::after {content:"↗"; color:var(--accent)}
+#ai-view .ai-message-user {background:var(--strong); color:white; border-color:transparent}
+#ai-view .ai-message {font-size:15px; padding:13px}
+#ai-view .ai-answer-value {padding-block:3px; font-size:14px}
+#ai-view .ai-answer-value:is([data-tone="negative"],[data-tone="positive"]) {border-top:1px dashed var(--line); margin-top:5px; padding-top:10px}
+.ai-title-copy #ai-trip-name {font-size:13px}
+#ai-view .ai-message-user .ai-message-text {color:white}
+@media(max-width:365px){
+  :root {--gutter:11px}
+  .brand {gap:5px; font-size:15px}
+  .brand svg {width:25px}
+  .top-actions .button {min-width:38px; padding-inline:4px; font-size:12px}
+  .plan-card .plan-item-heading h3 {font-size:15px}
+  .field-fold,.go-costs {font-size:12px}
+  .itinerary-panel .section-heading .button {padding-inline:4px}
+  .field-members {padding-inline:9px}
+  .field-members button {gap:4px; font-size:13px; grid-template-columns:26px 1fr 1.3fr 1.6fr 11px}
+  .field-members b {font-size:14px}
+  .field-bill {padding-inline:10px}
+  .field-numbers dd {font-size:15px}
+  .field-picture {padding-inline:12px}
+  .field-cover-copy p {font-size:11px}
+  #plan-share-sheet .sheet-actions .button {padding-inline:5px}
+}
+@media(hover:hover){
+  .field-members button:hover,.plan-cost-row:hover {background:var(--neutral-soft)}
+  .bill-links button:hover,.field-bill-heading .button:hover {color:#ffda9d}
+}
+
+.person-sheet {
+  --person-edge: clamp(16px, 5vw, 26px);
+  --person-green: #204d40;
+  --person-red: #a4462e;
+  --person-seam: #d0d9d0;
+  scroll-padding-block: 66px 94px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.person-sheet :is(.sheet-head, .sheet-actions) {
+  padding-inline: var(--person-edge);
+}
+
+.person-sheet .sheet-head {
+  min-height: 58px;
+  padding-block: 6px;
+}
+
+.person-sheet .sheet-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--person-green);
+  font-size: 17px;
+}
+
+.person-sheet .sheet-head svg {
+  width: 21px;
+  height: 21px;
+}
+
+.person-sheet .sheet-head button {
+  margin-inline-end: -9px;
+}
+
+.person-body {
+  padding-inline: var(--person-edge);
+  padding-bottom: 12px;
+}
+
+.person-body h3 {
+  font-size: 16px;
+  font-weight: 680;
+}
+
+.person-body ul {
+  padding: 0;
+  list-style: none;
+}
+
+.person-summary {
+  position: relative;
+  margin-inline: calc(-1 * var(--person-edge));
+  padding: 17px var(--person-edge) 20px;
+  background: linear-gradient(150deg, #ebf3ed, #f6f7ee);
+  color: var(--person-green);
+}
+
+.person-summary::after {
+  position: absolute;
+  inset: auto var(--person-edge) 0;
+  border-bottom: 1px dashed #b3c4b9;
+  content: "";
+}
+
+.person-trip, .person-caption, .person-breakdown dt, .person-status,
+.person-detail h4, .person-row p, .person-to {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.person-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 12px;
+}
+
+.person-line > * {
+  min-width: 0;
+}
+
+.person-line > :last-child {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.person-name {
+  margin-top: 5px;
+}
+
+.person-name span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.person-summary[data-direction="send"] .person-name span {
+  color: var(--person-red);
+}
+
+.person-total {
+  display: block;
+  margin-block: 1px 17px;
+  font-size: clamp(30px, 9vw, 40px);
+  font-weight: 720;
+  letter-spacing: -.035em;
+  line-height: 1.22;
+}
+
+.person-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.person-breakdown > div {
+  min-width: 0;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+.person-breakdown > div + div {
+  padding-inline-start: clamp(9px, 3vw, 18px);
+  border-inline-start: 1px solid var(--person-seam);
+}
+
+.person-breakdown dd {
+  font-weight: 680;
+  letter-spacing: -.015em;
+}
+
+.person-transfers {
+  padding-block: 18px 12px;
+  border-bottom: 1px dashed var(--person-seam);
+}
+
+.person-transfers h3 {
+  margin-bottom: 6px;
+}
+.person-past time {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.person-transfers li {
+  padding-block: 5px;
+}
+
+.person-transfers strong {
+  color: var(--person-green);
+  font-size: 16px;
+}
+
+.person-to {
+  margin-inline: 4px;
+}
+
+.person-detail {
+  padding-top: 18px;
+}
+
+.person-detail h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0 0;
+  font-size: 12px;
+}
+
+.person-detail h4::after {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.person-detail .hint {
+  margin-top: 12px;
+}
+
+.person-row {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 10px;
+  padding-block: 12px 8px;
+}
+
+.person-row + .person-row {
+  border-top: 1px solid var(--line);
+}
+
+.person-kind {
+  display: grid;
+  width: 31px;
+  aspect-ratio: 1;
+  grid-row: 1 / span 2;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--category-tint);
+  color: var(--category-ink);
+}
+
+.person-kind svg {
+  width: 17px;
+  height: 17px;
+}
+
+.person-row > :not(.person-kind) {
+  grid-column: 2;
+}
+
+.person-row .person-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(52%);
+  gap: 8px;
+}
+
+.person-share {
+  color: var(--person-green);
+  font-size: 16px;
+  font-weight: 690;
+}
+
+.person-row .person-advance {
+  color: var(--person-green);
+}
+
+.person-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline-start: -6px;
+}
+
+.person-photo {
+  display: inline-flex;
+  min-height: var(--touch);
+  align-items: center;
+  gap: 3px;
+  padding-inline: 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.person-photo svg {
+  width: 15px;
+  height: 15px;
+}
+
+.person-photo:is(:active,:focus-visible) {
+  background: var(--accent-soft);
+}
+
+.person-sheet .sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.person-status {
+  flex: 1 1 115px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.person-sheet .person-copy {
+  flex: 0 0 auto;
+}
+
+.person-fallback {
+  margin: 0 var(--person-edge) 16px;
+}
+
+@media (max-width: 359px) {
+  .person-breakdown dd {
+    font-size: 14px;
+  }
+  .person-photo {
+    padding-inline: 4px;
+  }
+}
+
+.budget-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 45px;
+  width: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid #ecf7ec38;
+  background: transparent;
+  color: #e5f4e8;
+  text-align: left;
+  font-size: 13px;
+  --budget-track: #e6faeb42;
+  --budget-fill: #b5e5bb;
+}
+.budget-strip > :is(span:first-child,svg) {flex: none}
+.budget-strip strong {color: #ffda9d; font-weight: 650; overflow-wrap: anywhere}
+.budget-strip[data-over="true"] {--budget-fill: #ffa88a}
+.budget-strip[data-over="true"] strong {color: #ffbca4}
+.budget-strip .budget-invite {flex: 1; color: #c9dfd1; text-align: right; font-size: 12px}
+.budget-strip:focus-visible {outline: 2px solid #ffda9d; outline-offset: -2px}
+.budget-strip:active {background: #f5fff90b}
+.budget-track {
+  display: block;
+  min-width: 20px;
+  flex: 1;
+  height: 5px;
+  background: var(--budget-track, #d6e3d6);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.budget-track i {display: block; height: 100%; border-radius: inherit; background: var(--budget-fill, var(--accent))}
+
+#budget-sheet {
+  --budget-edge: clamp(14px, 4.5vw, 22px);
+  overflow-wrap: anywhere;
+  scroll-padding-block: 58px 96px;
+}
+#budget-sheet :is(.sheet-head,.sheet-body,.sheet-actions) {padding-inline: var(--budget-edge)}
+#budget-sheet .sheet-head {min-height: 56px; padding-block: 6px}
+#budget-title {display: flex; gap: 7px; align-items: center; color: var(--strong); font-size: 17px}
+#budget-close {margin-inline-end: -9px}
+#budget-sheet .sheet-body {grid-template-columns: minmax(0,1fr); padding-block: 12px 16px; gap: 16px}
+.budget-overview {
+  padding: 13px 15px;
+  background: var(--accent-soft);
+  border-radius: 15px;
+  color: var(--strong);
+  font-size: 13px;
+}
+.budget-overview[data-over="true"] {
+  background: #fff1e9;
+  color: #833a28;
+  --budget-fill: #c6583a;
+  --budget-track: #efd8ce;
+}
+.budget-line,.budget-pace,.budget-balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  flex-wrap: wrap;
+}
+.budget-line:first-child {flex-wrap: nowrap}
+.budget-name {font-weight: 600}
+.budget-used {flex: none; font-size: 12px}
+.budget-balance {justify-content: start; gap: 2px 7px; margin-top: 4px; font-size: 14px}
+.budget-balance strong {font-size: clamp(24px, 7vw, 30px); letter-spacing: -.025em; line-height: 1.28}
+.budget-overview .budget-track {margin: 10px 0 7px; height: 7px}
+.budget-pace {margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed #44564740}
+.budget-pace strong {font-size: 14px}
+.budget-edit {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 7px 12px;
+}
+.budget-edit label {font-size: 14px; font-weight: 650}
+#budget-amount {text-align: right; padding: 8px 11px; font-size: 17px; font-weight: 630; color: var(--strong)}
+#budget-hint {grid-column: 1 / -1}
+.budget-days {border-top: 1px solid var(--line); padding-block-start: 13px}
+.budget-days h3 {margin-bottom: 5px}
+.budget-days ul {list-style: none; display: grid; gap: 5px; padding: 0; margin: 0}
+.budget-days li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(20px,1fr) minmax(0,.95fr);
+  min-height: 29px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.budget-days strong {text-align: right; font-size: 14px; font-weight: 610}
+.budget-days .budget-track {height: 7px; --budget-fill: #7b9e8a; --budget-track: #e8eee6}
+.budget-days time[aria-current] {color: var(--accent); font-weight: 650}
+.budget-days time[aria-current]+.budget-track {--budget-fill: var(--strong)}
+#budget-sheet .sheet-actions {flex-wrap: wrap}
+#budget-error {flex: 1 0 100%}
+#budget-save {min-width: 40%}
+#budget-clear {margin-right: auto; padding-inline: 3px; color: var(--danger); font-size: 14px}
+@media (max-width: 365px) {
+  .budget-strip {gap: 6px; font-size: 12px}
+  .budget-overview {padding: 12px; font-size: 12px}
+  .budget-days li {gap: 7px; grid-template-columns: minmax(0,1.13fr) minmax(20px,.7fr) minmax(0,1fr); font-size: 12px}
+}
+
+#duplicate-warning {
+  min-width: 0;
+  padding: 14px 15px 12px;
+  border: 1px solid #ebd1b4;
+  border-radius: 14px;
+  outline: none;
+  background: #fff9ef;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+#duplicate-warning h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #943d28;
+  font-size: 17px;
+}
+
+#duplicate-warning h3::before {
+  content: "!";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1.6px solid;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 15px;
+  text-align: center;
+}
+
+#duplicate-warning p {
+  margin-top: 4px;
+  color: #5d6157;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+#duplicate-warning h4 {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.duplicate-line {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) fit-content(55%);
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.duplicate-line strong:last-child {
+  color: var(--strong, var(--accent));
+  text-align: end;
+}
+
+.duplicate-current {
+  margin: 9px 0;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed #dbc9b4;
+  font-size: 14px;
+}
+
+.duplicate-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-bottom: -5px;
+}
+
+.duplicate-photo {
+  display: flex;
+  min-height: var(--touch);
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.duplicate-photo svg {
+  width: 16px;
+  height: 16px;
+}
+
+#duplicate-warning details {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #eadbc9;
+}
+
+#duplicate-warning summary {
+  min-height: var(--touch);
+  padding-block: 11px;
+  color: var(--accent);
+}
+
+.duplicate-match + .duplicate-match {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #dbc9b4;
+}
+
+#expense-form[data-duplicate] .sheet-actions > button {
+  display: none;
+}
+
+#duplicate-actions {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+}
+
+#duplicate-actions .button {
+  padding-inline: 7px;
+}
+
+#duplicate-actions #duplicate-keep {
+  border-color: var(--line);
+  color: #91432e;
+}
+
+.audit-head,.audit-top,.audit-tabs,.audit-expense>span,.audit-search,.audit-results li {display:flex;align-items:center;gap:8px;justify-content:space-between}
+.audit-view {color:var(--ink);overflow-wrap:anywhere}
+.audit-head {min-height:48px;margin-bottom:7px}
+.audit-head h1 {font-size:19px}
+.audit-head button,.audit-tabs button,.audit-results button {padding:0;background:none;border:none;min-height:44px;color:inherit}
+.audit-head button {display:flex;align-items:center;justify-content:flex-start;gap:2px;min-width:64px;color:var(--accent);font-size:14px;font-weight:620}
+.audit-head button:last-child {justify-content:flex-end}
+.audit-head button:disabled {opacity:.5}
+.audit-stats {background:var(--strong);color:var(--surface);padding:16px 18px;border-radius:18px;margin-bottom:12px}
+.audit-stats p {font-size:13px;color:#dee8df;line-height:1.5}
+.audit-stats strong {font-size:30px;line-height:1.45}
+.audit-stats small {font-size:16px;color:#e2eadf}
+.audit-picture {display:grid;place-items:center;border:1px solid #ffffff4a;width:46px;height:46px;flex:none;background:#ffffff13;color:#ffe0af;border-radius:14px;transform:rotate(9deg)}
+.audit-picture svg {width:25px;height:25px}
+.audit-progress {background:#ffffff36;height:5px;margin:8px 0 11px;border-radius:8px;overflow:hidden}
+.audit-progress i {background:#ffda9d;height:100%;display:block}
+.audit-search {position:relative;color:var(--muted)}
+.audit-search svg {position:absolute;left:12px}
+.audit-search input[type=search]:not([type=checkbox]):not([type=radio]):not([type=hidden]) {padding-left:38px}
+.audit-search input::placeholder {font-size:13px}
+.audit-tabs {margin:7px 0 4px;gap:2px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:auto;scrollbar-width:none}
+.audit-tabs button {flex:0 0 auto;border-bottom:2px solid transparent;color:var(--muted);font-size:13px;min-width:44px}
+.audit-tabs button[aria-pressed=true] {color:var(--accent);font-weight:680;border-color:var(--accent)}
+.audit-tabs b {font-size:12px}
+.audit-results {min-height:120px}
+.audit-results ul {list-style:none;padding:0}
+.audit-results li {gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.audit-results .proof-add,.audit-results .proof-thumb {position:relative;display:grid;justify-items:center;align-content:center;flex:none;width:52px;height:60px;border-radius:10px;background:#e9f0e6;color:var(--accent);font-size:12px;gap:2px;overflow:hidden}
+.audit-results .proof-add {border:1px dashed #a0b5a5;font-weight:600}
+.proof-thumb img {position:absolute;inset:0;object-fit:cover;object-position:top;width:100%;height:100%}
+.proof-thumb span {position:absolute;bottom:0;left:0;right:0;color:white;background:#173c34e8;font-size:11px}
+.audit-expense {flex:1;min-width:0;text-align:start}
+.audit-expense>span {font-size:15px;align-items:baseline}
+.audit-expense b {color:var(--strong);text-align:end;flex:0 0 auto;max-width:46%}
+.audit-expense small,.audit-count {font-size:12px;color:var(--muted);line-height:1.6}
+.audit-expense em {display:block;color:var(--cinnabar);font-style:normal;font-weight:620;font-size:12px}
+.audit-count {padding-block:5px}
+.audit-empty {text-align:center;display:grid;place-items:center;padding:25px 8px;color:var(--muted);font-size:14px}
+.audit-empty button.button {color:var(--accent);padding-inline:10px}
+.audit-view .audit-finish {width:100%;margin-top:16px;gap:6px}
+#sample-photo {font-size:13px;padding-inline:4px}
+@media(max-width:350px){.audit-tabs button{font-size:12px}.audit-results li{gap:9px}.audit-stats {padding:12px 14px}}
+
+#settlement-body{display:grid; grid-template-columns:minmax(0,1fr);padding-bottom:12px}
+#settlement-body .settlement-totals .net-rest {background:#f8eee2;color:#893f29}
+#settlement-body:has(.settled) .net-rest {background:#e5f2e9; color:var(--strong)}
+.settlement-block.settled {border:1px solid #bed8c8;background:#eff7ed;color:var(--strong)}
+.settlement-block.settled h3::before {content:"✓";font-size:16px; padding-right:8px}
+#settlement-body .settled .settlement-clear {font-size:13px;margin-top:5px;background:none;padding:0;border:0}
+.pay-line,.pay-old,.pay-actions,.audit-link,.pay-inputs {display:flex; align-items:center; gap:8px}
+.pay-line {flex-wrap:wrap; gap:3px 8px; padding:4px 0; min-height:54px; font-size:14px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+.pay-line+.pay-line {border-top:1px solid var(--line)}
+#settlement-body .pay-line .transfer-row {min-height:44px; min-width:0; flex:1; grid-template-columns:minmax(0,auto) 18px minmax(0,1fr) minmax(0,auto); padding:0; gap:5px; align-items:center; font-weight:650}
+#settlement-body .pay-line .transfer-row >span:not(.pay-direction){max-width:5em;min-width:0}
+.pay-direction {color:#678178; font-size:16px; text-align:center}
+.pay-direction span:last-child::before {content:"→"}
+#settlement-body .pay-line .transfer-row strong,.pay-old b{color:var(--strong);font-size:15px;white-space:normal;max-width:11ch;text-align:right;overflow-wrap:anywhere}
+.pay-old {justify-content:space-between;flex:1;min-width:0; padding-block:4px}
+.pay-old time {display:block;font-size:12px;color:var(--muted)}
+.pay-history ul {list-style:none;padding:0;margin:4px 0 0}
+.pay-register,.pay-undo {border:0;font-size:13px;font-weight:620;position:relative;min-width:44px;min-height:44px;padding:0 8px;background:transparent;color:var(--accent);isolation:isolate}
+.pay-register::before {position:absolute;z-index:-1;inset:6px 0;content:"";background:var(--accent-soft);border-radius:10px}
+.pay-undo{color:var(--cinnabar);padding:0 4px; font-weight:500}
+.pay-editor {width:100%;min-width:0;align-self:stretch;background:#f0f4ed;border-radius:12px;padding:11px;display:grid;gap:9px;font-size:13px;grid-template-columns:minmax(0,1fr);margin-block:1px 6px}
+.pay-inputs {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start}
+.pay-inputs label {min-width:0;display:grid;gap:4px;font-size:12px;color:var(--muted)}
+#settlement-body .pay-inputs input {width:100%; max-width:100%; padding:7px; color:var(--ink); font-size:16px; min-height:44px}
+.pay-actions {justify-content:flex-end}
+.pay-actions .button {font-size:14px}
+.pay-editor .pay-rest {color:var(--accent);font-weight:600}
+#settlement-body .history-note {font-size:12px;color:var(--muted);line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
+.audit-link {justify-content:space-between;min-height:46px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:7px 12px;color:var(--strong);font-size:14px;font-weight:650;gap:6px;text-align:left}
+.audit-link span+span {color:var(--muted);font-weight:500;font-size:12px;text-align:right}
+#settlement-sheet .sheet-notice {font-size:13px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));margin:2px 12px 8px;padding:8px 12px;z-index:1;overflow-wrap:anywhere}
+#settlement-body .settlement-top {gap:8px}
+#settlement-body .settlement-modes {padding:2px}
+#settlement-body .settlement-title-row,.pay-line {line-height:1.4}
+#settlement-sheet > .sheet-actions {gap:6px;padding-inline:12px}
+#settlement-sheet > .sheet-actions button {flex:1 1 auto; font-size:13px; padding-inline:7px}
+#settlement-sheet > .sheet-actions button.primary {flex-grow:2}
+#settlement-sheet > .sheet-actions.card-actions button {font-size:15px}
+#settlement-preview {padding:10px 16px 14px;background:var(--paper)}
+#settlement-preview p {font-size:13px; margin:2px 0 10px}
+#settlement-preview img {width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+#settlement-sheet .sheet-notice,.status {pointer-events:none}
+@media(max-width:365px){
+  #settlement-body .pay-inputs {grid-template-columns:minmax(0,1fr)}
+  #settlement-body .pay-line .transfer-row,#settlement-body .pay-line .transfer-row strong {font-size:13px}
+  #settlement-body .pay-line .transfer-row {gap:3px}
+}
+
+/* The public header also carries the update notice and book switcher. */
+.topbar {
+  position: sticky;
+  top: 0;
+  flex-wrap: nowrap;
+  background: var(--paper);
+}
+.topbar .brand svg {flex: none}
+.topbar .top-actions {flex-wrap: nowrap}
+.topbar .button.update-entry {padding-inline: 6px; font-size: 12px; font-weight: 550}
+.topbar .update-indicator {top: 6px; right: 2px; background: var(--cinnabar)}
+.topbar .top-actions .button {min-width: 44px}
+.topbar [data-action="new-trip"] {font-weight: 680}
+
+/* Wrap whole amounts, never the decimal part of an amount. */
+.field-numbers {display: flex; flex-wrap: wrap}
+.field-numbers > div {flex: 1 0 30%; min-width: max-content}
+.field-members button {
+  display: flex;
+  flex-wrap: wrap;
+  position: relative;
+  padding-right: 18px;
+}
+.field-initial {flex: none}
+.field-members button strong {flex: 1 1 max-content; min-width: 2em; max-width: calc(100% - 34px)}
+.field-members button b {flex: 1.15 0 30%; min-width: max-content}
+.field-members button .field-net {flex: 1.5 0 37%; min-width: max-content}
+.field-members button svg {position: absolute; right: 0}
+@media (max-width: 365px) {
+  .topbar .button.update-entry {padding-inline: 4px}
+  .topbar .update-indicator {right: 0}
+}
+
+/* Keep the switcher within thumb reach on phones and a compact dock elsewhere. */
+@media (min-width: 600px) {
+  :root {
+    --max-width: 944px;
+    --gutter: clamp(18px, 3.25vw, 32px);
+    --topbar-height: calc(64px + env(safe-area-inset-top, 0px));
+    --travel-nav-height: 66px;
+    --travel-nav-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .brand {font-size: 19px; gap: 9px}
+  .brand svg {width: 32px; height: 32px}
+  .topbar .button.update-entry {font-size: 13px; padding-inline: 8px}
+  .top-actions {gap: 6px}
+  .topbar .top-actions .button {padding-inline: 14px; font-size: 14px}
+  .topbar [data-action="new-trip"] {background: var(--accent-soft)}
+  #content {padding-top: 8px}
+  .travel-nav {
+    bottom: var(--travel-nav-bottom);
+    max-width: 466px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 5px;
+    box-shadow: 0 6px 24px #163d311a;
+  }
+  .travel-nav button {border-radius: 21px}
+  .field-picture, body[data-view="restaurants"] .field-picture {
+    min-height: clamp(164px, 20vw, 210px);
+    padding: 22px 26px;
+  }
+  .field-cover h1 {font-size: clamp(28px, 3.4vw, 36px)}
+  .field-cover-copy p {font-size: 14px}
+  .field-cover-edit {right: 16px; top: 10px; font-size: 13px; padding-inline: 12px}
+  .plan-date-toolbar {gap: 8px; padding-bottom: 10px}
+  .plan-date-rail {gap: 6px; scrollbar-width: thin}
+  .plan-date-choice {min-width: 68px; flex: 0 0 auto; padding-inline: 10px}
+  .plan-date-choice time {font-size: 15px}
+  .itinerary-panel, .food-panel {margin-top: 16px}
+  .itinerary-panel {--plan-row-gap: 10px; --plan-time-font-size: 15px; --plan-time-top: 14px}
+  .itinerary-panel .section-heading {min-height: 58px}
+  .itinerary-panel .item-actions {gap: 10px}
+  .itinerary-panel .section-heading .button {font-size: 14px}
+  .field-fold {font-size: 16px}
+  .go-costs {font-size: 14px}
+  .plan-item .plan-card {padding: 3px 16px 5px; border-radius: 14px}
+  .plan-card .plan-item-heading h3 {font-size: 17px}
+  .plan-card :is(.travel-meta,.plan-notes) {font-size: 14px}
+  .plan-item-heading .category-chip {font-size: 13px; padding: 5px 9px; gap: 5px}
+  .plan-costs {font-size: 13px}
+  .food-filters .button {flex: 0 1 auto; min-width: 84px; padding-inline: 15px}
+  .food-card {padding: 10px 16px}
+  .food-card .food-copy {font-size: 14px}
+  .audit-view {max-width: 680px; margin-inline: auto}
+}
+
+@media (min-width: 800px) {
+  .field-cover.has-next {position: relative}
+  .field-cover.has-next .field-cover-copy {max-width: 53%}
+  .field-cover.has-next .field-next {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    width: 41%;
+    max-width: 370px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #16493817;
+  }
+  .food-list {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px}
+  .food-card {display: flex; flex-direction: column}
+  .food-card .item-actions {margin-top: auto}
+  #content:has(> .field-bill) {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 14px 18px;
+  }
+  .field-bill {padding: 9px 17px 1px}
+  .field-numbers dd {font-size: clamp(18px, 2.16vw, 22px)}
+  .field-members {margin-top: 0; padding: 5px 16px 7px}
+  .field-members button {min-height: 52px}
+  .ledger-stack {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+    padding: 6px 16px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+  }
+  .ledger-heading .category-filters {flex-wrap: wrap}
+  .ledger-panel .day-heading {margin-top: 6px}
+  .ledger-panel .expense-row {padding-inline: 4px}
+}
+
+@media (hover: hover) {
+  .topbar .button:hover {background: var(--accent-soft)}
+  .topbar [data-action="new-trip"]:hover {background: #dbeadf}
+  .plan-date-choice:not([aria-pressed="true"]):hover {background: var(--neutral-soft)}
+  .field-cover-edit:hover::before {background: var(--surface)}
+}
+
 </style>
   <noscript><style>#startup-loading { display: none; }</style></noscript>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -4882,7 +5846,7 @@ body:has(.travel-nav) .status {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":27,"date":"2026-12-07","notes":["导出的 Excel 会在对应支出同一行的右侧直接显示凭证照片。","多张凭证并排显示，点击凭证编号仍可跳到照片工作表查看大图。"]}</script>
+  <script type="application/json" id="app-release">{"version":28,"date":"2026-12-14","notes":["行程页显示下一站。每个安排都能直接记账，还能把当天或全程存成图片分享。","记账页可设置全团预算、查看每人明细。核对账单能找出缺凭证和疑似重复的支出。","结算支持登记已转金额、撤销记录和保存待转清单。转账不计入旅行花费。","AI记可以在本机查个人花费、预算和分摊情况。原有账本、凭证和 AI 设置继续使用。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -4971,10 +5935,51 @@ body:has(.travel-nav) .status {
     return { count, totalCents: 0, items: [] };
   }
 
+  function validId(value) {
+    return typeof value === 'string' && value.length <= 256 && value.trim().length > 0
+      && !/[\u0000-\u001f\u007f]/.test(value);
+  }
+
+  function validPaymentDate(value) {
+    if (typeof value !== 'string' || !/^(?!0000-)\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const day = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
+  }
+
+  // A completed transfer survives later edits to the trip, even deletion of the last expense.
+  // It never enters the expense, budget, category or individual consumption totals.
+  function applyPayments(payments, members) {
+    if (payments === undefined) return;
+    if (!Array.isArray(payments)) throw new TypeError('已转账记录格式无效。');
+    const seen = new Set();
+    let transferred = 0;
+    for (const payment of payments) {
+      const {id, fromId, toId, amountCents, date} = payment ?? {};
+      if (!validId(id) || seen.has(id)) throw new TypeError('转账记录编号无效或重复。');
+      seen.add(id);
+      const from = members.get(fromId);
+      const to = members.get(toId);
+      if (!validId(fromId) || !validId(toId) || !from || !to || from === to) {
+        throw new TypeError('转出人和收款人必须是两位不同的同行人。');
+      }
+      if (!validPaymentDate(date)) throw new TypeError('转账日期无效。');
+      if (!Number.isSafeInteger(amountCents) || amountCents <= 0) throw new RangeError('转账金额无效。');
+      // A transfer may settle several expenses and exceed the single-expense limit.
+      transferred += amountCents;
+      if (!Number.isSafeInteger(transferred)) throw new RangeError('转账总金额超出计算上限。');
+      from.sentCents += amountCents;
+      to.receivedCents += amountCents;
+    }
+  }
+
   function summarize(trip) {
+    if (trip.budgetCents !== undefined && (!Number.isSafeInteger(trip.budgetCents) || trip.budgetCents <= 0)) {
+      throw new RangeError('旅行预算金额无效。');
+    }
     const members = new Map(trip.members.map(({ id, name }) => [id, {
-      id, name, paidCents: 0, shareCents: 0, netCents: 0,
+      id, name, paidCents: 0, shareCents: 0, sentCents: 0, receivedCents: 0, netCents: 0,
     }]));
+    if (trip.payments?.length && members.size !== trip.members.length) throw new TypeError('转账涉及的同行人编号重复。');
     const categoryTotals = new Map();
     const dailyTotals = new Map();
     const sharedShares = new Map();
@@ -5015,8 +6020,13 @@ body:has(.travel-nav) .status {
       for (const id of participants) members.get(id).shareCents += shares[id];
     }
 
+    applyPayments(trip.payments, members);
     const balances = [...members.values()];
-    for (const balance of balances) balance.netCents = balance.paidCents - balance.shareCents;
+    for (const balance of balances) {
+      const {paidCents, shareCents, sentCents, receivedCents} = balance;
+      balance.netCents = (paidCents - shareCents) + (sentCents - receivedCents);
+      if (!Number.isSafeInteger(balance.netCents)) throw new RangeError('待结算金额超出计算上限。');
+    }
     const splitGroups = [...groupsByCount.values()].sort((a, b) => b.count - a.count);
     return { totalCents, sharedCents, sharedShares, balances, transfers: suggestTransfers(balances), categoryTotals, dailyTotals, splitGroups };
   }
@@ -5622,9 +6632,15 @@ body:has(.travel-nav) .status {
       return expenseRow(expense);
     });
 
+    const hasPayments = Boolean(trip.payments?.length);
+    const balanceHeaders = hasPayments
+      ? ['成员', '已垫付', '应分摊', '已转出', '已收款', '剩余应收应付（正收负付）']
+      : ['成员', '已垫付', '应分摊', '应收应付（正收负付）'];
+    const balanceWidths = hasPayments ? [18, 17, 17, 17, 17, 31] : [18, 17, 17, 28];
     const balanceRows = summary.balances.map((balance) => [
-      balance.name ?? memberName(balance.id), balance.paidCents / 100,
-      balance.shareCents / 100, balance.netCents / 100,
+      balance.name ?? memberName(balance.id), balance.paidCents / 100, balance.shareCents / 100,
+      ...(hasPayments ? [balance.sentCents / 100, balance.receivedCents / 100] : []),
+      balance.netCents / 100,
     ]);
 
     const transferRows = summary.transfers.map((transfer) => [
@@ -5654,10 +6670,8 @@ body:has(.travel-nav) .status {
       ['消费明细', worksheet(expenseHeaders, expenseWidths, expenseRows, {
         links, linkColumn, rowHeights: expensePreview.rowHeights, drawing: hasPhotos, filter: true,
       })],
-      ['成员汇总', worksheet(
-        ['成员', '已垫付', '应分摊', '应收应付（正收负付）'], [18, 17, 17, 28], balanceRows,
-      )],
-      ['转账清单', worksheet(['付款人', '收款人', '转账金额'], [18, 18, 17], transferRows)],
+      ['成员汇总', worksheet(balanceHeaders, balanceWidths, balanceRows)],
+      ['转账清单', worksheet(['付款人', '收款人', hasPayments ? '还需转账金额' : '转账金额'], [18, 18, 17], transferRows)],
       ['按分摊人数', worksheet(['分摊人数', '笔数', '金额小计', ...expenseHeaders.slice(2).map(() => '')],
         [23, ...expenseWidths], splitRows, {
           links: splitLinks, linkColumn: linkColumn + 1, rowHeights: splitPreview.rowHeights, drawing: hasPhotos,
@@ -5670,6 +6684,11 @@ body:has(.travel-nav) .status {
       const rows = photos.map(({ reference, expense }) => [reference, expense.date, expense.title, expense.amountCents / 100]);
       sheets.push([photoSheetName, worksheet(['凭证编号', '日期', '项目', '金额'], [16, 15, 55, 16], rows,
         { rowNumbers: photos.map(({ row }) => row), drawing: true })]);
+    }
+    if (hasPayments) {
+      const paymentRows = trip.payments.map(({date, fromId, toId, amountCents}) =>
+        [date, memberName(fromId), memberName(toId), amountCents / 100]);
+      sheets.push(['已转账记录', worksheet(['日期', '转出人', '收款人', '已转账金额'], [16, 18, 18, 17], paymentRows)]);
     }
 
     const contentTypeOverrides = sheets.map((sheet, index) =>
@@ -5728,8 +6747,11 @@ body:has(.travel-nav) .status {
   const restaurantOf = (trip, id) => id ? restaurantsOf(trip).find((restaurant) => restaurant.id === id) : undefined;
   const foldedDays = new Map();
   const selectedDates = new Map();
+  const currency = new Intl.NumberFormat("zh-CN", {style: "currency", currency: "CNY", currencyDisplay: "narrowSymbol"});
+  const money = (cents) => currency.format(cents / 100);
   let editor;
   let picker;
+  let sharedPlan;
 
   function dateLabel(date) {
     const afternoon = new Date(`${date}T12:00:00`);
@@ -5746,6 +6768,18 @@ body:has(.travel-nav) .status {
     return today > range.endDate ? range.endDate : today;
   }
 
+  // An explicit choice (including 全程) stays put. Only an automatic choice follows the clock.
+  function selectedDate(trip, ctx, today = globalThis.TripField?.clock(trip).date) {
+    const selected = selectedDates.get(trip.id);
+    const range = ctx.tripDates(trip);
+    if (selected !== undefined) {
+      if (selected === "all" || (range && withinTripDates(selected, range))
+          || plansOf(trip).some((entry) => (entry.date || "") === selected)) return selected;
+      selectedDates.delete(trip.id);
+    }
+    return range && today && withinTripDates(today, range) ? today : "all";
+  }
+
   function daysOf(trip) {
     const entries = [...plansOf(trip)].sort((a, b) =>
       (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31")
@@ -5759,10 +6793,11 @@ body:has(.travel-nav) .status {
     return days;
   }
 
-  function dateOptions(days, range, selected) {
+  function dateOptions(days, range, selected, today) {
     const dates = new Set([...days.keys()].filter(Boolean));
     if (range) {
       if (selected && selected !== "all" && withinTripDates(selected, range)) dates.add(selected);
+      if (today && withinTripDates(today, range)) dates.add(today);
       const start = Date.parse(`${range.startDate}T00:00:00Z`);
       const count = range.days <= fullDateLimit ? range.days : 8;
       for (let index = 0; index < count; index += 1) {
@@ -5775,7 +6810,7 @@ body:has(.travel-nav) .status {
     return options;
   }
 
-  function renderDateToolbar(dates, selected, range, escapeHtml) {
+  function renderDateToolbar(dates, selected, range, escapeHtml, today) {
     if (!dates.length) return "";
     const showYear = new Set(dates.filter(Boolean).map((date) => date.slice(0, 4))).size > 1;
     const buttonAttributes = (date) => `data-action="plan-filter" data-plan-date="${escapeHtml(date)}" aria-pressed="${selected === date}" aria-controls="plan-timeline"`;
@@ -5783,8 +6818,9 @@ body:has(.travel-nav) .status {
       if (!date) return `<button type="button" class="plan-date-choice" ${buttonAttributes(date)}>待定</button>`;
       const display = date.slice(showYear ? 0 : 5).replaceAll("-", ".");
       const week = new Date(`${date}T12:00:00Z`);
-      const weekday = Number.isFinite(week.getTime()) ? weekdayFormat.format(week) : "";
-      return `<button type="button" class="plan-date-choice" ${buttonAttributes(date)} aria-label="${escapeHtml(date.slice(0, 4))}年${escapeHtml(dateLabel(date))}">
+      const current = date === today;
+      const weekday = current ? "今天" : Number.isFinite(week.getTime()) ? weekdayFormat.format(week) : "";
+      return `<button type="button" class="plan-date-choice" ${buttonAttributes(date)}${current ? ' aria-current="date"' : ""} aria-label="${current ? "今天，" : ""}${escapeHtml(date.slice(0, 4))}年${escapeHtml(dateLabel(date))}">
         <time datetime="${escapeHtml(date)}">${escapeHtml(display)}</time>${weekday ? `<span>${weekday}</span>` : ""}
       </button>`;
     }).join("");
@@ -5799,7 +6835,18 @@ body:has(.travel-nav) .status {
     return [...new Set([item.place || restaurant?.city, restaurant?.address].filter(Boolean))].join(" · ");
   }
 
-  function renderItem(item, trip, escapeHtml) {
+  function linkedCosts(expenses, escapeHtml) {
+    if (!expenses?.length) return "";
+    const total = expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
+    return `<details class="plan-costs">
+      <summary>已记 ${money(total)} · ${expenses.length} 笔</summary>
+      ${expenses.map((expense) => `<button type="button" class="plan-cost-row" data-action="edit-expense" data-id="${escapeHtml(expense.id)}" aria-label="查看支出 ${escapeHtml(expense.title)} ${money(expense.amountCents)}">
+        <span>${escapeHtml(expense.title)}</span><strong>${money(expense.amountCents)}</strong>
+      </button>`).join("")}
+    </details>`;
+  }
+
+  function renderItem(item, trip, escapeHtml, expenses) {
     const restaurant = restaurantOf(trip, item.restaurantId);
     const place = placeDescription(item, restaurant);
     const id = escapeHtml(item.id);
@@ -5807,7 +6854,7 @@ body:has(.travel-nav) .status {
     const categories = globalThis.TravelCategories;
     const time = item.time ? `<time class="plan-time" datetime="${escapeHtml(item.time)}">${escapeHtml(item.time)}</time>`
       : '<span class="plan-time">待定</span>';
-    return `<article class="plan-item${item.time ? " plan-timed" : ""}">
+    return `<article class="plan-item${item.time ? " plan-timed" : ""}" data-plan-id="${id}">
       <div class="plan-stop">${time}</div>
       <div class="plan-marker" aria-hidden="true"></div>
       <div class="plan-card">
@@ -5817,31 +6864,43 @@ body:has(.travel-nav) .status {
           ${item.notes ? `<p class="plan-notes">${escapeHtml(item.notes)}</p>` : ""}
         </div>
         <div class="item-actions">
-          ${restaurant ? `<button type="button" class="button tonal compact" data-action="plan-record" data-plan-id="${id}">记一笔</button>` : ""}
+          ${restaurant || globalThis.TripField ? `<button type="button" class="button tonal compact" data-action="plan-record" data-plan-id="${id}">${expenses?.length ? "再记一笔" : "记一笔"}</button>` : ""}
           <button type="button" class="button quiet compact" data-action="plan-edit" data-plan-id="${id}" aria-label="编辑 ${escapeHtml(item.title)}">编辑</button>
         </div>
+        ${linkedCosts(expenses, escapeHtml)}
       </div>
     </article>`;
   }
 
-  function render(trip, {escapeHtml, tripDates}) {
+  function render(trip, ctx) {
+    const {escapeHtml, tripDates} = ctx;
     const days = daysOf(trip);
     const range = tripDates(trip);
-    const requested = selectedDates.get(trip.id) ?? "all";
-    const options = dateOptions(days, range, requested);
-    const selected = options.includes(requested) ? requested : "all";
-    if (selected === "all") selectedDates.delete(trip.id);
+    const today = globalThis.TripField?.clock(trip).date;
+    const selected = selectedDate(trip, ctx, today);
+    const options = dateOptions(days, range, selected, today);
+    const singleDay = globalThis.TripField && selected !== "all";
+    if (singleDay) queueMicrotask(() => revealDate());
+    const expenses = new Map();
+    if (globalThis.TripField) {
+      for (const expense of trip.expenses) {
+        const id = expense.itineraryId;
+        if (!id) continue;
+        if (!expenses.has(id)) expenses.set(id, []);
+        expenses.get(id).push(expense);
+      }
+    }
     const folded = foldedDays.get(trip.id);
     const visibleDays = selected === "all" ? days : [...days].filter(([date]) => date === selected);
     const items = [...visibleDays].map(([date, entries]) => {
-      const label = escapeHtml(dateLabel(date));
+      const label = singleDay && date ? (date === today ? "今日安排" : "当日安排") : escapeHtml(dateLabel(date));
       return `<details class="plan-day" data-trip-id="${escapeHtml(trip.id)}" data-date="${escapeHtml(date)}"${folded?.has(date) ? "" : " open"}>
         <summary class="plan-day-heading">
           <span class="plan-day-date">${date ? `<time datetime="${escapeHtml(date)}">${label}</time>` : label}</span>
           <span class="plan-day-count">${entries.length} 项安排</span>
           <span class="plan-day-chevron" aria-hidden="true"></span>
         </summary>
-        <div class="plan-list">${entries.map((entry) => renderItem(entry, trip, escapeHtml)).join("")}</div>
+        <div class="plan-list">${entries.map((entry) => renderItem(entry, trip, escapeHtml, expenses.get(entry.id))).join("")}</div>
       </details>`;
     }).join("");
 
@@ -5849,15 +6908,15 @@ body:has(.travel-nav) .status {
       ? `<div class="empty plan-empty-day"><h3>${escapeHtml(dateLabel(selected))}</h3><p>当天还没有安排。</p></div>`
       : !days.size ? '<div class="empty"><h3>还没有行程安排</h3><p>添加景点、交通或用餐安排，按天查看。</p></div>' : "";
 
-    return `<section class="travel-panel itinerary-panel" aria-labelledby="plan-heading">
+    return `<section class="travel-panel itinerary-panel${singleDay ? " is-single-day" : ""}" aria-labelledby="plan-heading">
       <header class="section-heading">
         <h2 id="plan-heading">行程安排</h2>
         <div class="item-actions">
-          ${days.size ? '<button type="button" class="button quiet" data-action="plan-share">分享行程</button>' : ""}
+          ${(singleDay ? days.has(selected) : days.size) ? '<button type="button" class="button quiet" data-action="plan-share">分享行程</button>' : ""}
           <button type="button" class="button tonal" data-action="plan-add">添加安排</button>
         </div>
       </header>
-      ${renderDateToolbar(options, selected, range, escapeHtml)}
+      ${renderDateToolbar(options, selected, range, escapeHtml, today)}
       <div id="plan-timeline">${items}${empty}</div>
     </section>`;
   }
@@ -5887,15 +6946,11 @@ body:has(.travel-nav) .status {
     }
   }
 
-  function selectDate(ctx, tripId, date) {
-    const scrollLeft = document.querySelector(".plan-date-rail")?.scrollLeft || 0;
-    if (date === "all") selectedDates.delete(tripId);
-    else selectedDates.set(tripId, date);
-    ctx.setView("itinerary");
+  function revealDate(scrollLeft) {
     const rail = document.querySelector(".plan-date-rail");
     const current = document.querySelector('.plan-date-choice[aria-pressed="true"]');
     if (rail) {
-      rail.scrollLeft = scrollLeft;
+      if (scrollLeft !== undefined) rail.scrollLeft = scrollLeft;
       if (rail.contains(current)) {
         const viewport = rail.getBoundingClientRect();
         const button = current.getBoundingClientRect();
@@ -5903,7 +6958,31 @@ body:has(.travel-nav) .status {
         if (button.right > viewport.right) rail.scrollLeft += button.right - viewport.right + 4;
       }
     }
-    current?.focus({preventScroll: true});
+    return current;
+  }
+
+  function selectDate(ctx, tripId, date) {
+    const scrollLeft = document.querySelector(".plan-date-rail")?.scrollLeft || 0;
+    if (date === "all" && !globalThis.TripField) selectedDates.delete(tripId);
+    else selectedDates.set(tripId, date);
+    ctx.setView("itinerary");
+    revealDate(scrollLeft)?.focus({preventScroll: true});
+  }
+
+  function jumpToPlan(ctx, planId) {
+    const trip = ctx.getTrip();
+    const plan = plansOf(trip).find((entry) => entry.id === planId);
+    if (!plan) return ctx.notify("这条安排已找不到。");
+    const date = plan.date || "";
+    unfoldDay(trip.id, date);
+    selectDate(ctx, trip.id, date);
+    const item = [...document.querySelectorAll("article.plan-item")].find((node) => node.dataset.planId === planId);
+    if (!item) return;
+    item.tabIndex = -1;
+    item.focus({preventScroll: true});
+    item.classList.add("is-located");
+    item.querySelector(".plan-item-heading").scrollIntoView({block: "center", inline: "nearest"});
+    setTimeout(() => item.classList.remove("is-located"), 1800);
   }
 
   function openDatePicker(trip, ctx) {
@@ -5937,10 +7016,10 @@ body:has(.travel-nav) .status {
     if (sheet.open) return;
     picker = {ctx, tripId: trip.id};
     const input = sheet.querySelector("#plan-jump-date");
-    const selected = selectedDates.get(trip.id);
+    const selected = selectedDate(trip, ctx);
     input.min = range.startDate;
     input.max = range.endDate;
-    input.value = selected && withinTripDates(selected, range) ? selected : defaultDate(ctx.today(), range);
+    input.value = selected && withinTripDates(selected, range) ? selected : defaultDate(globalThis.TripField?.clock(trip).date ?? ctx.today(), range);
     sheet.showModal();
   }
 
@@ -6041,7 +7120,7 @@ body:has(.travel-nav) .status {
       dateInput.removeAttribute("max");
     }
     const suggested = /^\d{4}-\d{2}-\d{2}$/.test(date || "") && withinTripDates(date, range) ? date : "";
-    dateInput.value = item?.date || (draft ? draft.date || "" : suggested || defaultDate(ctx.today(), range));
+    dateInput.value = item?.date || (draft ? draft.date || "" : suggested || defaultDate(globalThis.TripField?.clock(trip).date ?? ctx.today(), range));
     const dateHint = sheet.querySelector("#plan-date-hint");
     dateHint.textContent = legacyDate ? `可保留原日期。要改日期时，请选 ${range.startDate} 至 ${range.endDate}。` : "";
     dateHint.hidden = !legacyDate;
@@ -6119,8 +7198,11 @@ body:has(.travel-nav) .status {
     }
     unfoldDay(tripId, date);
     sheet.close();
-    if (!fromDraft && selectedDates.has(tripId)) selectDate(ctx, tripId, date);
-    else ctx.setView("itinerary");
+    const current = ctx.getTrip();
+    const selected = globalThis.TripField && current?.id === tripId ? selectedDate(current, ctx) : "all";
+    if (globalThis.TripField ? selected !== "all" && selected !== date : !fromDraft && selectedDates.has(tripId)) {
+      selectDate(ctx, tripId, date);
+    } else ctx.setView("itinerary");
     ctx.notify(id ? "安排已更新" : "已加入行程");
   }
 
@@ -6140,20 +7222,34 @@ body:has(.travel-nav) .status {
     ctx.notify("安排已删除");
   }
 
-  function shareText(trip) {
-    const lines = [`${trip.name} · 行程`];
+  // Keep the image exporter on the same allowlist as the visible text preview.
+  function shareSnapshot(trip, selected = "all", includeNotes = true) {
+    const days = [];
     for (const [date, entries] of daysOf(trip)) {
-      lines.push("", `${date}${date ? " · " : ""}${dateLabel(date)}`);
+      if (selected !== "all" && selected !== date) continue;
+      days.push({date, label: dateLabel(date), entries: entries.map((entry) => ({
+        time: entry.time || "",
+        title: globalThis.TripField ? entry.title : `【${entry.kind || "其他"}】${entry.title}`,
+        place: placeDescription(entry, restaurantOf(trip, entry.restaurantId)),
+        notes: includeNotes ? entry.notes || "" : ""
+      }))});
+    }
+    return {name: trip.name, days};
+  }
+
+  function shareText({name, days}) {
+    const lines = [`${name} · 行程`];
+    for (const {date, label, entries} of days) {
+      lines.push("", `${date}${date ? " · " : ""}${label}`);
       for (const entry of entries) {
-        const place = placeDescription(entry, restaurantOf(trip, entry.restaurantId));
-        lines.push([entry.time, `【${entry.kind || "其他"}】${entry.title}`, place].filter(Boolean).join("  "));
+        lines.push([entry.time, entry.title, entry.place].filter(Boolean).join("  "));
         if (entry.notes) lines.push(`备注：${entry.notes}`);
       }
     }
     return lines.join("\n");
   }
 
-  function openShare(trip) {
+  function openShare(trip, ctx) {
     let sheet = document.getElementById("plan-share-sheet");
     if (!sheet) {
       sheet = document.createElement("dialog");
@@ -6165,12 +7261,16 @@ body:has(.travel-nav) .status {
           <button type="button" class="button icon-button quiet" data-plan-close aria-label="关闭">×</button>
         </div>
         <div class="sheet-body">
-          <p class="hint">复制到群聊，或保存为文本发给同行人。内容是当前行程。</p>
+          ${globalThis.TripField ? `<label class="field">分享范围<select id="plan-share-scope"></select></label>
+          <div class="pills"><label class="pill"><input id="plan-share-notes" type="checkbox">附上行程备注</label></div>
+          <p class="hint">只分享下方预览的内容，不附账单和凭证。</p>`
+          : '<p class="hint">复制到群聊，或保存为文本发给同行人。内容是当前行程。</p>'}
           <label class="field">行程预览<textarea id="plan-share-text" rows="8" readonly></textarea></label>
           <p class="hint" id="plan-share-status" role="status" hidden></p>
         </div>
         <div class="sheet-actions">
           <button type="button" class="button tonal" data-action="plan-download">导出 TXT</button>
+          ${globalThis.TripField && globalThis.TripFieldPostcard ? '<button type="button" class="button tonal" data-action="plan-postcard">存行程图</button>' : ""}
           <button type="button" class="button primary" data-action="plan-copy">复制行程</button>
         </div>`;
       document.body.append(sheet);
@@ -6178,8 +7278,26 @@ body:has(.travel-nav) .status {
     }
 
     sheet.dataset.tripName = trip.name;
-    sheet.querySelector("#plan-share-text").value = shareText(trip);
-    sheet.querySelector("#plan-share-status").hidden = true;
+    const preview = sheet.querySelector("#plan-share-text");
+    const status = sheet.querySelector("#plan-share-status");
+    status.hidden = true;
+    const scope = sheet.querySelector("#plan-share-scope");
+    if (scope) {
+      const notes = sheet.querySelector("#plan-share-notes");
+      const dates = [...daysOf(trip).keys()];
+      scope.replaceChildren(new Option("全程", "all"), ...dates.map((date) =>
+        new Option(date ? `${date.slice(0, 4)}年${dateLabel(date)}` : "日期待定", date)));
+      scope.value = selectedDate(trip, ctx);
+      notes.checked = false;
+      sheet.onchange = () => {
+        sharedPlan = shareSnapshot(trip, scope.value, notes.checked);
+        preview.value = shareText(sharedPlan);
+        preview.scrollTop = 0;
+        status.hidden = true;
+      };
+      sheet.onchange();
+      sheet.onclose = () => { sheet.onchange = null; sharedPlan = null; };
+    } else preview.value = shareText(shareSnapshot(trip));
     if (!sheet.open) sheet.showModal();
   }
 
@@ -6197,25 +7315,61 @@ body:has(.travel-nav) .status {
     status.hidden = false;
   }
 
-  function downloadShare() {
-    const sheet = document.getElementById("plan-share-sheet");
-    const text = sheet.querySelector("#plan-share-text").value;
+  function saveShare(blob, filename) {
     const link = document.createElement("a");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", text], {type: "text/plain;charset=utf-8"}));
+    const url = URL.createObjectURL(blob);
     link.href = url;
-    link.download = `${sheet.dataset.tripName.replace(/[\\/:*?"<>|]/g, "_")}-行程.txt`;
+    link.download = filename.replace(/[\\/:*?"<>|]/g, "_");
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 
+  function downloadShare() {
+    const sheet = document.getElementById("plan-share-sheet");
+    const text = sheet.querySelector("#plan-share-text").value;
+    saveShare(new Blob(["\uFEFF", text], {type: "text/plain;charset=utf-8"}), `${sheet.dataset.tripName}-行程.txt`);
+  }
+
+  async function downloadPostcard(button) {
+    const snapshot = sharedPlan;
+    if (!snapshot || button.disabled) return;
+    const sheet = button.closest("dialog");
+    const scope = sheet.querySelector("#plan-share-scope").value;
+    const status = sheet.querySelector("#plan-share-status");
+    status.hidden = true;
+    button.disabled = true;
+    button.textContent = "生成中…";
+    try {
+      const blob = await globalThis.TripFieldPostcard.render(snapshot);
+      if (snapshot !== sharedPlan || !sheet.open) return;
+      saveShare(blob, `${snapshot.name}-${scope === "all" ? "全程" : scope || "待定"}-行程.png`);
+      status.textContent = "行程图已生成，可在浏览器的下载中查看。";
+    } catch (error) {
+      if (snapshot !== sharedPlan || !sheet.open) return;
+      status.textContent = error.name === "PostcardTooLong"
+        ? "行程太长，无法完整放进一张图。请分天保存，或导出 TXT。"
+        : "暂时无法生成行程图，请重试或导出 TXT。";
+    } finally {
+      button.disabled = false;
+      button.textContent = "存行程图";
+    }
+    status.hidden = false;
+    status.scrollIntoView({block: "nearest"});
+  }
+
   function recordPlan(trip, id, ctx) {
     const entry = plansOf(trip).find((plan) => plan.id === id);
     const restaurant = restaurantOf(trip, entry?.restaurantId);
-    if (!entry || !restaurant) return ctx.notify("这条安排已找不到关联餐厅。");
-    ctx.record({title: restaurant.name, date: entry.date, category: "餐饮", place: restaurant.city || entry.place,
-      restaurantId: restaurant.id, itineraryId: entry.id});
+    if (!entry) return ctx.notify("这条安排已找不到。");
+    if (!restaurant && !globalThis.TripField) return ctx.notify("这条安排已找不到关联餐厅。");
+    const category = restaurant || entry.kind === "用餐" ? "餐饮"
+      : entry.kind === "游玩" && /门票|通票|入园券|景区票/.test(entry.title) ? "门票"
+      : globalThis.TravelCategories.expenseNames.includes(entry.kind) ? entry.kind : "其他";
+    const place = (restaurant?.city || entry.place || "").slice(0, 24).replace(/[\ud800-\udbff]$/, "");
+    ctx.record({title: restaurant?.name || entry.title, date: entry.date || globalThis.TripField?.clock(trip).date,
+      category, place, ...(restaurant ? {restaurantId: restaurant.id} : {}), itineraryId: entry.id});
   }
 
   function handle(action, button, ctx) {
@@ -6225,18 +7379,19 @@ body:has(.travel-nav) .status {
     switch (action) {
       case "plan-filter": selectDate(ctx, trip.id, button.dataset.planDate); break;
       case "plan-jump": openDatePicker(trip, ctx); break;
-      case "plan-add": open(ctx, {date: selectedDates.get(trip.id)}); break;
+      case "plan-add": open(ctx, {date: selectedDate(trip, ctx)}); break;
       case "plan-edit": open(ctx, {id: button.dataset.planId}); break;
-      case "plan-share": openShare(trip); break;
+      case "plan-share": openShare(trip, ctx); break;
       case "plan-copy": void copyShare(); break;
       case "plan-download": downloadShare(); break;
+      case "plan-postcard": void downloadPostcard(button); break;
       case "plan-record": recordPlan(trip, button.dataset.planId, ctx); break;
       default: return false;
     }
     return true;
   }
 
-  globalThis.TravelItinerary = Object.freeze({render, handle, open});
+  globalThis.TravelItinerary = Object.freeze({render, handle, open, jumpToPlan, selectedDate});
 })();
 
 ;
@@ -7232,6 +8387,14 @@ body:has(.travel-nav) .status {
   globalThis.TravelReceiptEditor = Object.freeze({
     reset,
     openPhoto,
+    ...(globalThis.TripWorkshop ? {appendExample(url) {
+      if (!sheet.open || pending || !normalize(url) || images.length >= maxPerExpense || images.includes(url)) return false;
+      images.push(url);
+      sheet.dataset.dirty = "1";
+      feedback("示例凭证已添加，保存支出后生效。");
+      render();
+      return true;
+    }} : {}),
     value: () => ({images, original, pending, changed: images.length !== original.length
       || images.some((url, index) => url !== original[index])})
   });
@@ -7391,6 +8554,17 @@ body:has(.travel-nav) .status {
     }, [["link", link], ["startDate", optionalDate], ["endDate", optionalDate], ["isDemo", flag], ["coverPhoto", cover]]);
     check(!normalized.startDate || !normalized.endDate || normalized.endDate >= normalized.startDate, badDates);
 
+    if (trip.budgetCents !== undefined) normalized.budgetCents = trip.budgetCents;
+    if (trip.payments !== undefined) {
+      normalized.payments = list(trip.payments, (value) => {
+        const {id, fromId, toId, amountCents, date} = object(value);
+        return {id, fromId, toId, amountCents, date};
+      });
+    }
+    if (normalized.budgetCents !== undefined || normalized.payments !== undefined) {
+      // Reuse the live ledger's checks for payment identifiers, members, dates, cents and overflow.
+      globalThis.TripLedger.summarize(normalized);
+    }
     if (trip.itinerary != null) {
       normalized.itinerary = list(trip.itinerary, normalizePlan);
       uniqueIds(normalized.itinerary);
@@ -7501,7 +8675,7 @@ body:has(.travel-nav) .status {
   function render(trip) {
     const {mark, tone} = globalThis.TravelCategories;
     const settingIcon = (label) => `<span class="category-icon" data-tone="${tone(label)}">${mark(label)}</span>`;
-    const hasExpenses = Boolean(trip?.expenses?.length);
+    const hasExpenses = Boolean(trip?.expenses?.length || trip?.payments?.length);
     const canExport = hasExpenses ? "" : " disabled";
     const offline = initialOfflineState();
     const tripLabel = trip?.name ? `<p>${escapeHtml(trip.name)}</p>` : "";
@@ -9808,6 +10982,22 @@ body:has(.travel-nav) .status {
         addText(row, "", value, "dd");
       }
     }
+    if (globalThis.TripField && entry.open) {
+      const member = entry.open.type === "member" && active.trip.members.find(item => item.id === entry.open.id);
+      if (entry.open.type === "budget" || entry.open.type === "audit") {
+        const budget = entry.open.type === "budget";
+        const link = addText(node, "answer-details", budget ? "查看全团预算  ›" : "核对账单  ›", "button");
+        link.type = "button";
+        if (budget) link.dataset.action = "field-budget";
+        else link.dataset.view = "audit";
+      }
+      if (member || entry.open.type === "settle") {
+        const link = addText(node,"answer-details", member ? `查看${member.name}的最新对账单  ›` : "查看最新结算  ›", "button");
+        link.type = "button";
+        link.dataset.action = member ? "field-person" : "settle";
+        if (member) link.dataset.id = member.id;
+      }
+    }
     if (entry.settingsAction) {
       const open = addText(node, "button tonal ai-message-link", "去设置", "button");
       open.type = "button";
@@ -9847,16 +11037,30 @@ body:has(.travel-nav) .status {
       artwork.decoding = "async";
       artwork.src = emptyArt;
       empty.append(artwork);
-      addText(empty, "", active.trip ? "发来旅途截图，我来整理" : "先选一趟旅行", "h3");
-      addText(empty, "", active.trip ? descriptions[active.mode][0] : "先新建或恢复一趟旅行，再把截图整理进对应的账本。");
+      const workshop = Boolean(globalThis.TripWorkshop);
+      const field = Boolean(globalThis.TripField);
+      const hint = inputMode === "text" ? "当前只用文字。需要发截图时，在设置中选择「文字与图片」。"
+        : config ? descriptions[active.mode][0] : "配置 AI 接口后，可发车票、餐厅或付款截图。";
+      addText(empty, "", active.trip ? (workshop ? "想查哪一笔？" : "记下旅途，也能随时查账") : "先选一趟旅行", "h3");
+      addText(empty, "", !active.trip ? "先新建或恢复一趟旅行，再把截图整理进对应的账本。"
+        : workshop ? "用本机账本算清分摊，断网也可以问。" : hint + "查账在本机完成，离线也能问。");
       if (active.trip) {
         const examples = document.createElement("div");
         examples.className = "ai-examples";
-        for (const example of ["明早 9 点去古城", "收藏这家米线店", "今天打车 36 元"]) {
+        const exampleText = {restaurants:"收藏这家米线店", ledger:"今天打车 36 元"}[active.mode] || "明早 9 点去古城";
+        const questions = workshop ? [`${active.trip.members.at(-1)?.name || "每个人"}花了多少？`, "2 人分摊了多少？", "谁转给谁？", "预算还剩多少？", "哪些支出没凭证？", "下一站去哪？", "今天打车 36 元"]
+          : [exampleText, "每个人花了多少？", "谁转给谁？", "哪些支出没凭证？"];
+        for (const example of questions) {
           const button = addText(examples, "button tonal", example, "button");
           button.type = "button";
           button.addEventListener("click", () => {
-            if (text.readOnly) return;
+            if (!active?.trip || ledgerBusy() || recording || recognition) return;
+            if (text.value.trim() || active.images.length) return status("ai-status", "请先处理输入框里的内容。");
+            // Shortcuts never enter the provider request path, even after a previous approval.
+            if (field && (workshop || example !== exampleText)) {
+              if (!answerLocally(active, userMessage(example, []))) status("ai-status", "本机暂时无法回答，请到记账页查看。");
+              return;
+            }
             text.value = active.text = example;
             text.focus({preventScroll: true});
             sync();
@@ -10417,6 +11621,23 @@ body:has(.travel-nav) .status {
     sync();
   }
 
+  function answerLocally(conversation, user) {
+    if (!conversation.localAnswer) return false;
+    let answer;
+    try { answer = conversation.localAnswer(user.text); }
+    catch {
+      showExchange(conversation, user, {state: "notice", text: "暂时读不到这趟旅行的账目，请到记账页查看。"});
+      return true;
+    }
+    if (typeof answer?.message !== "string" || !answer.message.trim()) return false;
+    stopSpeech();
+    status("ai-status");
+    conversation.pending = {user, reply: {state: "thinking", text: "正在查看这趟旅行的账目…"}};
+    renderConversation();
+    finishExchange(conversation, user, {text: answer.message, actions: answer.actions || [], open:answer.open, highlights: historyStore.normalizeHighlights(answer.highlights)});
+    return true;
+  }
+
   get("ai-composer").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (ledgerBusy() || recognition || recording || !active?.trip) return;
@@ -10425,22 +11646,7 @@ body:has(.travel-nav) .status {
     const conversation = active;
     const originals = [...conversation.images];
     const user = userMessage(input, originals);
-    if (!originals.length && conversation.localAnswer) {
-      let answer;
-      try { answer = conversation.localAnswer(input); }
-      catch {
-        showExchange(conversation, user, {state: "notice", text: "暂时读不到这趟旅行的账目，请到记账页查看。"});
-        return;
-      }
-      if (typeof answer?.message === "string" && answer.message.trim()) {
-        stopSpeech();
-        status("ai-status");
-        conversation.pending = {user, reply: {state: "thinking", text: "正在查看这趟旅行的账目…"}};
-        renderConversation();
-        finishExchange(conversation, user, {text: answer.message, actions: [], highlights: historyStore.normalizeHighlights(answer.highlights)});
-        return;
-      }
-    }
+    if (!originals.length && answerLocally(conversation, user)) return;
     if (navigator.onLine === false) return status("ai-status", "AI 识别需要联网。离线时可以在行程、吃什么和记账里手动添加。");
     if (!config) {
       text.blur();
@@ -10693,7 +11899,7 @@ body:has(.travel-nav) .status {
     const mode = active?.mode || preferredMode;
     if (!settingsHost) modeSelect.value = mode;
     dialog.dataset.mode = mode;
-    text.placeholder = mode === "auto" ? "输入消息…" : `输入消息，整理${descriptions[mode][1]}…`;
+    text.placeholder = globalThis.TripWorkshop ? "问账，或输入「打车 36 元」" : mode === "auto" ? "输入消息…" : `输入消息，整理${descriptions[mode][1]}…`;
   }
 
   modeSelect.addEventListener("change", () => {
@@ -10729,7 +11935,7 @@ body:has(.travel-nav) .status {
 
   parking.append(settings, options);
   historySheet.insertBefore(get("ai-history-note"), get("ai-history-list"));
-  globalThis.TravelAI = Object.freeze({ mount, unmount, mountSettings, unmountSettings, showSettings });
+  globalThis.TravelAI = Object.freeze({ mount, unmount, mountSettings, unmountSettings, showSettings, get hasConnection() { return Boolean(config); } });
 })();
 
 ;
@@ -11434,10 +12640,1636 @@ body:has(.travel-nav) .status {
 (() => {
   "use strict";
 
+  const compact = text => text.normalize("NFKC").replace(/\s/g, "");
+  const digits = {一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10};
+  const clarify = {message: "没看清要查哪一部分。可以问「每个人花了多少」或「今天餐饮花了多少」。"};
+
+  // Use local calendar labels supplied by the app. UTC arithmetic only moves between those labels.
+  function period(token, today, trip) {
+    if (!token || /^(这趟旅行|这次旅行|本次旅行|全程|这趟|这次)$/.test(token)) {
+      return {label: "这趟旅行", all: true, includes: () => true};
+    }
+    const day = value => Date.parse(value + "T00:00:00Z");
+    const iso = time => new Date(time).toISOString().slice(0, 10);
+    const shift = (date, offset) => iso(day(date) + offset * 86400000);
+    let date;
+    if (/^(今天|昨天|前天)$/.test(token)) {
+      date = shift(today(), -["今天", "昨天", "前天"].indexOf(token));
+    } else if (token.endsWith("月")) {
+      const first = today().slice(0, 7) + "-01";
+      const month = shift(first, token.startsWith("上") ? -1 : 0).slice(0, 7);
+      return {label: token, includes: value => value.startsWith(month)};
+    } else if (token.endsWith("周")) {
+      const now = today();
+      const start = shift(now, -((new Date(day(now)).getUTCDay() + 6) % 7) - (token === "上周" ? 7 : 0));
+      const end = shift(start, 6);
+      return {label: token, includes: value => value >= start && value <= end};
+    } else if (token.startsWith("第")) {
+      const n = token.slice(1, -1);
+      const count = digits[n] || Number(n);
+      if (!trip.startDate || !count) return;
+      date = shift(trip.startDate, count - 1);
+      if (trip.endDate && date > trip.endDate) return;
+    } else {
+      const [year, month, dayOfMonth] = token.split(/年|月|[-/]/);
+      date = [year, month.padStart(2, "0"), dayOfMonth.replace(/[日号]$/, "").padStart(2, "0")].join("-");
+      if (!Number.isFinite(day(date)) || iso(day(date)) !== date) return;
+    }
+    const label = /^(今天|昨天|前天|第)/.test(token) ? token + "（" + date.slice(5).replace("-", "/") + "）" : date;
+    return {label, includes: value => value === date};
+  }
+
+  // Consume the whole question. An unrecognised name or date must never silently become a trip total.
+  function parse(trip, text, today) {
+    let q = compact(text).replace(/[?。!]+$/, "").replace(/[呢呀啊吗]$/, "").replace(/多少块钱?$/, "多少钱")
+      .replace(/^(?:请问|我想知道|(?:请)?(?:帮我)?(?:查一下|看一下|查查|看看))[,，]?/, "");
+    if (!q || /添加|新增|记一下|记一笔|帮我记|入账|补记|改成|改为|删除|撤销|预算|预计|推荐|行程|明天|怎么去|需要花|要花|大概|\d+(?:\.\d+)?(?:元|块)|[¥￥]/.test(q)) return;
+    const isQuery = /多少|谁|几人|人数|几笔|明细|概览|汇总|统计|分布|怎么[分算结]|花在哪/.test(q);
+    if (!isQuery || !/花[了费销在]|开销|开支|支出|花多少|消费|账单|分[摊担]|平摊|均摊|承担|单独出|垫|结算|转[给账出了]|收款|还[要需]|应[付收]|AA/i.test(q)) return;
+
+    let member, date, category;
+    const members = trip.members.map(item => ({item, key: compact(item.name)}))
+      .filter(({key}) => key && q.includes(key)).sort((a, b) => b.key.length - a.key.length);
+    while (q) {
+      const token = q.match(/^(这趟旅行|这次旅行|本次旅行|全程|这趟|这次|今天|昨天|前天|[这本上]个?月|[这本上]周|第(?:\d{1,3}|[一二两三四五六七八九十])天|\d{4}年\d{1,2}月\d{1,2}[日号]|\d{4}-\d{1,2}-\d{1,2}|\d{4}\/\d{1,2}\/\d{1,2})/)?.[0];
+      const type = globalThis.TravelCategories?.expenseNames.find(name => q.startsWith(name));
+      const match = members.find(({key}) => q.startsWith(key) && !(key === "我" && q.startsWith("我们")));
+      if (match && (match.key === token || match.key === type)) return clarify;
+      const prefix = token || type || match?.key;
+      if (!prefix) break;
+      if (token && !date) date = token;
+      else if (type && !category) category = type;
+      else if (match && !member && members.filter(({key}) => key === match.key).length === 1) member = match.item;
+      else return clarify;
+      q = q.slice(prefix.length).replace(/^的/, "");
+    }
+    const scope = period(date, today, trip);
+    if (!scope) return clarify;
+    if (/^我(?!们)/.test(q) && !member) return {message: "我还不知道你是哪位同行人。请用账本里的名字询问，例如「" + trip.members[0].name + "花了多少」。"};
+    q = q.replace(/^(?:大家|我们|全团|全员)的?/, "").replace(/^(?:一共|总共|总计|合计|累计)/, "");
+    const each = q.match(/^(?:每个?人|各自|每位成员|每个成员)(?:都|各自|分别|各|的)?/)?.[0];
+    if (each) q = q.slice(each.length).replace(/^(?:一共|总共|总计|合计|累计)/, "");
+    if (member && each) return clarify;
+
+    let kind, count;
+    const group = q.match(/^(\d{1,3}|[一二两三四五六七八九十])个?人(?:共同|一起)?(?:分摊|分担|均摊|平摊|单独承担|单独出|承担|AA)(?:的|了)?(?:支出|账单|总额|金额)?(?:合计|总共|一共)?(?:有|是)?多少(?:元|钱)?$/i);
+    if (group) {
+      count = digits[group[1]] || Number(group[1]);
+      if (!count || member || each) return clarify;
+      kind = "group";
+    } else if (/^(?:谁(?:还)?(?:需要|需|要|该|应)?转给谁(?:多少钱?)?|谁给谁转账|(?:还有)?谁还?没转账|怎么结算|(?:AA|结算)怎么[算分]|转账(?:明细|汇总))$/i.test(q)) {
+      kind = "transfer";
+    } else if (member && /^(?:还要|还需|需要|应|要|该)?转给谁(?:多少钱?)?$/.test(q)) {
+      kind = "send";
+    } else if (/^(?:按)?分摊人数(?:的)?(?:明细|统计|汇总)$/.test(q) && !member) {
+      kind = "groups";
+    } else if ((q === "分摊人数" || /^(?:参与)?分摊(?:的)?(?:人数|人)?(?:有|是)?(?:几人|多少人?)$/.test(q)) && !member && /人/.test(q)) {
+      kind = "people";
+    } else if (/^(?:垫付|垫|已垫付)(?:了|过|金额|总额)?(?:是|有)?多少(?:元|钱)?$/.test(q)) {
+      kind = "paid";
+    } else if (/^(?:还要|还需|还需要|还应|应)(?:付|收|补|转|给)(?:款)?多少(?:元|钱)?$/.test(q)) {
+      kind = "net";
+    } else if (/^(?:(?:已经|已)(?:转出|转账|转)了?|(?:转出|转账|转)了)多少(?:元|钱)?$/.test(q)) {
+      kind = "sent";
+    } else if (/^(?:(?:已经|已)收款了?|收款了)多少(?:元|钱)?$/.test(q)) {
+      kind = "received";
+    } else if (/^(?:共同|多人)?(?:分担|分摊|均摊|平摊|AA|共同支出|共同花费)(?:了|金额|总额|总数|的)?(?:是|有)?多少(?:元|钱)?$/i.test(q)) {
+      kind = "shared";
+    } else if (/^(?:单独承担|个人消费|单独花了?)(?:了|金额)?(?:是|有)?多少(?:元|钱)?$/.test(q)) {
+      kind = "solo";
+    } else if (/^(?:实际|总)?(?:花了?|花费了?|花销|开销|开支|支出了?|消费了?|账单)(?:一共|总计|总额|总共)?(?:是|有)?多少(?:元|钱)?$/.test(q)
+      || /^(?:(?:开销|支出|花费|消费|账单)(?:概览|汇总|统计|分布)|钱花在哪[里儿]?)$/.test(q)) {
+      kind = "spend";
+    } else {
+      // Leave new records, open-ended travel planning and unrelated questions to the regular assistant.
+      if (/订|帮我|记/.test(q)) return;
+      return clarify;
+    }
+    if (["net", "transfer", "send", "sent", "received"].includes(kind) && (!scope.all || category)) {
+      return {message: "转账按全程所有支出一起结算。可以问「谁转给谁」查看完整方案。"};
+    }
+    return {scope, member, category, each, kind, count};
+  }
+
+  function answer(trip, text, {today, money}) {
+    if (!trip?.members?.length || !Array.isArray(trip.expenses) || typeof text !== "string" || !text.trim() || text.length > 180) return;
+    const query = parse(trip, text, today);
+    if (!query || query.message) return query;
+    const {scope, category, member, each, kind, count} = query;
+    const expenses = trip.expenses.filter(row => scope.includes(row.date) && (!category || category === row.category));
+    const subject = scope.label + (category ? "的" + category : "");
+    const payments = scope.all && !category ? trip.payments : undefined;
+    if (!expenses.length && !payments?.length) return {message: subject + "还没有支出记录。"};
+    const {summarize, splitGroupLabel} = globalThis.TripLedger;
+    const {balances, transfers, splitGroups, sharedShares, categoryTotals, totalCents, sharedCents} = summarize({...trip, expenses,payments});
+    const names = new Map(trip.members.map(({id, name}) => [id, name]));
+    const rows = member ? balances.filter(row => row.id === member.id) : balances;
+    const transferRows = transfers.filter(row => !member || row.fromId === member.id || (kind !== "send" && row.toId === member.id))
+      .map(row => ({label: names.get(row.fromId) + " 转给 " + names.get(row.toId), value: money(row.amountCents)}));
+    const balance = cents => cents ? (cents < 0 ? "应付 " : "应收 ") + money(Math.abs(cents)) : "已平衡";
+    const result = (message, highlights) => ({
+      message: message + (highlights.length > 12 ? "这里只列前 12 项，完整明细见「记账 → 查看结算」。" : ""),
+      ...(scope.all && !category ? {open:member ? {type:"member",id:member.id} : {type:"settle"}} : {}),
+      highlights: highlights.slice(0, 12)
+    });
+    if (kind === "transfer" || kind === "send") {
+      const basis = payments?.length ? "已扣除登记的转账，剩余 " : "按全程账单结算，建议转账 ";
+      return result(transferRows.length ? basis + transferRows.length + " 笔。" : (member?.name || "大家") + "无需转账。", transferRows);
+    }
+    if (kind === "net") return result("全程结算金额如下。", rows.map(row => ({label: row.name, value: balance(row.netCents)})));
+    if (kind === "groups") return result(subject + "实际支出 " + money(totalCents) + "。", splitGroups.map(group =>
+      ({label: splitGroupLabel(group.count) + " · " + group.items.length + " 笔", value: money(group.totalCents)})));
+    if (kind === "people") return result(subject + "有 " + sharedShares.size + " 人参与多人分摊。",
+      rows.filter(row => sharedShares.has(row.id)).map(row => ({label: row.name, value: money(sharedShares.get(row.id))})));
+    if (kind === "group") {
+      const group = splitGroups.find(item => item.count === count);
+      const label = subject + "，" + splitGroupLabel(count) + "的支出";
+      if (!group?.items.length) return {message: subject + "没有 " + splitGroupLabel(count) + "的支出。"};
+      const sums = new Map();
+      for (const {shares} of group.items) {
+        for (const [id, cents] of Object.entries(shares)) sums.set(id, (sums.get(id) || 0) + cents);
+      }
+      return result(label + "共 " + group.items.length + " 笔，合计 " + money(group.totalCents) + "。",
+        rows.filter(row => sums.has(row.id)).map(row => ({label: row.name + " 应摊", value: money(sums.get(row.id))})));
+    }
+    if (kind === "spend" && member) {
+      const [{name, id, paidCents, shareCents, netCents, sentCents, receivedCents}] = rows;
+      const shared = sharedShares.get(id) || 0;
+      const full = scope.all && !category;
+      return result(subject + "，" + name + "实际花了 " + money(shareCents) + "。", [
+        {label: "共同分摊", value: money(shared)}, {label: "单独承担", value: money(shareCents - shared)},
+        {label: "已垫付", value: money(paidCents)},
+        ...(sentCents ? [{label:"已转出",value:money(sentCents)}] : []),
+        ...(receivedCents ? [{label:"已收款",value:money(receivedCents)}] : []),
+        ...(full ? (transferRows.length
+          ? transferRows.map(row => ({...row,tone: netCents < 0 ? "negative" : "positive"}))
+          : [{label:"结算",value:"无需转账"}]) : [])
+      ]);
+    }
+    if (kind === "spend" && !each) return result(subject + "实际支出 " + money(totalCents) + "。",
+      [...categoryTotals].sort((a, b) => b[1] - a[1]).map(([label, cents]) => ({label, value: money(cents)})));
+    const [label, total, amount] = {
+      spend: ["实际花费", totalCents, row => row.shareCents],
+      shared: ["共同分摊", sharedCents, row => sharedShares.get(row.id) || 0],
+      solo: ["单独承担", totalCents - sharedCents, row => row.shareCents - (sharedShares.get(row.id) || 0)],
+      sent: ["已转出", balances.reduce((sum, row) => sum + row.sentCents, 0), row => row.sentCents],
+      received: ["已收款", balances.reduce((sum, row) => sum + row.receivedCents, 0), row => row.receivedCents],
+      paid: ["已垫付", totalCents, row => row.paidCents]
+    }[kind];
+    if (member) return {message: subject + "，" + member.name + label + " " + money(amount(rows[0])) + "。"};
+    return result(subject + label + "共 " + money(total) + "。", rows.map(row => ({label: row.name, value: money(amount(row))})));
+  }
+
+  globalThis.TripFieldAnswers = Object.freeze({answer});
+})();
+
+;
+(() => {
+  "use strict";
+
+  let sheet;
+  let active;
+  const brief = (value) => String(value ?? "").replace(/\s+/gu, " ").trim();
+  const receiptIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6m-6 4h4"/></svg>';
+
+  function statement(trip, id, ctx) {
+    const {money} = ctx;
+    const summary = globalThis.TripLedger.summarize(trip);
+    const member = summary.balances.find((person) => person.id === id);
+    if (!member) return;
+    const {shareCents, paidCents, netCents} = member;
+    const shared = summary.sharedShares.get(id) ?? 0;
+    const solo = shareCents - shared;
+    const net = netCents ? `${netCents > 0 ? "应收" : "应付"} ${money(Math.abs(netCents))}` : "无需转账";
+    const names = new Map(trip.members.map((person) => [person.id, brief(person.name)]));
+    const label = (key) => /^(你|我|自己|本人)$/.test(names.get(key)) ? `成员「${names.get(key)}」` : names.get(key);
+    const name = label(id);
+    const payments = (trip.payments || []).filter(p => p.fromId === id || p.toId === id)
+      .map(({fromId,toId,date,amountCents})=>({date,from:label(fromId),to:label(toId),amount:money(amountCents)}));
+    const transfers = summary.transfers.filter(({fromId, toId}) => id === fromId || id === toId)
+      .map(({fromId, toId, amountCents}) => ({from: label(fromId), to: label(toId), amount: money(amountCents)}));
+
+    // Reuse the ledger's cent allocations, including zero-cent shares and payer-only records.
+    const byExpense = new Map();
+    for (const {items, count} of summary.splitGroups) {
+      for (const {expense, shares} of items) {
+        const paid = expense.payerId === id;
+        const participates = Object.hasOwn(shares, id);
+        if (!paid && !participates) continue;
+        byExpense.set(expense, {expense, count, paid, participates, payer: label(expense.payerId),
+          share: participates ? money(shares[id]) : null, total: money(expense.amountCents)});
+      }
+    }
+    const rows = trip.expenses.slice().reverse().filter((expense) => byExpense.has(expense))
+      .sort((a, b) => b.date.localeCompare(a.date)).map((expense) => byExpense.get(expense));
+    return {tripId: trip.id, tripName: brief(trip.name), id, name, rows, transfers, payments, net, netCents, ctx,
+      spent: money(shareCents), covered: money(paidCents), shared: money(shared), solo: money(solo)};
+  }
+
+  function copyText(data) {
+    const {tripName, name, spent, shared, solo, covered, net, rows, transfers} = data;
+    const lines = [`${tripName} · ${name}的个人对账单`, `实际花费 ${spent}（共同分摊 ${shared}，单独承担 ${solo}）`,
+      `已垫付 ${covered}，${net}`];
+    if (data.payments.length) lines.push("", "已转账记录", ...data.payments.map(({date,from,to,amount})=>`${date} ${from} 已转给 ${to} ${amount}`));
+    if (transfers.length) lines.push("", "还需转账", ...transfers.map(({from, to, amount}) => `${from} 转给 ${to} ${amount}`));
+    const included = rows.filter(({participates}) => participates);
+    if (included.length) lines.push("", `${name}的花费明细 · ${included.length} 笔`);
+    for (const {expense, count, share, total, payer} of included) {
+      const split = count === 1 ? "单独承担" : `共 ${total}，${count} 人分摊`;
+      lines.push(`${expense.date} ${brief(expense.title)} · ${share}（${split}，${payer}垫付）`);
+    }
+    // Never list someone else's personal items in a message, even if this member paid for them.
+    if (included.length < rows.length) lines.push("", `另有 ${rows.length - included.length} 笔仅代垫，计入已垫付，不计入个人花费。`);
+    return lines.join("\n");
+  }
+
+  function rowMarkup({expense, paid, participates, count, total, share, payer}, index, html) {
+    const {tone, mark} = globalThis.TravelCategories;
+    const kind = expense.category || "其他";
+    const split = count === 1 ? "单独承担" : `${count} 人分摊`;
+    const description = !participates ? `已垫付 ${total}，未参与分摊`
+      : paid ? `已垫付全款 ${total} · ${split}` : `共 ${total} · ${split} · ${html(payer)}垫付`;
+    const photos = Array.isArray(expense.receiptImages) ? expense.receiptImages : [];
+    const buttons = photos.map((_, n) => `<button type="button" class="person-photo" data-row="${index}" data-photo="${n}"
+      aria-label="查看${html(expense.title)}的凭证 ${n + 1}">${receiptIcon}凭证${photos.length > 1 ? " " + (n + 1) : ""}</button>`).join("");
+    return `<li class="person-row" data-tone="${tone(kind)}">
+      <span class="person-kind" aria-label="${html(kind)}">${mark(kind)}</span>
+      <div class="person-line"><strong>${html(expense.title)}</strong>
+        <span class="person-share">${participates ? share : "仅代垫"}</span></div>
+      <p${paid ? ' class="person-advance"' : ""}>${description}</p>
+      ${buttons ? `<div class="person-photos">${buttons}</div>` : ""}
+    </li>`;
+  }
+
+  function render(data) {
+    const {name, tripName, shared, solo, covered, spent, net, netCents, transfers, rows, ctx} = data;
+    const {escapeHtml: html, readableDate} = ctx;
+    const direction = netCents > 0 ? "receive" : netCents < 0 ? "send" : "balanced";
+    const days = new Map();
+    rows.forEach((row, i) => {
+      const date = row.expense.date;
+      if (!days.has(date)) days.set(date, []);
+      days.get(date).push(rowMarkup(row, i, html));
+    });
+    const showYear = new Set([...days.keys()].map((day) => day.slice(0, 4))).size > 1;
+    sheet.querySelector(".person-body").innerHTML = `
+      <div class="person-summary" data-direction="${direction}">
+        <p class="person-trip">${html(tripName)}</p>
+        <div class="person-line person-name"><h3>${html(name)}的实际花费</h3><span>${net}</span></div>
+        <strong class="person-total">${spent}</strong>
+        <dl class="person-breakdown">
+          <div><dt>共同分摊</dt><dd>${shared}</dd></div>
+          <div><dt>单独承担</dt><dd>${solo}</dd></div>
+          <div><dt>已垫付</dt><dd>${covered}</dd></div>
+        </dl>
+      </div>
+      ${data.payments.length ? `<section class="person-transfers person-past"><h3>已转账记录</h3>
+        <ul>${data.payments.slice().reverse().map(({date,from,to,amount})=>`<li class="person-line">
+          <span><time>${html(date)}</time>${html(from)} 已转给 ${html(to)}</span><strong>${amount}</strong></li>`).join("")}</ul></section>` : ""}
+      ${transfers.length ? `<section class="person-transfers"><h3>${data.payments.length ? "还需转账" : "建议转账"}</h3>
+        <ul>${transfers.map(({from, to, amount}) => `<li class="person-line">
+          <span>${html(from)} <span class="person-to">转给</span> ${html(to)}</span><strong>${amount}</strong></li>`).join("")}</ul></section>` : ""}
+      <section class="person-detail">
+        <div class="person-line"><h3>逐笔核对 · ${rows.length} 笔</h3><span class="person-caption">个人承担</span></div>
+        ${rows.length ? [...days].map(([date, entries]) => `<h4>${showYear ? html(date.slice(0, 4)) + "年" : ""}${html(readableDate(date))}</h4>
+          <ul>${entries.join("")}</ul>`).join("") : '<p class="hint">这位同行人还没有垫付或分摊记录。</p>'}
+      </section>`;
+    sheet.querySelector(".person-status").textContent = "只复制文字，不含照片";
+    sheet.querySelector(".person-fallback").hidden = true;
+    sheet.querySelector("textarea").value = "";
+  }
+
+  async function copy(data) {
+    const text = copyText(data);
+    const status = sheet.querySelector(".person-status");
+    try {
+      await navigator.clipboard.writeText(text);
+      if (active === data) {
+        sheet.querySelector(".person-fallback").hidden = true;
+        status.textContent = "已复制，可粘贴到微信";
+      }
+    } catch {
+      if (active !== data || !sheet.open) return;
+      const field = sheet.querySelector("textarea");
+      sheet.querySelector(".person-fallback").hidden = false;
+      field.value = text;
+      field.focus();
+      field.select();
+      field.setSelectionRange(0, text.length);
+      sheet.scrollTop = sheet.scrollHeight;
+      status.textContent = "长按上方文字即可复制";
+    }
+  }
+
+  function createSheet() {
+    sheet = document.createElement("dialog");
+    sheet.id = "person-sheet";
+    sheet.className = "sheet person-sheet";
+    sheet.setAttribute("aria-labelledby", "person-heading");
+    sheet.innerHTML = `<header class="sheet-head"><h2 id="person-heading">${receiptIcon}个人对账单</h2>
+      <button type="button" class="button icon-button quiet" data-close aria-label="关闭个人对账单" autofocus>×</button></header>
+      <div class="person-body"></div>
+      <label class="field person-fallback" hidden>账单文字<textarea readonly rows="5"></textarea></label>
+      <div class="sheet-actions"><p class="person-status" role="status"></p>
+        <button type="button" class="button primary person-copy">复制个人账单</button></div>`;
+    document.body.append(sheet);
+    sheet.querySelector(".person-copy").addEventListener("click", () => void copy(active));
+    sheet.addEventListener("click", (event) => {
+      const target = event.target.closest(".person-photo");
+      if (!target) return;
+      const {row, photo} = target.dataset;
+      const image = active.rows[row]?.expense.receiptImages?.[photo];
+      if (!globalThis.TravelReceipts.normalize(image)) {
+        sheet.querySelector(".person-status").textContent = "这张凭证暂时无法打开";
+        return;
+      }
+      globalThis.TravelReceiptEditor.openPhoto(image, `凭证照片 ${Number(photo) + 1}`);
+    });
+    sheet.addEventListener("close", () => {
+      if (sheet.open) return;
+      active = null;
+      sheet.querySelector(".person-body").replaceChildren();
+      sheet.querySelector("textarea").value = "";
+    });
+  }
+
+  function open(trip, memberId, ctx) {
+    const data = statement(trip, memberId, ctx);
+    if (!data) return;
+    if (!sheet) createSheet();
+    active = data;
+    render(active);
+    if (!sheet.open) sheet.showModal();
+    sheet.scrollTop = 0;
+  }
+
+  function refresh(trip) {
+    if (!sheet?.open) return;
+    const latest = trip?.id === active.tripId && statement(trip, active.id, active.ctx);
+    if (!latest) {
+      const viewer = document.getElementById("receipt-viewer");
+      if (viewer?.open) viewer.close();
+      sheet.close();
+      return;
+    }
+    const top = sheet.scrollTop;
+    active = latest;
+    render(active);
+    sheet.scrollTop = top;
+  }
+
+  globalThis.TripPerson = Object.freeze({open, refresh});
+})();
+
+;
+(() => {
+  "use strict";
+
+  // One 360-point card at 3×. Measure everything before allocating a phone-sized canvas.
+  const width = 1080, maxHeight = 7200, margin = 60, track = 226, textStart = 276;
+  const paper = "#fffdf6", ink = "#183f34", muted = "#516a60", coral = "#c65940";
+  const font = (size, weight = 400) =>
+    `${weight} ${size}px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
+  const segmenter = typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("zh-CN", {granularity: "grapheme"}) : null;
+
+  function checkHeight(height) {
+    if (height > maxHeight) throw new DOMException("行程太长", "PostcardTooLong");
+  }
+
+  function layout(ctx, snapshot) {
+    let y = 130;
+    const labels = [], tracks = [];
+    function paragraph(value, left, size, step, color, weight = 400) {
+      const type = font(size, weight);
+      ctx.font = type;
+      const emit = (line) => {
+        labels.push({value: line, left, middle: y + step / 2, type, color});
+        y += step;
+        checkHeight(y);
+      };
+      for (const line of value.split(/\r\n?|\n/)) {
+        let buffer = "";
+        for (const unit of segmenter ? segmenter.segment(line) : line) {
+          const char = segmenter ? unit.segment : unit;
+          if (buffer && ctx.measureText(buffer + char).width > width - margin - left) {
+            emit(buffer);
+            buffer = "";
+          }
+          buffer += char;
+        }
+        emit(buffer);
+      }
+    }
+    paragraph(snapshot.name, margin, 78, 104, ink, 700);
+    const header = y + 72;
+    y = header;
+    for (const day of snapshot.days) {
+      y += 48;
+      const label = day.date ? `${day.date.slice(0, 4)}年${day.label}` : day.label;
+      paragraph(label, margin, 41, 60, "#376454", 700);
+      y += 42;
+      const stops = [];
+      for (const entry of day.entries) {
+        stops.push({middle: y + 32, time: entry.time});
+        paragraph(entry.title, textStart, 47, 64, ink, 700);
+        if (entry.place) {
+          y += 9;
+          paragraph(entry.place, textStart, 38, 54, muted);
+        }
+        if (entry.notes) {
+          y += 12;
+          paragraph(`备注：${entry.notes}`, textStart, 37, 54, "#82502f");
+        }
+        y += 56;
+      }
+      checkHeight(y);
+      tracks.push({stops, end: y});
+    }
+    checkHeight(y + 26);
+    return {height: y + 26, labels, tracks, header};
+  }
+
+  function paintHeader(ctx, height) {
+    ctx.fillStyle = "#e9efe2";
+    ctx.fillRect(0, 0, width, height);
+    // Only the app's built-in watercolour may be used. Never load a trip's private cover.
+    const image = document.querySelector(".field-cover img.trip-cover-image:not(.trip-cover-photo)");
+    if (image?.complete && image.naturalWidth) {
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.clip();
+      ctx.drawImage(image, width - w, (height - h) / 2, w, h);
+      const wash = ctx.createLinearGradient(0, 0, width, 0);
+      wash.addColorStop(0, "#f0f3e9");
+      wash.addColorStop(.48, "#eff3e9e8");
+      wash.addColorStop(1, "#eff3e993");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.arc(margin + 27, 78, 27, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = paper;
+    ctx.font = font(32, 700);
+    ctx.textAlign = "center";
+    ctx.fillText("旅", margin + 27, 78);
+    ctx.textAlign = "left";
+    ctx.fillStyle = ink;
+    ctx.font = font(34, 600);
+    ctx.fillText("去旅行吧  ·  行程", margin + 72, 78);
+  }
+
+  async function render(snapshot) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = 1;
+    try {
+      const ctx = canvas.getContext("2d", {alpha: false});
+      if (!ctx) throw new Error("Canvas unavailable");
+      const {height, labels, tracks, header} = layout(ctx, snapshot);
+      canvas.height = height;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = paper;
+      ctx.fillRect(0, 0, width, height);
+      paintHeader(ctx, header);
+      for (const {value, left, middle, type, color} of labels) {
+        ctx.font = type;
+        ctx.fillStyle = color;
+        ctx.fillText(value, left, middle);
+      }
+      for (const {stops, end} of tracks) {
+        if (end < height - 26) {
+          ctx.fillStyle = "#d9e1d6";
+          ctx.fillRect(margin, end, width - 2 * margin, 2);
+        }
+        ctx.fillStyle = "#e8b7a6";
+        ctx.fillRect(track - 1, stops[0].middle, 3, stops[stops.length - 1].middle - stops[0].middle);
+        for (const {middle, time} of stops) {
+          ctx.fillStyle = time ? ink : muted;
+          ctx.font = font(42, 700);
+          ctx.fillText(time || "待定", margin, middle, track - margin - 34);
+          ctx.beginPath();
+          ctx.arc(track, middle, 13, 0, Math.PI * 2);
+          ctx.strokeStyle = paper;
+          ctx.lineWidth = 12;
+          ctx.stroke();
+          ctx.fillStyle = time ? coral : "#9ba89e";
+          ctx.fill();
+        }
+      }
+      return await new Promise((resolve, reject) => canvas.toBlob(
+        (blob) => blob?.size ? resolve(blob) : reject(new Error("PNG unavailable")), "image/png"));
+    } finally {
+      canvas.width = canvas.height = 1;
+    }
+  }
+
+  globalThis.TripFieldPostcard = Object.freeze({render});
+})();
+
+;
+(() => {
+  "use strict";
+
+  const arrow = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  const wallet = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6q0-2 2-2h12v4M3 6q0 2 2 2h14q2 0 2 2v8q0 2-2 2H5q-2 0-2-2V6Zm18 6h-5a2 2 0 0 0 0 4h5M16 14h.1"/></svg>';
+  const budgetOf = trip => Number.isSafeInteger(trip.budgetCents) && trip.budgetCents > 0 ? trip.budgetCents : null;
+  const balanceLabel = cents => cents < 0 ? "超支" : "还剩";
+  const progress = (spent, budget) => `<span class="budget-track" aria-hidden="true"><i style="width:${Math.min(100, spent / budget * 100)}%"></i></span>`;
+
+  function strip(trip, {totalCents}, {money}) {
+    const budget = budgetOf(trip);
+    const left = budget ? budget - totalCents : 0;
+    const balance = left ? balanceLabel(left) + " " + money(Math.abs(left)) : "已用完";
+    const label = budget ? `全团预算 ${money(budget)}，已花 ${money(totalCents)}，${balance}` : "设置全团预算";
+    return `<button type="button" class="budget-strip" data-action="field-budget" aria-haspopup="dialog"
+      aria-label="${label}" data-over="${Boolean(budget && left < 0)}">
+      ${budget ? `<span>全团预算</span>${progress(totalCents, budget)}<strong>${balance}</strong>`
+        : '<span>＋ 设置全团预算</span><span class="budget-invite">看看每天还能花多少</span>'}
+      ${arrow}</button>`;
+  }
+
+  function allowance(trip, today, left, ctx) {
+    const range = ctx.tripDates(trip);
+    if (!range) return "还没设置旅行日期，填好起止日期后可查看日均预算。";
+    if (today > range.endDate) return "旅程已结束，以上为全程预算使用情况。";
+    const before = today < range.startDate;
+    // ISO calendar dates at UTC midnight avoid daylight-saving gaps or repeated hours.
+    const days = before ? range.days : 1 + (Date.parse(range.endDate) - Date.parse(today)) / 86400000;
+    const period = before ? `尚未出发 · 全程 ${days} 天` : days > 1 ? `含今天还剩 ${days} 天` : "今天是最后一天";
+    const amount = Math.max(left, 0);
+    const value = amount > 0 && amount < days ? "不足 ¥0.01" : ctx.money(Math.floor(amount / days));
+    return `<span>${period}</span><strong>日均可用 ${value}</strong>`;
+  }
+
+  function overview(trip, today, spent, budget, ctx) {
+    const {money, escapeHtml: h} = ctx;
+    const name = `<span class="budget-name">${h(trip.name)}</span>`;
+    if (!budget) return `${name}<div class="budget-balance">已花 <strong>${money(spent)}</strong></div>
+      <p class="budget-pace">输入全程预算，查看剩余金额和日均预算。</p>`;
+    const left = budget - spent;
+    const percent = Math.floor(spent * 100 / budget);
+    const usage = left < 0 ? "已超预算" : !left ? "预算已用完" : spent && !percent ? "已用不足 1%" : `已用 ${percent}%`;
+    return `<div class="budget-line">${name}<span class="budget-used">${usage}</span></div>
+      <div class="budget-balance">${balanceLabel(left)} <strong>${money(Math.abs(left))}</strong></div>
+      ${progress(spent, budget)}
+      <div class="budget-line"><span>已花 ${money(spent)}</span><span>预算 ${money(budget)}</span></div>
+      <p class="budget-pace">${allowance(trip, today, left, ctx)}</p>`;
+  }
+
+  function dailyList(dailyTotals, today, ctx) {
+    if (!dailyTotals.size) return '<p class="hint">还没有支出。</p>';
+    const dates = [...dailyTotals.keys()].sort();
+    const year = dates[0].slice(0, 4) !== dates.at(-1).slice(0, 4);
+    const max = dates.reduce((peak, date) => Math.max(peak, dailyTotals.get(date)), 0);
+    return `<ul>${dates.map(date => {
+      const cents = dailyTotals.get(date);
+      const label = (year ? date.slice(0, 4) + "年" : "") + ctx.readableDate(date).split(" · ")[0];
+      return `<li><time datetime="${date}"${date === today ? ' aria-current="date"' : ""}>${ctx.escapeHtml(label)}${date === today ? " · 今天" : ""}</time>
+        ${progress(cents, max)}<strong>${ctx.money(cents)}</strong></li>`;
+    }).join("")}</ul>`;
+  }
+
+  function open(trip, ctx) {
+    const prior = document.getElementById("budget-sheet");
+    if (prior?.open) return;
+    prior?.remove();
+    const {totalCents, dailyTotals} = globalThis.TripLedger.summarize(trip);
+    const today = globalThis.TripField?.clock(trip).date ?? ctx.today();
+    const initial = budgetOf(trip);
+    const sheet = document.createElement("dialog");
+    sheet.id = "budget-sheet";
+    sheet.className = "sheet";
+    sheet.setAttribute("aria-labelledby", "budget-title");
+    sheet.innerHTML = `<form novalidate>
+      <div class="sheet-head"><h2 id="budget-title">${wallet}全团预算</h2>
+        <button type="button" class="button icon-button quiet" aria-label="关闭" id="budget-close">×</button></div>
+      <div class="sheet-body">
+        <div class="budget-overview" aria-live="polite" aria-atomic="true"></div>
+        <div class="budget-edit">
+          <label for="budget-amount">全程预算（元）</label>
+          <input id="budget-amount" type="text" inputmode="decimal" maxlength="24" autocomplete="off"
+            value="${initial ? (initial / 100).toFixed(2) : ""}" placeholder="输入金额" aria-describedby="budget-hint budget-error">
+          <p class="hint" id="budget-hint">含共同支出和个人消费，AA 转账不重复计算。</p>
+        </div>
+        <section class="budget-days"><h3>每日实际支出</h3>${dailyList(dailyTotals, today, ctx)}</section>
+      </div>
+      <div class="sheet-actions">
+        <p class="form-error" role="alert" id="budget-error" hidden></p>
+        ${initial ? '<button type="button" class="button quiet" id="budget-clear">清除预算</button>' : ""}
+        <button type="submit" class="button primary" id="budget-save">保存预算</button>
+      </div>
+    </form>`;
+    const input = sheet.querySelector("#budget-amount");
+    const panel = sheet.querySelector(".budget-overview");
+    const saveButton = sheet.querySelector("#budget-save");
+    const error = sheet.querySelector("#budget-error");
+    const amount = () => globalThis.TripLedger.parseAmount(input.value);
+    const dirty = () => input.value !== input.defaultValue && (!amount() || amount() !== initial);
+    let pending = false;
+    function preview() {
+      const budget = amount();
+      panel.dataset.over = String(Boolean(budget && totalCents > budget));
+      panel.innerHTML = overview(trip, today, totalCents, budget, ctx);
+      saveButton.textContent = initial && budget === initial ? "完成" : "保存预算";
+      error.hidden = true;
+      input.removeAttribute("aria-invalid");
+    }
+    function fail(message) {
+      error.textContent = message;
+      error.hidden = false;
+    }
+    function mayClose() {
+      return !pending && (!dirty() || confirm("预算还没有保存，放弃这次修改吗？"));
+    }
+    async function save(value) {
+      if (pending) return;
+      if (ctx.getTrip()?.id !== trip.id) return fail("旅行已切换，请重新打开预算。");
+      pending = true;
+      sheet.setAttribute("aria-busy", "true");
+      error.hidden = true;
+      const controls = sheet.querySelectorAll("button, input");
+      for (const control of controls) control.disabled = true;
+      try {
+        const saved = await ctx.update(trip.id, current => {
+          if (budgetOf(current) !== initial) throw new ctx.LedgerChangeError("预算已在其他页面修改，请重新打开后核对。");
+          if (value === null) delete current.budgetCents;
+          else current.budgetCents = value;
+        }, error);
+        if (saved) {
+          sheet.close();
+          ctx.notify(value === null ? "已清除预算，支出记录已保留" : "全团预算已保存");
+        } else if (error.hidden) fail("这次修改没有保存，请重试。");
+      } catch {
+        fail("暂时无法保存预算，请重试。");
+      } finally {
+        pending = false;
+        sheet.removeAttribute("aria-busy");
+        for (const control of controls) control.disabled = false;
+      }
+    }
+    input.addEventListener("input", preview);
+    sheet.addEventListener("cancel", event => { if (!mayClose()) event.preventDefault(); });
+    sheet.addEventListener("close", () => sheet.remove(), {once: true});
+    sheet.querySelector("#budget-close").onclick = () => { if (mayClose()) sheet.close(); };
+    sheet.querySelector("#budget-clear")?.addEventListener("click", () => {
+      if (!pending && confirm("清除这趟旅行的预算？所有支出和分摊都会保留。")) void save(null);
+    });
+    sheet.querySelector("form").onsubmit = event => {
+      event.preventDefault();
+      const value = amount();
+      if (!value) {
+        fail("请输入大于 0 的金额，最多保留两位小数。");
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+      } else if (value === initial) sheet.close();
+      else void save(value);
+    };
+    preview();
+    document.body.append(sheet);
+    sheet.showModal();
+  }
+
+  globalThis.TripBudget = Object.freeze({strip, open});
+})();
+
+;
+(() => {
+  "use strict";
+
+  const titleKey = (title) => String(title ?? "").normalize("NFKC").replace(/[\s\p{P}]+/gu, "").toLowerCase();
+  const photos = (entry) => Array.isArray(entry.receiptImages) ? entry.receiptImages.filter((p) => typeof p === "string" && p.length) : [];
+  const samePhoto = (entry, input) => input.length > 0 && photos(entry).some((photo) => input.includes(photo));
+
+  function find(trip, expense) {
+    const key = titleKey(expense.title);
+    const images = photos(expense);
+    return trip.expenses.filter((old) => old !== expense && (expense.id == null || old.id !== expense.id)
+      && (samePhoto(old, images) || (key && expense.date && expense.amountCents > 0
+        && old.date === expense.date && old.amountCents === expense.amountCents && titleKey(old.title) === key)));
+  }
+
+  function scan(trip) {
+    const ids = new Set();
+    const byPhoto = new Map(), byDetails = new Map();
+    function register(index, key, id) {
+      if (!index.has(key)) index.set(key, id);
+      else if (index.get(key) !== id) {
+        ids.add(index.get(key));
+        ids.add(id);
+      }
+    }
+    for (const row of trip.expenses) {
+      const title = titleKey(row.title);
+      if (title && row.date && row.amountCents > 0) {
+        register(byDetails, JSON.stringify([row.date, row.amountCents, title]), row.id);
+      }
+      for (const photo of photos(row)) register(byPhoto, photo, row.id);
+    }
+    return ids;
+  }
+
+  // New forms create a fresh id on each submit. Keep the editing id, the actual fields,
+  // and each candidate (including its images) without serializing large receipt strings.
+  function signature(trip, expense, matches) {
+    const editing = trip.expenses.some((old) => old.id === expense.id);
+    const values = [trip.id, JSON.stringify(trip.members.map(({id, name}) => [id, name]))];
+    for (const row of [expense, ...matches]) {
+      const images = photos(row);
+      values.push(row === expense && !editing ? null : row.id, row.title, row.amountCents, row.date, row.payerId,
+        JSON.stringify(row.participantIds), row.category, row.place, row.itineraryId, row.restaurantId, images.length, ...images);
+    }
+    return values;
+  }
+
+  let ui;
+  let pending;
+  let approval;
+  const $ = (id) => document.getElementById(id);
+
+  function reset() {
+    pending = approval = null;
+    if (!ui || ui.panel.hidden) return;
+    delete ui.form.dataset.duplicate;
+    ui.panel.hidden = ui.actions.hidden = true;
+    ui.panel.replaceChildren();
+  }
+
+  function mount() {
+    const sheet = $("expense-sheet");
+    const form = $("expense-form");
+    const panel = document.createElement("section");
+    panel.id = "duplicate-warning";
+    panel.setAttribute("aria-labelledby", "duplicate-heading");
+    panel.tabIndex = -1;
+    panel.hidden = true;
+    form.querySelector(".sheet-body").append(panel);
+    const actions = document.createElement("div");
+    actions.id = "duplicate-actions";
+    actions.hidden = true;
+    actions.innerHTML = `<button type="button" class="button quiet" id="duplicate-keep"></button>
+      <button type="button" class="button primary" id="duplicate-back">返回修改</button>`;
+    form.querySelector(".sheet-actions").append(actions);
+    ui = {sheet, form, panel, actions};
+
+    $("duplicate-back").addEventListener("click", () => {
+      reset();
+      const amount = $("expense-amount");
+      amount.focus({preventScroll: true});
+      amount.scrollIntoView({block: "center", inline: "nearest"});
+    });
+    $("duplicate-keep").addEventListener("click", () => {
+      if (!pending || sheet.dataset.saving || !sheet.open) return;
+      // The permit exists only for this synchronous resubmission, never for Enter or a retry.
+      approval = pending.signature;
+      try { form.requestSubmit(); } finally { approval = null; }
+    });
+    panel.addEventListener("click", (event) => {
+      const button = event.target.closest(".duplicate-photo");
+      if (!button || !pending) return;
+      const {row, index} = button.dataset;
+      const photo = photos(pending.matches[row])[index];
+      if (!globalThis.TravelReceipts.normalize(photo)) {
+        button.textContent = "凭证暂时无法打开";
+        return;
+      }
+      globalThis.TravelReceiptEditor.openPhoto(photo, `已有凭证 ${Number(index) + 1}`);
+    });
+    // These controls can update values without firing a bubbling form input event.
+    form.addEventListener("click", (event) => {
+      if (event.target.closest("[data-split], #quick-fill, .receipt-remove")) reset();
+    }, true);
+    $("expense-receipt-input").addEventListener("change", reset);
+    sheet.addEventListener("close", () => { if (!sheet.open) reset(); });
+  }
+
+  function card(old, row, names, images, {escapeHtml: html, money, readableDate}) {
+    const {title, amountCents, date, payerId, participantIds} = old;
+    const namesOf = (id) => html(names.get(id) || "未知成员");
+    const buttons = photos(old).map((photo, index, list) => `<button type="button" class="duplicate-photo"
+      data-row="${row}" data-index="${index}" aria-label="查看${html(title)}的已有凭证 ${index + 1}">
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="m3 14 4-5 3 3 2-2 5 5"/><circle cx="13" cy="7" r="1"/></svg>
+      ${images.includes(photo) ? "相同凭证" : "查看凭证"}${list.length > 1 ? " " + (index + 1) : ""}</button>`).join("");
+    return `<div class="duplicate-match">
+      <div class="duplicate-line"><strong>${html(title)}</strong><strong>${money(amountCents)}</strong></div>
+      <p>${html(date.slice(0, 4))}年${html(readableDate(date))} · ${namesOf(payerId)}垫付</p>
+      <p>${participantIds.length > 1 ? "分摊人" : "单独承担"}　${participantIds.map(namesOf).join("、")}</p>
+      ${buttons ? `<div class="duplicate-photos">${buttons}</div>` : ""}
+    </div>`;
+  }
+
+  function check(trip, expense, ctx) {
+    const matches = find(trip, expense);
+    if (!matches.length) {
+      reset();
+      return true;
+    }
+    const key = signature(trip, expense, matches);
+    if (approval?.length === key.length && key.every((value, i) => value === approval[i])) {
+      reset();
+      return true;
+    }
+    if (!ui) mount();
+    const {sheet, form, panel, actions} = ui;
+    const images = photos(expense);
+    const names = new Map(trip.members.map(({id, name}) => [id, name]));
+    matches.sort((a, b) => Number(samePhoto(b, images)) - Number(samePhoto(a, images)) || b.date.localeCompare(a.date));
+    pending = {signature:key, matches};
+    const editing = trip.expenses.some((old) => old.id === expense.id);
+    const reason = samePhoto(matches[0], images) ? "账本里已有相同的凭证照片。" : "账本里有日期、项目和金额相同的支出。";
+    const cards = matches.map((old, i) => card(old, i, names, images, ctx));
+    panel.innerHTML = `<h3 id="duplicate-heading">这笔可能记过了</h3><p>${reason}</p>
+      <div class="duplicate-line duplicate-current"><span>本次 · ${ctx.escapeHtml(expense.title)}</span><strong>${ctx.money(expense.amountCents)}</strong></div>
+      <h4>已有记录 · ${matches.length} 笔</h4>${cards[0]}
+      ${cards.length > 1 ? `<details><summary>另有 ${cards.length - 1} 笔相似记录</summary>${cards.slice(1).join("")}</details>` : ""}`;
+    $("duplicate-keep").textContent = editing ? "仍保存修改" : "仍记一笔";
+    form.dataset.duplicate = "1";
+    panel.hidden = actions.hidden = false;
+    panel.focus({preventScroll: true});
+    sheet.scrollTop += panel.getBoundingClientRect().top - form.querySelector(".sheet-head").getBoundingClientRect().bottom - 8;
+    return false;
+  }
+
+  // The ledger can change in another tab while a save is waiting for IndexedDB.
+  // Only the candidates the user actually saw may pass this transaction.
+  function guard(trip, expense) {
+    const reviewed = signature(trip, expense, find(trip, expense));
+    return current => {
+      const matches = find(current, expense);
+      if (!matches.length) return true;
+      const latest = signature(current, expense, matches);
+      return latest.length === reviewed.length && latest.every((v, i) => reviewed[i] === v);
+    };
+  }
+
+  globalThis.TripDuplicates = Object.freeze({check, reset, find, scan, guard});
+})();
+
+;
+(() => {
+  "use strict";
+  let active = null;
+  const icon = (path,size=18)=>`<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+  const searchIcon = icon('<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>');
+  const imageIcon = icon('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 18 4-4 3 3 6-6 5 5"/>',21);
+  const have = expense => !!expense.receiptImages?.length;
+  const normalize = value => value.normalize("NFKC").replace(/[\s,￥¥]+/gu,"").toLowerCase();
+
+  // The receipt checker never treats a photo count as proof that the amount was verified.
+  function render(host,trip,ctx,nav) {
+    const {money,escapeHtml:h} = ctx;
+    const members = new Map(trip.members.map(m=>[m.id,m.name]));
+    const who = id => members.get(id) || "未知";
+    const duplicates = TripDuplicates.scan(trip);
+    const items = trip.expenses.slice().reverse().sort((a,b)=>b.date.localeCompare(a.date));
+    const missing = items.filter(e=>!have(e));
+    const sum = list=>money(list.reduce((a,e)=>a+e.amountCents,0));
+    const covered = items.length - missing.length;
+    if (active?.tripId !== trip.id) active = {tripId:trip.id,filter:"all",query:""};
+    const filters = [
+      ["all","全部",items.length],["missing","未附图",missing.length],
+      ["photos","有凭证",covered],["duplicates","疑似重复",duplicates.size]
+    ];
+    host.innerHTML = `<div class="audit-view">
+      <header class="audit-head"><button type="button" data-view="ledger" aria-label="返回记账">${icon('<path d="m14 5-7 7 7 7"/>')}记账</button>
+      <h1>核对账单</h1><button type="button" data-action="receipt-batch" ${items.length ? "" : "disabled"}>批量补图</button></header>
+      <section class="audit-stats">
+        <div class="audit-top"><div><p>${h(trip.name)} · 已附凭证</p>
+          <strong>${covered}<small> / ${items.length} 笔</small></strong>
+        </div><div class="audit-picture">${imageIcon}</div></div>
+        <div class="audit-progress" aria-hidden="true"><i style="width:${items.length ? covered*100/items.length : 0}%"></i></div>
+        <p>${!items.length ? "还没有消费记录。" : missing.length ? `${missing.length} 笔未附图，合计 ${sum(missing)}。凭证可选。` : "每笔消费都已附图，点缩略图可查看大图。"}</p>
+      </section>
+      <label class="audit-search">${searchIcon}<input type="search" autocomplete="off" aria-label="搜索账单" placeholder="搜项目、金额、地点或同行人"></label>
+      <div class="audit-tabs" role="group" aria-label="核对范围">
+        ${filters.map(([key,title,count])=>`<button type="button" data-audit="${key}" aria-pressed="false">${title} <b>${count}</b></button>`).join("")}
+      </div>
+      <div class="audit-results" aria-live="polite"></div>
+      <button class="audit-finish button primary" type="button" data-action="settle">查看结算 ${icon('<path d="m9 6 6 6-6 6"/>')}</button>
+    </div>${nav}`;
+    const input = host.querySelector(".audit-search input");
+    input.value = active.query;
+    const results = host.querySelector(".audit-results");
+    const match = e=>normalize([e.title,e.category,e.place,e.date,who(e.payerId),...e.participantIds.map(who),
+      (e.amountCents/100).toFixed(2)].join("|"));
+    function paint() {
+      const search = normalize(active.query);
+      const filter = active.filter;
+      const list = items.filter(e=>(!search || match(e).includes(search)) && (
+        filter==="all" || (filter==="photos" && have(e)) || (filter==="missing" && !have(e)) ||
+        (filter==="duplicates" && duplicates.has(e.id))));
+      for(const tab of host.querySelectorAll("[data-audit]")) tab.setAttribute("aria-pressed",String(tab.dataset.audit===filter));
+      if (!list.length) {
+        const text = search ? "试着换个关键词，或切换筛选条件。" :
+          filter==="missing" && items.length ? "所有支出都已附图。" :
+          filter==="duplicates" ? "未发现重复凭证或同日、同名、同金额的记录。" :
+          filter==="photos" ? "还没有凭证，选择一笔支出即可补图。" : "先记下第一笔支出吧。";
+        results.innerHTML = `<div class="audit-empty">${text}${search || filter!=="all" ?
+          '<button type="button" class="button quiet" data-audit-clear>查看全部</button>' :
+          '<button type="button" class="button tonal" data-action="new-expense">记一笔</button>'}</div>`;
+        return;
+      }
+      results.innerHTML = `<p class="audit-count">${list.length} 笔 · ${sum(list)}${filter==="duplicates"?"　请逐笔比较后再修改":""}</p>
+      <ul>${list.map((e,i)=>{
+        const edit = `data-action="edit-expense" data-id="${h(e.id)}"`;
+        return `<li>
+          ${have(e) ? `<button type="button" class="proof-thumb" data-proof="${i}" aria-label="查看${h(e.title)}凭证"><img alt="" loading="lazy"><span>${e.receiptImages.length} 张</span></button>` :
+            `<button type="button" class="proof-add" ${edit} aria-label="给${h(e.title)}补图">${imageIcon}补图</button>`}
+          <button type="button" class="audit-expense" ${edit}>
+            <span><strong>${h(e.title)}</strong><b>${money(e.amountCents)}</b></span>
+            <small>${h(e.date.slice(5).replace("-","."))} · ${h(who(e.payerId))}垫付 · ${e.participantIds.length} 人承担</small>
+            ${duplicates.has(e.id)?'<em>疑似重复</em>':""}
+          </button></li>`;
+      }).join("")}</ul>`;
+      for (const b of results.querySelectorAll("[data-proof]")) {
+        const e = list[Number(b.dataset.proof)];
+        const photos = e.receiptImages;
+        const photo = TravelReceipts.normalize(photos[0]);
+        if (photo) b.querySelector("img").src = photo;
+        b.onclick=()=>{
+          if (photos.length>1 || !photo) b.nextElementSibling.click();
+          else TravelReceiptEditor.openPhoto(photo, e.title+" · "+money(e.amountCents));
+        };
+      }
+    }
+    input.oninput = ()=>{active.query=input.value;paint();};
+    host.querySelector(".audit-view").addEventListener("click",e=>{
+      const b = e.target.closest("[data-audit],[data-audit-clear]");
+      if (!b) return;
+      if (b.hasAttribute("data-audit-clear")) active.query=input.value="";
+      active.filter=b.dataset.audit || "all";
+      paint();
+    });
+    paint();
+  }
+  function reset(trip,filter="all") {
+    active={tripId:trip.id,query:"",filter};
+  }
+  globalThis.TripReview=Object.freeze({render,reset});
+})();
+
+;
+/* Completed cash movements are separate from expenses. Only confirm an actual transfer. */
+(() => {
+  "use strict";
+
+  function render(body, trip, summary, ctx) {
+    const {money, escapeHtml: h, today} = ctx;
+    const names = new Map(trip.members.map(m => [m.id,m.name]));
+    const label = (id) => h(names.get(id));
+    const past = trip.payments || [];
+    const remaining = summary.transfers.reduce((n,t) => n+t.amountCents,0);
+    const section = body.querySelector('[aria-labelledby="settlement-transfers-title"]');
+    const dialog = body.closest("dialog");
+    const settled = remaining === 0 && past.length > 0;
+    const info = body.querySelector(".settlement-totals");
+    const outstanding = info?.lastElementChild;
+    if (outstanding) {
+      outstanding.className = "net-rest";
+      outstanding.innerHTML = `<dt>${settled ? "全部结清" : "还需转账"}</dt><dd>${money(remaining)}</dd>`;
+    }
+    const beforeCheck = document.createElement("button");
+    beforeCheck.type = "button";
+    beforeCheck.className = "audit-link";
+    beforeCheck.dataset.view = "audit";
+    const missed = trip.expenses.filter(e => !e.receiptImages?.length).length;
+    beforeCheck.innerHTML = `<span>核对账单</span><span>${missed ? missed+" 笔未附凭证" : "查看凭证与相似记录"}　›</span>`;
+    if (trip.expenses.length) body.querySelector(".settlement-split-groups")?.before(beforeCheck);
+
+    // Every displayed amount is derived from the newly recomputed balances, including payments.
+    body.querySelectorAll(".settlement-member").forEach((card,i)=>{
+      const {sentCents,receivedCents} = summary.balances[i];
+      if (!sentCents && !receivedCents) return;
+      const line = document.createElement("p");
+      line.className = "history-note";
+      line.textContent = [sentCents && "已转出 " + money(sentCents),receivedCents && "已收到 " + money(receivedCents)].filter(Boolean).join(" · ");
+      card.querySelector(".settlement-member-meta").after(line);
+    });
+    if (!section) return;
+
+    const title = section.querySelector("h3");
+    if (settled) {
+      title.textContent = "这趟旅行已结清";
+      section.classList.add("settled");
+      section.querySelector(".settlement-clear").textContent = "已计入全部转账。后续补记支出，会重新计算差额。";
+    } else if (remaining) title.textContent = past.length ? "剩余转账" : "建议转账";
+
+    let busy = false;
+    function showInline(parent, markup) {
+      if (busy) return;
+      for (const old of body.querySelectorAll(".pay-editor")) old.remove();
+      const form = document.createElement("form");
+      form.className = "pay-editor";
+      form.noValidate = true;
+      form.innerHTML = markup;
+      parent.append(form);
+      const close = () => {
+        if (busy) return;
+        form.remove();
+        parent.querySelector("button")?.focus({preventScroll:true});
+      };
+      form.querySelector("[data-stop]").addEventListener("click",close);
+      form.addEventListener("keydown",e=>{
+        if (e.key === "Escape") {e.preventDefault();close();}
+      });
+      form.scrollIntoView({block:"nearest"});
+      return form;
+    }
+    function submit(form, change, notice) {
+      if (busy || !form.isConnected || !dialog.open) return;
+      busy = true;
+      dialog.dataset.saving = "1";
+      const failure = form.querySelector("[role=alert]");
+      const buttons = [...dialog.querySelectorAll("button:not(:disabled)")];
+      buttons.forEach(b=>b.disabled = true);
+      form.inert = true;
+      ctx.update(trip.id, change, failure).then(ok=>{
+        if (ok) {
+          ctx.notify(notice);
+          const target = body.querySelector(".net-rest");
+          target.tabIndex = -1;
+          target.focus({preventScroll:true});
+        }
+      }).finally(()=>{
+        busy = false;
+        delete dialog.dataset.saving;
+        buttons.forEach(b=>{if (b.isConnected) b.disabled = false;});
+        form.inert = false;
+      });
+    }
+    function pay(item, parent) {
+      const {fromId,toId,amountCents} = item;
+      const form = showInline(parent,`
+        <p><b>${label(fromId)} → ${label(toId)}</b>　登记实际转账</p>
+        <div class="pay-inputs">
+          <label>金额（元）<input name="amount" type="text" maxlength="24" inputmode="decimal" autocomplete="off" value="${(amountCents/100).toFixed(2)}"></label>
+          <label>转账日期<input name="date" type="date" max="${today()}" value="${today()}"></label>
+        </div>
+        <p class="pay-rest" aria-live="polite"></p>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="pay-actions"><button type="button" class="button quiet" data-stop>取消</button><button type="submit" class="button primary">确认已转账</button></div>`);
+      if (!form) return;
+      const amount = form.elements.amount;
+      const date = form.elements.date;
+      const error = form.querySelector("[role=alert]");
+      const rest = form.querySelector(".pay-rest");
+      function parse() {
+        const v = amount.value.trim().normalize("NFKC");
+        if (!/^\d+(?:\.\d{1,2})?$/.test(v)) return null;
+        const [unit,part=""] = v.split(".");
+        const cents = Number(unit)*100 + Number(part.padEnd(2,"0"));
+        return Number.isSafeInteger(cents) && cents>0 ? cents : null;
+      }
+      function update() {
+        const cents = parse();
+        error.hidden = true;
+        rest.textContent = !cents || cents>amountCents ? "可分次登记，最多 " + money(amountCents) :
+          cents === amountCents ? "这笔将结清，支出总额不变。" : "登记后这笔还差 " + money(amountCents-cents) + "。";
+      }
+      update();
+      form.oninput = update;
+      form.onsubmit = event => {
+        event.preventDefault();
+        const cents = parse();
+        const badDate = !date.value || date.value > today() || !date.checkValidity() || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(date.value);
+        if (!cents || cents>amountCents || badDate) {
+          error.textContent = !cents ? "请填大于 0 的金额，最多两位小数。" : cents>amountCents ?
+            "金额不能超过这笔还需转的 " + money(amountCents) + "。" : "请选择今天或更早的实际转账日期。";
+          error.hidden = false;
+          (!cents || cents>amountCents ? amount : date).focus();
+          return;
+        }
+        const payment = {id:ctx.uid(),fromId,toId,amountCents:cents,date:date.value};
+        submit(form, current=>{
+          const match = TripLedger.summarize(current).transfers.find(t=>t.fromId===fromId && t.toId===toId);
+          if (match?.amountCents !== amountCents || current.members.some(m=>names.get(m.id)!==m.name) || (current.payments||[]).length!==past.length)
+            throw new ctx.LedgerChangeError("结算金额或成员有变化，请重新打开结算核对。");
+          (current.payments ||= []).push(payment);
+        },`已登记 ${names.get(fromId)} 转给 ${names.get(toId)} ${money(cents)}`);
+      };
+      amount.focus({preventScroll:true});
+      amount.select();
+    }
+
+    if (summary.transfers.length) {
+      const list = section.querySelector(".settlement-transfers");
+      list.innerHTML = summary.transfers.map(({fromId,toId,amountCents},i)=>`
+        <li class="pay-line">
+          <div class="transfer-row"><span>${label(fromId)}</span><span class="pay-direction"><span class="visually-hidden">转给</span><span aria-hidden="true"></span></span><span>${label(toId)}</span><strong>${money(amountCents)}</strong></div>
+          <button type="button" class="pay-register" data-pay="${i}" aria-label="登记${label(fromId)}转给${label(toId)}">登记</button>
+        </li>`).join("");
+      for (const b of list.querySelectorAll("[data-pay]")) b.onclick = () => pay(summary.transfers[Number(b.dataset.pay)], b.parentElement);
+      list.insertAdjacentHTML("afterend",'<p class="history-note">到账后可分次登记。这里只记账，不会发起付款。</p>');
+    }
+    if (!past.length) return;
+    const history = document.createElement("section");
+    history.className = "settlement-block pay-history";
+    history.innerHTML = `<div class="settlement-title-row"><h3>已转账记录</h3><span>${past.length} 笔 · ${money(past.reduce((n,t)=>n+t.amountCents,0))}</span></div>
+      <ul>${past.slice().reverse().map(({fromId,toId,amountCents,date},i)=>`
+        <li class="pay-line">
+          <div class="pay-old"><div><strong>${label(fromId)} → ${label(toId)}</strong><time>${h(date)}</time></div><b>${money(amountCents)}</b></div>
+          <button type="button" class="pay-undo" data-undo="${past.length-i-1}" aria-label="撤销${label(fromId)}转给${label(toId)}的${money(amountCents)}">撤销</button>
+        </li>`).join("")}</ul>`;
+    section.after(history);
+    history.querySelectorAll(".pay-undo").forEach(button=>{
+      const item = past[Number(button.dataset.undo)];
+      button.onclick = () => {
+        const form = showInline(button.parentElement,`<p>撤销这笔 ${money(item.amountCents)} 的登记？将重算剩余金额，实际转账不会退回。</p>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="pay-actions"><button type="button" class="button quiet" data-stop>取消</button><button type="submit" class="button danger">确认撤销</button></div>`);
+        if (!form) return;
+        form.onsubmit = e=>{
+          e.preventDefault();
+          submit(form,current=>{
+            const index = current.payments?.findIndex(p=>p.id===item.id && p.fromId===item.fromId && p.toId===item.toId && p.amountCents===item.amountCents && p.date===item.date);
+            if (!(index>=0)) throw new ctx.LedgerChangeError("转账记录已变化，请重新核对。");
+            current.payments.splice(index,1);
+            if (!current.payments.length) delete current.payments;
+          },"已撤销登记，剩余金额已重算。");
+        };
+        form.querySelector("[data-stop]").focus({preventScroll:true});
+      };
+    });
+  }
+
+  globalThis.TripPayments = Object.freeze({render});
+})();
+
+;
+/* Export an intentionally small allowlist. Never pass expenses, uploaded photos, notes or a user cover to the renderer. */
+(() => {
+  "use strict";
+  const width=1080, edge=70, maxHeight=7200;
+  const paper="#fffdf6", pine="#164b3d", dark="#122f27", muted="#51685d", brick="#9d4027";
+  const font = (size,weight=500)=>`${weight} ${size}px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif`;
+  function summaryData(trip,summary,ctx) {
+    const names = new Map(trip.members.map(m=>[m.id,["我","你","本人","自己"].includes(m.name)?`成员「${m.name}」`:m.name]));
+    return {name:trip.name, date:ctx.today().replaceAll("-","."), count:trip.payments?.length||0,
+      due:ctx.money(summary.transfers.reduce((a,t)=>a+t.amountCents,0)),
+      lines:summary.transfers.map(t => ({sender:names.get(t.fromId),receiver:names.get(t.toId),amount:ctx.money(t.amountCents)}))};
+  }
+  async function draw(data,source) {
+    const canvas=document.createElement("canvas");
+    canvas.width=width;
+    const c=canvas.getContext("2d",{alpha:false});
+    if (!c) throw Error("canvas");
+    function wrap(value,size,max) {
+      c.font=font(size,680);
+      const lines=[];
+      let row="";
+      for(const ch of value) {
+        if (row && c.measureText(row+ch).width>max) {lines.push(row);row="";}
+        row+=ch;
+      }
+      lines.push(row);
+      return lines;
+    }
+    const headings=wrap(data.name,73,width-2*edge);
+    const top=112+headings.length*90+55;
+    const rows=data.lines.map(row=>{
+      const a=wrap(row.sender,42,235);
+      const b=wrap(row.receiver,42,235);
+      return {...row,a,b,height:Math.max(a.length,b.length)*56+90};
+    });
+    const first=top+355;
+    const height=first+rows.reduce((s,t)=>s+t.height,0)+254;
+    if(height>maxHeight) throw Error("length");
+    canvas.height=height;
+    function rect(x,y,w,h,fill,radius=0) {
+      c.beginPath();
+      if(radius && c.roundRect) c.roundRect(x,y,w,h,radius);
+      else c.rect(x,y,w,h);
+      c.fillStyle=fill;c.fill();
+    }
+    function circle(x,y,r,fill) {
+      c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();
+    }
+    function text(value,x,y,size,color=dark,weight=500,align="left",max=width-edge*2) {
+      c.textBaseline="middle";c.textAlign=align;c.font=font(size,weight);c.fillStyle=color;
+      c.fillText(value,x,y,max);
+    }
+    function rule(y,dash=false) {
+      c.beginPath();c.setLineDash(dash?[11,11]:[]);c.lineWidth=2;c.strokeStyle="#cbd8cd";c.moveTo(edge,y);c.lineTo(width-edge,y);c.stroke();c.setLineDash([]);
+    }
+    rect(0,0,width,height,paper);
+    rect(0,0,width,top,"#e9f2e7");
+    if(/^data:image\/webp;base64,|^assets\/trip-cover\.[a-f0-9]+\.webp$/.test(source)) {
+      const image=new Image();image.src=source;
+      try {
+        await image.decode();
+        const scale=Math.max(width/image.naturalWidth,top/image.naturalHeight);
+        const w=image.naturalWidth*scale, h=image.naturalHeight*scale;
+        c.save();c.beginPath();c.rect(0,0,width,top);c.clip();
+        c.drawImage(image,width-w,(top-h)*.62,w,h);c.restore();
+        const wash=c.createLinearGradient(0,0,width,0);
+        wash.addColorStop(0,"#f5f4e9f9");wash.addColorStop(.48,"#f5f4e9d5");wash.addColorStop(1,"#f5f4e975");
+        rect(0,0,width,top,wash);
+      } catch { /* The flat header is also readable without the built-in artwork. */ }
+    }
+    rect(edge,44,62,62,pine,16);
+    text("旅",edge+31,76,37,paper,650,"center");
+    text("去旅行吧   /   AA 结算",edge+83,78,36,pine,650);
+    text(data.date,width-edge,78,33,pine,620,"right");
+    headings.forEach((s,i)=>text(s,edge,165+90*i,73,dark,700));
+    rect(0,top,width,228,pine);
+    text(rows.length?"还需转账":"当前已结清",edge,top+62,36,"#d1e4d3",550);
+    text(data.due,edge,top+149,81,paper,700,"left",700);
+    text(`共 ${rows.length} 笔`,width-edge,top+150,40,"#ffdfa5",650,"right");
+    if(rows.length) {
+      text("转出人",edge,first-55,32,muted);
+      text("收款人",edge+356,first-55,32,muted);
+      text("金额（元）",width-edge,first-55,32,muted,520,"right");
+    } else text("截至生成时，大家无需再转账。",edge,first-53,38,pine,650);
+    let y=first;
+    for(const row of rows) {
+      rule(y);
+      const mid=y+row.height/2;
+      const names=(lines,x)=>lines.forEach((s,i)=>text(s,x,mid+(i-(lines.length-1)/2)*56,42,dark,680,"left",235));
+      names(row.a,edge);
+      names(row.b,edge+356);
+      const x=edge+282;
+      c.beginPath();c.strokeStyle=brick;c.lineWidth=4;c.lineCap="round";c.moveTo(x-28,mid);c.lineTo(x+27,mid);
+      c.lineTo(x+14,mid-13);c.moveTo(x+27,mid);c.lineTo(x+14,mid+13);c.stroke();
+      text(row.amount,width-edge,mid,52,pine,710,"right",326);
+      y+=row.height;
+    }
+    rule(y,true);
+    circle(edge+9,y+65,8,brick);
+    text(data.count ? `已扣除 ${data.count} 笔已登记的转账` : "按实际分摊与垫付款抵扣",edge+32,y+65,35,pine,600);
+    text("仅供同行人核对，转账前请确认最新账单。",edge,y+126,33,muted);
+    text("本图仅显示转账建议，不作为付款凭证。",edge,y+182,31,muted);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(!blob) throw Error("encode");
+    return blob;
+  }
+
+  let epoch=0, url;
+  function clear() {
+    epoch++;
+    const dialog=document.getElementById("settlement-sheet");
+    if (!dialog.querySelector("#settlement-preview")) return;
+    dialog.querySelector("#settlement-preview").remove();
+    dialog.querySelector(".card-actions")?.remove();
+    dialog.querySelector("#settlement-heading").textContent="查看结算";
+    dialog.querySelector("#settlement-body").hidden=false;
+    dialog.querySelector(".sheet-actions").hidden=false;
+    if (url) {const old=url;setTimeout(()=>URL.revokeObjectURL(old),60000);url=undefined;}
+  }
+  function attach(body,trip,summary,ctx) {
+    clear();
+    const sheet=body.closest("dialog");
+    const bar=sheet.querySelector(".sheet-actions");
+    let button=bar.querySelector("#open-transfer-card");
+    if(!button) {
+      button=document.createElement("button");
+      button.id="open-transfer-card";
+      button.type="button";button.className="button tonal";button.textContent="结算图";
+      bar.querySelector("#export-settlement").before(button);
+      sheet.addEventListener("close",()=>{if(!sheet.open)clear();});
+    }
+    button.disabled=!trip.expenses.length && !trip.payments?.length;
+    button.onclick=async ()=>{
+      if (sheet.querySelector("#settlement-preview")) return;
+      const snapshot=summaryData(trip,summary,ctx);
+      const token=++epoch;
+      const scroll=sheet.scrollTop;
+      const section=document.createElement("section");
+      section.id="settlement-preview";
+      section.innerHTML='<p class="hint" role="status">正在生成结算图…</p><img alt="供同行人核对的剩余转账清单" hidden>';
+      sheet.querySelector("#settlement-notice").hidden=true;
+      body.hidden=bar.hidden=true;
+      body.after(section);
+      const actions=document.createElement("div");
+      actions.className="sheet-actions card-actions";
+      actions.innerHTML='<button type="button" class="button quiet">返回结算</button><button type="button" class="button primary" disabled>保存图片</button>';
+      bar.after(actions);
+      sheet.querySelector("#settlement-heading").textContent="结算图预览";
+      sheet.scrollTop=0;
+      const back=actions.firstElementChild;
+      back.onclick=()=>{clear();sheet.scrollTop=scroll;button.focus({preventScroll:true});};
+      back.focus({preventScroll:true});
+      const hint=section.querySelector("p");
+      try {
+        const blob=await draw(snapshot,ctx.coverSource);
+        if(token!==epoch || !sheet.open) return;
+        url=URL.createObjectURL(blob);
+        const img=section.querySelector("img");
+        img.src=url;img.hidden=false;
+        hint.textContent="只列剩余转账，不附消费明细和凭证。可长按图片保存。";
+        const save=actions.lastElementChild;
+        save.disabled=false;
+        save.onclick=()=>{
+          const a=document.createElement("a");
+          a.href=url;
+          a.download=snapshot.name.replace(/[\\/:*?"<>|]/g,"_")+"-剩余结算.png";
+          document.body.append(a);a.click();a.remove();
+        };
+      }catch(error){
+        hint.textContent = error.message==="length" ? "转账记录太多，一张图放不下。请返回结算复制文字或导出 Excel。" : "暂时无法生成图片，请返回结算复制文字或导出 Excel。";
+      }
+    };
+  }
+  globalThis.TripSettlementCard=Object.freeze({attach});
+})();
+
+;
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const icon = (body, size=18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const arrow = icon('<path d="m9 5 7 7-7 7"/>',16);
+  const share = icon('<path d="M12 14V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/>',17);
+  const edit = icon('<path d="m5 15 11-11 4 4-11 11-5 1zM14 6l4 4"/>',16);
+  const brand = '<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#144d3d"/><circle cx="24.5" cy="10" r="3.2" fill="#ffbd7c"/><path d="m4 24 10-15 7.5 11 4-5.5L32 24M8 27q5 2 10 0t10 0M10 16l4 1 3-2" fill="none" stroke="#fffdf1" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const shortDate = date => date.slice(5).replace("-", ".");
+  function clock(trip) {
+    const simulated = globalThis.TripWorkshopUI?.clock(trip);
+    if (simulated) return simulated;
+    const d = new Date();
+    const pad = value => String(value).padStart(2,"0");
+    const date = [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join("-");
+    return {date, time:pad(d.getHours()) + ":" + pad(d.getMinutes())};
+  }
+  const stamp = ({date,time}) => Date.parse(`${date}T${time}:00Z`);
+  const byTime = (a,b) => (a.date + (a.time || "99:99")).localeCompare(b.date + (b.time || "99:99"));
+  const periods = ["transport","lodging","shopping","food","tickets","daily"];
+  let currentView, lastClock;
+  function nextPlan(trip) {
+    const now = clock(trip);
+    if (trip.endDate && trip.endDate < now.date) return;
+    return (trip.itinerary || []).filter(p => p.date && p.time && stamp(p) >= stamp(now)).sort(byTime)[0];
+  }
+
+  function details(trip, ctx) {
+    const range = ctx.tripDates(trip);
+    const now = clock(trip);
+    const count = trip.members.length + " 人同行";
+    if (!range) return [count];
+    const day = (Date.parse(now.date) - Date.parse(range.startDate))/86400000 + 1;
+    const progress = day < 1 ? `距出发 ${1-day} 天` : day > range.days ? "旅程结束" : `第 ${day} 天 / 共 ${range.days} 天`;
+    return [progress, count];
+  }
+
+  function nextStrip(trip, ctx) {
+    const now = clock(trip);
+    const next = nextPlan(trip);
+    const esc = ctx.escapeHtml;
+    const closed = trip.endDate && trip.endDate < now.date;
+    const today = next?.date === now.date;
+    const away = next && (stamp(next)-stamp(now))/60000;
+    const clue = !today ? (next ? shortDate(next.date) : "") :
+      away === 0 ? "现在" : away < 60 ? `还有 ${away} 分钟` : `还有 ${Math.floor(away/60)} 小时${away%60 ? " " + (away%60) + " 分钟" : ""}`;
+    if (next) return `<button class="field-next" type="button" data-action="field-jump" data-id="${esc(next.id)}">
+        <div class="field-time"><span>${today ? "下一站" : "下个安排"}</span><strong>${esc(next.time)}</strong></div>
+        <div class="field-to"><strong>${esc(next.title)}</strong><span>${esc([clue,next.place].filter(Boolean).join(" · "))}</span></div>${arrow}
+      </button>`;
+    if (closed) return `<button class="field-next end" type="button" data-view="ledger"><span>旅程回顾</span><strong>看看每个人花了多少</strong>${arrow}</button>`;
+    const dated = (trip.itinerary || []).filter(p => p.date === now.date);
+    if (!dated.length && !trip.itinerary?.length) return `<button class="field-next end" type="button" data-action="plan-add"><span>第一站</span><strong>添加行程安排</strong>${arrow}</button>`;
+    return "";
+  }
+
+  function hero(trip, view, image, ctx) {
+    const dates = ctx.tripDates(trip);
+    const range = dates ? `${shortDate(dates.startDate)} – ${shortDate(dates.endDate)}` : "";
+    const info = [range,...details(trip,ctx)].filter(Boolean).join("  ·  ");
+    const next = view === "itinerary" ? nextStrip(trip,ctx) : "";
+    return `<section class="field-cover${next ? " has-next" : ""}">
+      <div class="field-picture">${image}
+        <button class="field-cover-edit" type="button" data-action="edit-trip" aria-label="旅行设置">${edit}<span>旅行设置</span></button>
+        <div class="field-cover-copy"><h1>${ctx.escapeHtml(trip.name)}</h1><p>${ctx.escapeHtml(info)}</p></div>
+      </div>${next}</section>`;
+  }
+  function ledger(trip, summary, ctx) {
+    const {balances, totalCents, sharedCents, sharedShares} = summary;
+    const {money, escapeHtml: h} = ctx;
+    const sharedAverage = sharedShares.size ? "¥" + (sharedCents / 100 / sharedShares.size).toLocaleString("zh-CN",{minimumFractionDigits:1, maximumFractionDigits:1}) : "—";
+    const pair = (title,price) => `<div><dt>${title}</dt><dd>${price}</dd></div>`;
+    return `<section class="field-bill">
+      <div class="field-bill-heading"><h1>${h(trip.name)}</h1><button type="button" class="button" data-action="new-expense">＋ 记一笔</button></div>
+      <dl class="field-numbers">${pair("实际支出",money(totalCents))}${pair("分摊总数",money(sharedCents))}${pair("共同人均参考",sharedAverage)}</dl>
+      ${TripBudget.strip(trip,summary,ctx)}
+      <div class="bill-links"><button data-action="settle">查看结算 ${arrow}</button><button data-view="audit">核对账单 ${arrow}</button><button data-view="spending">消费统计 ${arrow}</button></div>
+    </section>
+    <section class="field-members" aria-labelledby="field-members-title">
+      <header><h2 id="field-members-title">每人花了多少</h2><span>点名字看明细</span></header>
+      ${balances.map(({id,name,shareCents,netCents},i) => `<button type="button" data-action="field-person" data-id="${h(id)}" data-tone="${periods[i%periods.length]}">
+        <span class="field-initial" aria-hidden="true">${h([...name].at(-1))}</span><strong>${h(name)}</strong>
+        <b>${money(shareCents)}</b><span class="field-net" data-net="${Math.sign(netCents)}">${netCents ? (netCents > 0 ? "应收 " : "应付 ") + money(Math.abs(netCents)) : "已平衡"}</span>${arrow}
+      </button>`).join("")}
+    </section>`;
+  }
+
+  function handle(action, button, trip, ctx) {
+    if (!trip) return false;
+    if (action === "field-budget") {
+      TripBudget.open(trip,ctx);
+      return true;
+    }
+    if (action === "field-person") {
+      TripPerson.open(trip,button.dataset.id,ctx);
+      return true;
+    }
+    if (action === "field-jump") {
+      TravelItinerary.jumpToPlan(ctx,button.dataset.id);
+      return true;
+    }
+    if (action === "food-view-plan") {
+      const now = clock(trip);
+      const plans = (trip.itinerary || []).filter(item => item.restaurantId === button.dataset.id).sort(byTime);
+      const best = plans.find(p => p.date === now.date) || plans.find(p => p.date > now.date) || plans.at(-1);
+      if (best) TravelItinerary.jumpToPlan(ctx,best.id);
+      else ctx.notify("还没有这家餐厅的行程安排。");
+      return true;
+    }
+    return false;
+  }
+  function impact(trip, editingId, amount, payerId, selected, money) {
+    const panel = $("field-impact");
+    if (!panel) return;
+    panel.hidden = true;
+    if (!trip || !amount || !payerId || !selected.length || editingId || trip.members.length < 2) return;
+    let payer;
+    try { payer = TripLedger.summarize(trip).balances.find(member => member.id === payerId); }
+    catch { return; }
+    if (!payer) return;
+    const own = TripLedger.splitEven(amount, selected)[payerId] ?? 0;
+    if (own === amount || !Number.isSafeInteger(payer.netCents + amount)) return;
+    const net = value => value === 0 ? "已平衡" : (value > 0 ? "应收 " : "应付 ") + money(Math.abs(value));
+    panel.querySelector("span").textContent = payer.name + "垫付 " + money(amount) + "，自己承担 " + money(own);
+    panel.querySelector("strong").textContent = net(payer.netCents) + "  →  " + net(payer.netCents + amount - own);
+    panel.hidden = false;
+  }
+  function settlement(body, mode, trip, summary, ctx) {
+    const head = body.querySelector(".settlement-top");
+    head.querySelector(".settlement-mode-guide")?.remove();
+    for (const b of head.querySelectorAll("[data-mode]")) b.textContent = b.dataset.mode === "personal" ? "每人明细" : "谁转给谁";
+    const switcher = head.querySelector(".settlement-modes");
+    switcher.removeAttribute("aria-describedby");
+    switcher.prepend(switcher.querySelector('[data-mode="combined"]'));
+    head.append(switcher);
+    const transfers = body.querySelector('[aria-labelledby="settlement-transfers-title"]');
+    if (transfers) head.after(transfers);
+    if (mode === "combined") body.querySelector('[aria-labelledby="settlement-members-title"]')?.remove();
+    TripPayments.render(body, trip, summary, ctx);
+    TripSettlementCard.attach(body,trip,summary,ctx);
+    body.closest("dialog").scrollTop = 0;
+  }
+
+  function beforeView(trip, view) {
+    currentView = view;
+    lastClock = clock(trip);
+    globalThis.TripWorkshopUI?.beforeView(trip,view);
+  }
+  function afterView(trip, view, ctx) {
+    if (view === "restaurants") {
+      for (const card of document.querySelectorAll(".food-card")) {
+        const editButton = card.querySelector('[data-action="food-edit"]');
+        if (editButton) {
+          editButton.innerHTML = edit;
+          card.querySelector(".food-card-head").append(editButton);
+        }
+      }
+      return;
+    }
+    const panel = document.querySelector(".itinerary-panel");
+    const day = TravelItinerary.selectedDate(trip, ctx);
+    const actions = panel.querySelector(".section-heading");
+    const shareButton = actions.querySelector('[data-action="plan-share"]');
+    if (shareButton) shareButton.innerHTML = share + (day === "all" ? "分享全程" : day === clock(trip).date ? "分享今天" : "分享当天");
+    actions.querySelector('[data-action="plan-add"]').textContent = "＋ 添加";
+    const dates = panel.querySelector(".plan-date-toolbar");
+    if (dates) actions.before(dates);
+    const chosen = day === "all" ? "全程" : day === clock(trip).date ? "今日" : day ? shortDate(day) : "待定";
+    const costs = trip.expenses.filter(row => day === "all" || row.date === day);
+    const sum = costs.reduce((acc,row) => acc + row.amountCents,0);
+    const header = actions.querySelector("h2");
+    const details = panel.querySelector(".plan-day");
+    if (day !== "all" && details) {
+      details.querySelector("summary").hidden = true;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "field-fold";
+      toggle.textContent = details.querySelector(".plan-day-count").textContent;
+      const syncFold = () => {
+        toggle.setAttribute("aria-expanded",String(details.open));
+        toggle.setAttribute("aria-label",(details.open ? "收起" : "展开") + chosen + "安排");
+      };
+      toggle.onclick = () => {details.open = !details.open; syncFold();};
+      details.addEventListener("toggle",syncFold);
+      syncFold();
+      header.replaceChildren(toggle);
+    } else header.textContent = chosen + (sum ? "支出" : "安排");
+    if (sum) {
+      const total = document.createElement("span");
+      total.className = "go-costs";
+      total.textContent = (day !== "all" && details ? "已花 " : "") + ctx.money(sum);
+      header.append(total);
+    }
+    const next = nextPlan(trip);
+    for (const item of panel.querySelectorAll(".plan-item")) {
+      if (item.dataset.planId === next?.id) item.classList.add("next-stop");
+      const editButton = item.querySelector('[data-action="plan-edit"]');
+      editButton.innerHTML = edit;
+      item.querySelector(".plan-item-heading").append(editButton);
+      const add = item.querySelector('[data-action="plan-record"]');
+      const costs = item.querySelector(".plan-costs");
+      if (costs) item.querySelector(".item-actions").prepend(costs);
+      else item.querySelector(".plan-item-heading").after(item.querySelector(".item-actions"));
+      if (add) {
+        add.textContent = costs ? "＋ 追加" : "＋ 记一笔";
+        add.setAttribute("aria-label", add.textContent + " · " + item.querySelector("h3").textContent);
+      }
+    }
+  }
+
+  // Simple local drafts require a positive, unambiguous price and explicit review.
+  function answer(trip, text, ctx) {
+    if (!trip) return;
+    const prompt = text.normalize("NFKC").replace(/[\s?。!]/g,"");
+    if (/^(?:我们|全团|这趟旅行|这趟)?(?:还有多少预算|还剩多少预算|预算(?:还剩|还有|剩|还剩下|是)?多少(?:钱|元)?|还能花多少(?:钱|元)?|预算够吗)$/.test(prompt)) {
+      const open = {type:"budget"};
+      if (!trip.budgetCents) return {message:"这趟旅行还没有设置全团预算。",open};
+      const {totalCents} = TripLedger.summarize(trip);
+      const left = trip.budgetCents-totalCents;
+      return {message:`全团${left<0?"已超支":"还能花"} ${ctx.money(Math.abs(left))}。AA 转账不计入花费。`,open,
+        highlights:[{label:"全团预算",value:ctx.money(trip.budgetCents)},{label:"实际支出",value:ctx.money(totalCents)}]};
+    }
+    if (/^(?:哪几笔|哪些|还有哪些|有几笔|几笔|多少笔)(?:支出|开销|消费|账单|账)?(?:没附|没有|还没|没|无|缺|缺少)(?:凭证|发票|照片|图|附图|补图)$/.test(prompt)) {
+      const list = trip.expenses.filter(e=>!e.receiptImages?.length);
+      const amount = list.reduce((n,e)=>n+e.amountCents,0);
+      return {message:!trip.expenses.length?"还没有支出。":!list.length?"所有支出都已附图。":
+        `${list.length} 笔未附图，共 ${ctx.money(amount)}。${list.length>12?"下面显示前 12 笔。":""}凭证可选，不影响分摊。`,
+        highlights:list.slice(0,12).map(e=>({label:e.date.slice(5)+" · "+e.title,value:ctx.money(e.amountCents)})),open:{type:"audit"}};
+    }
+    const result = TripFieldAnswers.answer(trip,text,ctx);
+    if (result) return result;
+    const query = text.normalize("NFKC").trim().replace(/[?？。]+$/,"");
+    if (/^(下一站|下一站去哪[里儿]?|接下来去哪[里儿]?|下个安排)$/.test(query)) {
+      const p = nextPlan(trip);
+      if (!p) return {message:"没有找到接下来已定时间的安排。可以到行程页查看待定项目。"};
+      return {message:`${p.date===ctx.today() ? "今天" : p.date} ${p.time}，${p.title}。`,highlights:[p.place && {label:"地点",value:p.place}, p.notes && {label:"备注",value:p.notes}].filter(Boolean)};
+    }
+    if (globalThis.TravelAI?.hasConnection && navigator.onLine !== false) return;
+    const match = query.match(/^(?:帮我记一笔|记一笔|记下|记|今天)?\s*([^\d\s，,。！？?]{1,14})\s*(\d+(?:\.\d{1,2})?)\s*(?:元|块)?$/);
+    if (match && !/明天|昨天|上周|前天|预算|转账|报销|退款|退回|预计|付给|借|还款|明早|收入|减免|[\-+]/.test(match[1])) {
+      const amountCents = TripLedger.parseAmount(match[2]);
+      const title = match[1];
+      const category = /打车|公交|动车|车票|地铁|出租车/.test(title) ? "交通"
+        : /饭|早餐|午餐|晚餐|咖啡|米线|奶茶|火锅/.test(title) ? "餐饮"
+        : /客栈|酒店|民宿/.test(title) ? "住宿" : /门票/.test(title) ? "门票" : "其他";
+      if (amountCents && (category !== "其他" || /^(记|帮我记)/.test(query))) return {
+        message:"已按今天生成草稿，请核对日期、垫付人和分摊人。", actions:[{kind:"expense",title,category,date:ctx.today(),amountCents,currency:"CNY",paymentState:"unknown"}]
+      };
+    }
+    return globalThis.TripWorkshopUI?.fallback();
+  }
+
+  function mount(ctx) {
+    document.querySelector(".brand-mark").outerHTML = brand;
+    const create = document.querySelector(".top-actions [data-action='new-trip']");
+    create.setAttribute("aria-label","新建旅行");
+    create.textContent = "＋ 新建";
+    $("switch-button").setAttribute("aria-label","切换账本");
+    $("switch-button").textContent = "切换";
+    $("ai-heading").textContent = "AI记";
+    document.querySelector(".split-tools").insertAdjacentHTML("afterend",'<div id="field-impact" role="status" hidden><span></span><strong></strong></div>');
+    globalThis.TripWorkshopUI?.mount(ctx);
+    setInterval(() => {
+      const trip = ctx.getTrip();
+      if (!trip || currentView !== "itinerary" || document.hidden || document.querySelector("dialog[open]")) return;
+      const now = clock(trip);
+      if (now.date !== lastClock.date) return ctx.setView("itinerary");
+      if (now.time === lastClock.time) return;
+      lastClock = now;
+      // Update the countdown without rebuilding the timeline or losing scroll position.
+      const next = document.querySelector(".field-next[data-id]");
+      if (!next) return;
+      const plan = nextPlan(trip);
+      if (plan?.id !== next.dataset.id) return ctx.setView("itinerary");
+      const template = document.createElement("template");
+      template.innerHTML = nextStrip(trip,ctx);
+      next.querySelector(".field-to span").textContent = template.content.querySelector(".field-to span").textContent;
+    }, 15000);
+  }
+  globalThis.TripField = Object.freeze({clock, hero, ledger, handle, impact, settlement, beforeView, afterView, mount, answer});
+})();
+
+;
+(() => {
+  "use strict";
+
   const { parseAmount, parseQuickEntry, splitEven, summarize } = globalThis.TripLedger;
   const receipts = globalThis.TravelReceipts;
   const receiptEditor = globalThis.TravelReceiptEditor;
   const storage = globalThis.TravelLedgerStorage;
+  const field = globalThis.TripField;
   const TAB_KEY = "qingji-trip-ledger-tab";
   const APP_NAME = "去旅行吧";
   const coverSource = "assets/trip-cover.5a04429b4f93.webp";
@@ -11463,7 +14295,7 @@ body:has(.travel-nav) .status {
     ["ledger", "记账", '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'],
     ["settings", "设置", '<circle cx="12" cy="12" r="4"/><path d="m9.5 3-1 2-2 .7-2.2-.1L2 9l1.2 2v2L2 15l2.3 3.4 2.2-.1 2 .7 1 2h5l1-2 2-.7 2.2.1L22 15l-1.2-2v-2L22 9l-2.3-3.4-2.2.1-2-.7-1-2Z"/>']
   ];
-  const views = new Set([...navItems.map(([id]) => id), "spending"]);
+  const views = new Set([...navItems.map(([id]) => id), "spending", ...(field ? ["audit"] : [])]);
   const {expenseNames: categories, mark: categoryMark, tone: categoryTone} = globalThis.TravelCategories;
   const yuanFormat = {
     style: "currency",
@@ -11503,7 +14335,7 @@ body:has(.travel-nav) .status {
   let state = blankState();
   let ledgerReady = false;
   let ledgerQueue = Promise.resolve();
-  let activeView = readView();
+  let activeView = globalThis.TripWorkshop ? "ledger" : readView();
   let categoriesFilter = "";
   let tripFormId = null;
   let tripFormDates;
@@ -11544,6 +14376,8 @@ body:has(.travel-nav) .status {
   function setView(view) {
     if (!views.has(view)) return;
     const changed = activeView !== view;
+    if (field && changed) setMessage($("status"));
+    if (changed && field && view === "audit" && getTrip()) globalThis.TripReview.reset(getTrip());
     activeView = view;
     try { sessionStorage.setItem(TAB_KEY, view); } catch { /* The current page still works. */ }
     render();
@@ -11556,6 +14390,7 @@ body:has(.travel-nav) .status {
       if (!trip?.id || !trip.name || !Array.isArray(trip.expenses) || !Array.isArray(trip.members)) {
         throw new Error("Invalid trip");
       }
+      if (trip.payments !== undefined || trip.budgetCents !== undefined) summarize(trip);
       if (trip.isDemo && trip.name === "云南丽江游") trip.name = APP_NAME;
       if (trip.isDemo && !trip.itinerary && !trip.restaurants) Object.assign(trip, samplePlan(trip.id));
     }
@@ -11589,6 +14424,7 @@ body:has(.travel-nav) .status {
   function renderLedgerState() {
     setMessage($("storage-error"));
     render();
+    globalThis.TripPerson?.refresh?.(getTrip());
     const opened = getTrip(settlementTripId);
     if (settlementSheet.open && opened) renderSettlement(opened);
   }
@@ -11679,7 +14515,7 @@ body:has(.travel-nav) .status {
     update: (tripId, mutate, errorElement) => save(
       (current) => mutate(getCurrentTrip(current, tripId)), errorElement
     ),
-    notify, escapeHtml, uid, today, readLink, setView, tripDates, LedgerChangeError,
+    notify, escapeHtml, uid, today, readLink, setView, tripDates, LedgerChangeError, money, readableDate, coverSource,
     record(draft) {
       const trip = getTrip() || state.trips[0];
       if (trip) openExpenseForm(trip, null, draft);
@@ -11724,6 +14560,7 @@ body:has(.travel-nav) .status {
   }
 
   function answerLedgerQuestion(trip, text) {
+    if (field) return field.answer(trip, text, {today, money});
     const question = text.trim();
     if (!trip || !/花(?:了|费|销|在)|开销|开支|支出|账单|分[摊担]|垫付|结算|AA/i.test(question)
       || !/多少|人数|怎么(?:分|算)|哪[些里儿]|概览|汇总|统计|分布|明细|情况|看一下/.test(question)
@@ -11831,7 +14668,7 @@ body:has(.travel-nav) .status {
   }
 
   function navigationMarkup() {
-    const currentTab = activeView === "spending" ? "ledger" : activeView;
+    const currentTab = activeView === "spending" || activeView === "audit" ? "ledger" : activeView;
     return `<nav class="travel-nav" aria-label="主导航">
       ${navItems.map(([id, label, icon]) => `<button type="button" data-view="${id}"
         ${id === currentTab ? 'aria-current="page"' : ''}>
@@ -11844,6 +14681,7 @@ body:has(.travel-nav) .status {
 
   function render() {
     const trip = getTrip() || state.trips[0];
+    field?.beforeView(trip, activeView);
     $("switch-button").hidden = state.trips.length < 2;
     const content = $("content");
     globalThis.TravelAI.unmountSettings();
@@ -11864,6 +14702,7 @@ body:has(.travel-nav) .status {
       content.innerHTML = globalThis.TravelSettings.render(trip) + navigationMarkup();
       globalThis.TravelAI.mountSettings($("settings-ai-host"));
       globalThis.TravelSettings.hydrate(content);
+      globalThis.TripWorkshopUI?.settings(content);
       return;
     }
     document.body.dataset.view = trip ? activeView : "empty";
@@ -11887,6 +14726,10 @@ body:has(.travel-nav) .status {
       return;
     }
 
+    if (field && activeView === "audit") {
+      globalThis.TripReview.render(content, trip, viewContext, navigationMarkup());
+      return;
+    }
     if (activeView === "spending") {
       let statistics;
       try {
@@ -11931,7 +14774,9 @@ body:has(.travel-nav) .status {
         + (route ? `<div class="existing-plan-link"><a class="button tonal" href="${escapeHtml(route)}" target="_blank" rel="noopener noreferrer">打开外部行程</a></div>` : ""),
       restaurants: () => globalThis.TravelRestaurants.render(trip, viewContext)
     };
-    content.innerHTML = hero + page[activeView]() + navigationMarkup();
+    content.innerHTML = (field ? field.hero(trip, activeView, coverMarkup(trip.coverPhoto), viewContext) : hero)
+      + page[activeView]() + navigationMarkup();
+    field?.afterView(trip, activeView, viewContext);
   }
 
   function ledgerMarkup(trip, heroCopy) {
@@ -11946,7 +14791,7 @@ body:has(.travel-nav) .status {
     if (!usedCategories.includes(categoriesFilter)) categoriesFilter = "";
     const visibleExpenses = categoriesFilter
       ? trip.expenses.filter(({category}) => category === categoriesFilter) : trip.expenses;
-    return `<section class="hero travel-hero" data-view="ledger">
+    const head = field ? field.ledger(trip, summary, viewContext) : `<section class="hero travel-hero" data-view="ledger">
       <div class="hero-inner">
         ${heroCopy}
         <div class="hero-context">
@@ -11963,12 +14808,13 @@ body:has(.travel-nav) .status {
           <button type="button" class="button quiet" data-view="spending">消费统计</button>
         </div>
       </div>
-    </section>
+    </section>`;
+    return `${head}
     <div class="ledger-stack">
-      ${participantsMarkup(trip.members, summary.sharedShares)}
+      ${field ? "" : participantsMarkup(trip.members, summary.sharedShares)}
       <section class="ledger-panel" aria-labelledby="ledger-title">
         <header class="ledger-heading">
-          <div class="ledger-title-group"><h2 id="ledger-title">支出明细</h2><span class="count">${visibleExpenses.length} 笔</span></div>
+          <div class="ledger-title-group"><h2 id="ledger-title">支出明细</h2><span class="count">${visibleExpenses.length} 笔${field && visibleExpenses.length ? " · " + visibleExpenses.filter(e => e.receiptImages?.length).length + " 笔有凭证" : ""}</span></div>
           ${trip.expenses.length ? '<button type="button" class="button tonal" data-action="receipt-batch">批量补凭证</button>' : ""}
           ${categoryFiltersMarkup(usedCategories)}
         </header>
@@ -12070,6 +14916,7 @@ body:has(.travel-nav) .status {
   }
 
   function openExpenseForm(trip, expense, draft = {}, {fromAI = false, onSaved} = {}) {
+    globalThis.TripDuplicates?.reset();
     expenseFormTripId = trip.id;
     expenseFormId = expense?.id || null;
     expenseFromAI = fromAI;
@@ -12080,6 +14927,7 @@ body:has(.travel-nav) .status {
     if (values.restaurantId) expenseLinks.restaurantId = values.restaurantId;
     $("expense-form").reset();
     receiptEditor.reset(values.receiptImages);
+    globalThis.TripWorkshopUI?.prepareEditor(trip,expense,receiptEditor);
     $("expense-heading").textContent = expense ? "编辑支出" : fromAI ? "核对记账草稿" : "记一笔";
     $("expense-delete").hidden = !expense;
     $("quick-entry").hidden = Boolean(expense || fromAI || values.itineraryId || values.restaurantId);
@@ -12121,6 +14969,7 @@ body:has(.travel-nav) .status {
     const selected = getSelected();
     const payerId = getPayer();
     const preview = $("split-preview");
+    field?.impact(getTrip(expenseFormTripId), expenseFormId, amount, payerId, selected, money);
     if (!selected.length) {
       preview.textContent = "请选择至少一位分摊人。";
     } else if (!amount) {
@@ -12211,7 +15060,14 @@ body:has(.travel-nav) .status {
     const hasDuplicate = (trip) => trip.expenses.some((entry) => entry.title === title && entry.date === date
       && entry.amountCents === amountCents);
     let confirmedDuplicate = false;
-    if (expenseFromAI) {
+    let matchesReviewed;
+    if (field) {
+      const trip = getTrip(expenseFormTripId);
+      if (!trip) return setMessage(error,"找不到这趟旅行，请返回账本重试。");
+      const pending = {...expense,receiptImages:receiptChange.images};
+      if (!globalThis.TripDuplicates.check(trip,pending,viewContext)) return;
+      matchesReviewed = globalThis.TripDuplicates.guard(trip,pending);
+    } else if (expenseFromAI) {
       try {
         if (hasDuplicate(getAITrip(state, expenseFormTripId))) {
           confirmedDuplicate = confirm("已有一笔同日、同名、同金额的支出。确认再记一笔吗？");
@@ -12223,7 +15079,11 @@ body:has(.travel-nav) .status {
     }
     const success = await whileSaving(expenseSheet, () => save((current) => {
       const trip = expenseFromAI ? getAITrip(current, expenseFormTripId) : getCurrentTrip(current, expenseFormTripId);
-      if (expenseFromAI && !confirmedDuplicate && hasDuplicate(trip)) {
+      if (matchesReviewed && !matchesReviewed(trip)) {
+        void refresh();
+        throw new LedgerChangeError("另一个页面刚更新了相似支出。草稿仍在，请再次点保存核对。");
+      }
+      if (!matchesReviewed && expenseFromAI && !confirmedDuplicate && hasDuplicate(trip)) {
         throw new LedgerChangeError("刚出现一笔同日、同名、同金额的支出。请核对后再次保存。");
       }
       const memberIds = new Set(trip.members.map((member) => member.id));
@@ -12321,6 +15181,10 @@ body:has(.travel-nav) .status {
     switchSheet.showModal();
   }
 
+  function hasBill(trip) {
+    return Boolean(trip?.expenses.length || trip?.payments?.length);
+  }
+
   function openSettlement(trip) {
     settlementTripId = trip.id;
     settlementMode = "combined";
@@ -12332,8 +15196,9 @@ body:has(.travel-nav) .status {
   function renderSettlement(trip) {
     const summary = summarize(trip);
     $("settlement-body").innerHTML = globalThis.TravelSettlementView.render(trip, summary, {escapeHtml, money, readableDate}, settlementMode);
-    $("copy-settlement").disabled = !trip.expenses.length;
-    $("export-settlement").disabled = !trip.expenses.length || exportingWorkbook;
+    field?.settlement($("settlement-body"), settlementMode, trip, summary, viewContext);
+    $("copy-settlement").disabled = !hasBill(trip);
+    $("export-settlement").disabled = !hasBill(trip) || exportingWorkbook;
   }
 
   async function copySettlement(trip, includeDetails = false) {
@@ -12345,7 +15210,8 @@ body:has(.travel-nav) .status {
       .sort((a, b) => a.date.localeCompare(b.date))
       .map(({date, title, amountCents, payerId}) => `${date} ${title} ${money(amountCents)}（${names[payerId]}垫付）`)] : [];
     const text = [`${trip.name} · AA 结算`, `总支出 ${money(totalCents)} · ${trip.expenses.length} 笔`,
-      ...(lines.length ? lines : ["大家的垫付和分摊已平衡。"]), ...details].join("\n");
+      ...(trip.payments?.length ? [`已计入 ${trip.payments.length} 笔转账，以下为剩余结算。`] : []),
+      ...(lines.length ? lines : ["已结清，无需再转账。"]), ...details].join("\n");
     const copied = includeDetails ? "账单已复制，可以到微信粘贴。" : "结算已复制";
     try {
       await navigator.clipboard.writeText(text);
@@ -12388,7 +15254,7 @@ body:has(.travel-nav) .status {
   }
 
   async function exportSettlement(trip, button) {
-    if (exportingWorkbook || !trip.expenses.length) return;
+    if (exportingWorkbook || !hasBill(trip)) return;
     const buttonLabel = button.textContent;
     exportingWorkbook = true;
     button.disabled = true;
@@ -12416,7 +15282,7 @@ body:has(.travel-nav) .status {
       button.textContent = buttonLabel;
       button.removeAttribute("aria-busy");
       button.disabled = false;
-      $("export-settlement").disabled = !getTrip(settlementTripId)?.expenses.length;
+      $("export-settlement").disabled = !hasBill(getTrip(settlementTripId));
     }
   }
 
@@ -12519,6 +15385,7 @@ body:has(.travel-nav) .status {
           category, place: aiText(action.place).slice(0, 24)};
         const receipt = receipts.normalize(actionReceipts?.get(index));
         if (receipt) record.receiptImages = [receipt];
+        if (globalThis.TripDuplicates?.find(trip,record).length) continue;
         trip.expenses.push(record);
         saved.push({index, id: record.id});
         records.set(record.id, JSON.stringify(record));
@@ -12605,6 +15472,7 @@ body:has(.travel-nav) .status {
   function handleAction(button) {
     const trip = getTrip() || state.trips[0];
     const action = button.dataset.action;
+    if (field?.handle(action, button, trip, viewContext)) return;
     if (action.startsWith("plan-")) return globalThis.TravelItinerary.handle(action, button, viewContext);
     if (action.startsWith("food-")) return globalThis.TravelRestaurants.handle(action, button, viewContext);
     switch (action) {
@@ -12613,8 +15481,8 @@ body:has(.travel-nav) .status {
       case "switch": return openSwitch();
       case "select-trip": return selectTrip(button.dataset.id);
       case "edit-trip": if (trip) openTripForm(trip); return;
-      case "settings-export": if (trip?.expenses.length) void exportSettlement(trip, button); return;
-      case "settings-copy": if (trip?.expenses.length) void copySettlement(trip, true); return;
+      case "settings-export": if (hasBill(trip)) void exportSettlement(trip, button); return;
+      case "settings-copy": if (hasBill(trip)) void copySettlement(trip, true); return;
       case "settings-backup": {
         try { globalThis.TravelBackup.download(state); notify("JSON 备份已生成。"); }
         catch (error) { notify(error.message || "暂时无法生成备份。"); }
@@ -12677,6 +15545,7 @@ body:has(.travel-nav) .status {
     sheet.addEventListener("input", (event) => {
       sheet.dataset.dirty = "1";
       if (sheet === expenseSheet) {
+        globalThis.TripDuplicates?.reset();
         clearExpenseProblem();
         updateSplitPreview();
         if (expenseFromAI || event.target.id === "expense-date") refreshExpenseContext();
@@ -12698,7 +15567,7 @@ body:has(.travel-nav) .status {
       updateSelected(button.dataset.split);
     } else if (button.dataset.view) {
       const view = button.dataset.view;
-      if (view === "spending" && settlementSheet.open && settlementSheet.contains(button)) settlementSheet.close();
+      if (["spending","audit"].includes(view) && settlementSheet.open && settlementSheet.contains(button)) settlementSheet.close();
       setView(view);
       const target = view === "spending" ? $("spending-title") : null;
       (target || $("content").querySelector(".travel-nav [aria-current='page']"))?.focus({preventScroll: true});
@@ -12716,7 +15585,9 @@ body:has(.travel-nav) .status {
 
   storage.subscribe(() => void refresh());
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") void refresh();
+    // Returning from a photo picker or a payment app must not reset an open form.
+    if (!globalThis.TripWorkshop && document.visibilityState === "visible"
+        && !document.querySelector("dialog[open]") && activeView !== "settings") void refresh();
   });
 
   async function initializeLedger() {
@@ -12728,6 +15599,7 @@ body:has(.travel-nav) .status {
     }
     ledgerReady = true;
     newTripButton.disabled = false;
+    field?.mount(viewContext);
     renderLedgerState();
   }
 

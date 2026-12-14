@@ -3,7 +3,7 @@
 const assets = [
   {
     "path": "./",
-    "sha256": "51f00ebdd7f5150a3ad20149def33e5289c0977fc84bb4b173e6dd46b9fa40fc",
+    "sha256": "29b3a153cdeb67fee97df967d9d58ce7c510bc9f65a781f84bea6e307768dc49",
     "type": "text/html; charset=utf-8"
   },
   {
@@ -51,7 +51,7 @@ const scope = self.registration.scope;
 const indexUrl = new URL('index.html', scope).href;
 const staticFiles = new Map(assets.slice(1).map(asset => [new URL(asset.path, scope).href, asset]));
 const cachePrefix = `go-travel-shell:${scope}:`;
-const cacheName = `${cachePrefix}b8e389504cc00d56`;
+const cacheName = `${cachePrefix}0fb2a484ffa20eb1`;
 
 async function readAsset(asset, cacheMode) {
   const url = new URL(asset.path, scope).href;
