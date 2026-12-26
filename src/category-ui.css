@@ -1,0 +1,197 @@
+[data-tone="food"] {
+  --category-ink: #914539;
+  --category-tint: #f8e9e2;
+  --category-wash: #fff8f3;
+  --category-stroke: #b97260;
+}
+
+[data-tone="lodging"] {
+  --category-ink: #365d82;
+  --category-tint: #e2edf6;
+  --category-wash: #f5f9fd;
+  --category-stroke: #7397b9;
+}
+
+[data-tone="transport"] {
+  --category-ink: #32624e;
+  --category-tint: #e3efe7;
+  --category-wash: #f4faf5;
+  --category-stroke: #76a18a;
+}
+
+[data-tone="tickets"] {
+  --category-ink: #694f87;
+  --category-tint: #eee8f7;
+  --category-wash: #faf7fd;
+  --category-stroke: #9b87b5;
+}
+
+[data-tone="shopping"] {
+  --category-ink: #765314;
+  --category-tint: #f9efd8;
+  --category-wash: #fffbf0;
+  --category-stroke: #bc974d;
+}
+
+[data-tone="daily"] {
+  --category-ink: #346567;
+  --category-tint: #e1efed;
+  --category-wash: #f4faf9;
+  --category-stroke: #76a9a8;
+}
+
+[data-tone="other"] {
+  --category-ink: #535c55;
+  --category-tint: #eeeee8;
+  --category-wash: #f8f8f4;
+  --category-stroke: #979f93;
+}
+
+.category-icon,
+.overview-icon,
+.category-chip[data-tone] {
+  background: var(--category-tint, var(--neutral-soft));
+  color: var(--category-ink, var(--muted));
+}
+
+.category-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  line-height: 1.25;
+  font-weight: 650;
+}
+
+.category-chip svg,
+.category-filter svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.overview-card[data-tone] {
+  display: block;
+  min-height: 116px;
+  border-color: color-mix(in srgb, var(--category-stroke), var(--surface) 74%);
+  background: var(--category-wash);
+  box-shadow: none;
+}
+
+.overview-copy {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 8px;
+}
+
+.overview-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+}
+
+.overview-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.overview-label,
+.overview-value,
+.overview-value.hero-number {
+  color: var(--category-ink);
+}
+
+.overview-value,
+.overview-detail {
+  grid-column: 1 / -1;
+}
+
+.overview-value {
+  margin-top: 5px;
+  word-break: normal;
+}
+
+.overview-value.overview-range {
+  font-size: clamp(16px, 1.85vw, 23px);
+  line-height: 1.2;
+}
+
+.category-filter[data-tone] {
+  color: var(--category-ink);
+}
+
+.category-filter[data-tone][aria-pressed="true"] {
+  border-color: var(--category-stroke);
+  background: var(--category-tint);
+  color: var(--category-ink);
+}
+
+.expense-amount,
+.stats-amount {
+  color: var(--category-ink, var(--ink));
+}
+
+.stats-category,
+.food-card-head h3,
+.settings-heading h3 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.stats-category > .category-icon {
+  width: 25px;
+  height: 25px;
+  flex-basis: 25px;
+  border-radius: 7px;
+}
+
+.stats-category > .category-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.stats-list [data-tone] .stats-bar::-webkit-meter-optimum-value {
+  background: var(--category-stroke);
+}
+
+.stats-list [data-tone] .stats-bar::-moz-meter-bar {
+  background: var(--category-stroke);
+}
+
+.member-balance[data-balance="1"] {
+  color: #32624e;
+}
+
+.member-balance[data-balance="-1"] {
+  color: #914539;
+}
+
+.food-card-head h3 > .category-icon,
+.settings-heading h3 > .category-icon {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  border-radius: 8px;
+}
+
+.food-card-head h3 > .category-icon svg,
+.settings-heading h3 > .category-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 560px) {
+  .overview-card[data-tone] {
+    min-height: 106px;
+  }
+
+  .overview-value.overview-range {
+    font-size: clamp(16px, 4vw, 22px);
+  }
+}

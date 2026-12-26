@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>去旅行吧 · 大理慢游记｜第二版体验</title>
+<style>
+:root {--paper:#f2e8d3;--ink:#171914;--moss:#68664f;--wine:#7a3031;--forest:#174737;--rule:#253f3333;--ivory:#fbf8f0;--body:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;--serif:Georgia,"Songti SC","SimSun",serif}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);font-family:var(--body);background:var(--ivory);line-height:1.55}
+main {display:grid;isolation:isolate;position:relative;min-height:100vh;min-height:100dvh;grid-template-columns:1fr 1fr;align-items:center;justify-items:center}
+.plate {position:absolute;inset:0;z-index:-2;background-size:cover;background-position:bottom right}
+.plate:after {position:absolute;inset:0;content:"";background:linear-gradient(90deg,#fbf8f0 0%,#fbf8f0fb 27%,#fbf8f0f4 37%,#fbf8f0b5 51%,#fbf8f012 80%)}
+.guide {position:relative;width:min(76%,480px);margin-left:9%;padding:32px 0;align-self:center}
+.mast,.stamp,.footer,.step,.counters,.key {display:flex;align-items:center}
+.mast {justify-content:space-between;color:var(--forest)}
+.stamp {font-size:21px;gap:10px;font-weight:700}
+.key {font-size:12px;gap:10px;color:var(--moss)}
+.key:before {content:"";width:6px;height:6px;background:var(--wine);border-radius:50%}
+h1 {margin:clamp(28px,5.2vh,65px) 0 12px;font-size:54px;color:#152f23;font-weight:700;font-family:var(--serif);line-height:1.2}
+h1 span {color:var(--wine)}
+.intro {font-size:15px;line-height:1.85;max-width:29em;text-wrap:pretty;color:#49584f;margin:0 0 24px}
+nav {border-top:1px solid var(--rule)}
+button {border:0;color:inherit;background:none;font:inherit;text-align:inherit;cursor:pointer}
+button:focus-visible {outline:3px solid #8f5a39;outline-offset:2px}
+.step {gap:16px;width:100%;padding:15px 8px 15px 0;border-bottom:1px solid var(--rule);transition:color .18s ease,background .18s ease}
+.step:hover {background:#ffffff59;color:var(--forest)}
+.step[aria-pressed=true] {color:var(--forest)}
+.step[aria-pressed=true] .num {color:var(--wine)}
+.num {font:italic 20px var(--serif);color:var(--moss);min-width:27px}
+.step strong,.step small {display:block}
+.step strong {font-size:17px;font-weight:650}
+.step small {font-size:13px;color:#56615a;margin-top:3px}
+.step::after {content:"↗";margin-left:auto;font-size:19px;color:var(--forest)}
+.step[aria-pressed=true]::after {content:"→";color:var(--wine)}
+.chapters {display:flex;gap:28px;align-items:flex-end}
+.chapters button {font-size:15px;font-weight:600;min-height:42px;color:var(--moss);padding:0 2px;border-bottom:3px solid transparent}
+.chapters button[aria-pressed=true] {border-color:var(--forest);color:var(--forest);font-weight:700}
+.chapters button:focus-visible {outline-offset:-1px}
+h1 {font-size:clamp(36px,4.2vw,51px);margin:clamp(20px,4vh,42px) 0 12px}
+.intro {margin-bottom:13px}
+.step {text-align:left}
+.counters {justify-content:space-between;gap:12px;color:var(--forest);font-size:13px;padding:19px 0 16px}
+.counters div {display:grid;gap:3px}
+.counters span {color:var(--moss);font-size:12px}
+.counters b {font-family:Georgia,"Songti SC",serif;font-size:23px;font-variant-numeric:tabular-nums;font-weight:500;overflow-wrap:anywhere}
+.counters[data-change] b {color:var(--wine)}
+.footer {gap:14px;justify-content:space-between;border-top:1px solid var(--rule);font-size:12px;color:#59665e;min-height:48px}
+.footer button {text-decoration:underline;text-underline-offset:4px;color:var(--forest);padding:6px 0;min-height:44px;flex:none}
+#tip {position:absolute;inset:auto 0 0;color:var(--wine);font-size:13px;line-height:1.6}
+.device {display:grid;position:relative;width:min(406px, calc(100% - 48px));height:min(864px,calc(100dvh - 56px));min-height:620px;overflow:hidden;border-radius:35px;box-shadow:0 26px 66px #0c352542,0 3px 7px #0b261f2b,0 0 0 1px #25453799;isolation:isolate;background:#f8f8f4;border:7px solid #1b332b;margin:24px 8% 24px 0}
+iframe {width:100%;height:100%;min-height:0;min-width:0;border:none;background:#f8f8f4}
+@media(max-height:820px) and (min-width:841px) {
+ .guide {padding-block:20px}
+ h1 {font-size:45px;margin-top:24px}
+ .intro {margin-bottom:16px}
+ .step {padding-block:10px}
+ .counters {padding:14px 0}
+ .device {height:calc(100dvh - 32px);margin-block:16px}
+}
+@media(max-width:1120px) {
+ .guide{width:86%;margin-left:0}
+ h1 {font-size:44px}
+ .device {margin-right:0}
+}
+@media(max-width:840px) {
+ .guide,.plate {display:none}
+ main {display:block;min-height:0}
+ .device {width:100%;height:100vh;height:100dvh;border-radius:0;margin:0;border:none;min-height:0;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce) {.step{transition:none}}
+</style>
+</head>
+<body data-page-type="portfolio" data-theme="editorial-nature">
+<main>
+  <div class="plate" aria-hidden="true"></div>
+  <section class="guide" aria-label="体验指南">
+    <header class="mast"><div class="stamp"><svg viewBox="0 0 36 36" width="37" height="37" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#144d3d"/><circle cx="24.5" cy="10" r="3.2" fill="#ffbd7c"/><path d="m4 24 10-15 7.5 11 4-5.5L32 24M8 27q5 2 10 0t10 0M10 16l4 1 3-2" fill="none" stroke="#fffdf1" stroke-width="2.1" stroke-linejoin="round"/></svg>去旅行吧</div><span class="key">交互体验 · 第二版</span></header>
+    <h1>这趟旅行花了多少<span>？</span></h1>
+    <p class="intro">小陈要转给小李 300 元，已经转了 100 元。试试登记这笔钱，看看下面哪一个数字会变。</p>
+    <div class="chapters" role="group" aria-label="体验章节">
+      <button type="button" data-chapter="review" aria-pressed="true">一起对账</button>
+      <button type="button" data-chapter="journey" aria-pressed="false">旅途中</button>
+    </div>
+    <nav id="review" aria-label="对账体验场景">
+      <button class="step" data-go="pay" aria-pressed="false"><span class="num">01</span><span><strong>小陈先转了 100 元</strong><small>在小陈一行登记 100 元，再点「结算图」看剩余转账。</small></span></button>
+      <button class="step" data-go="duplicate" aria-pressed="false"><span class="num">02</span><span><strong>这笔房费是不是记过了？</strong><small>对照旧账和原来的凭证，自己决定是否保留两笔。</small></span></button>
+      <button class="step" data-go="audit" aria-pressed="false"><span class="num">03</span><span><strong>哪笔还没附图？</strong><small>点「补图」，用示例凭证试一次，不用选私人照片。</small></span></button>
+      <button class="step" data-go="budget" aria-pressed="false"><span class="num">04</span><span><strong>接下来每天还能花多少？</strong><small>修改全团预算，看看剩余金额和日均可用额。</small></span></button>
+    </nav>
+    <nav id="journey" aria-label="旅行体验场景" hidden>
+      <button class="step" data-go="today" aria-pressed="true"><span class="num">01</span><span><strong>下一站去哪儿？</strong><small>定位到中午的米线铺，或把今天的安排存成图。</small></span></button>
+      <button class="step" data-go="lunch" aria-pressed="false"><span class="num">02</span><span><strong>午餐，小陈先付了 96 元</strong><small>从米线铺记一笔，选小陈垫付，三人平摊。</small></span></button>
+      <button class="step" data-go="ask" aria-pressed="false"><span class="num">03</span><span><strong>小陈到底花了多少？</strong><small>直接问账本。再试着问「2 人分摊了多少？」</small></span></button>
+      <button class="step" data-go="person" aria-pressed="false"><span class="num">04</span><span><strong>给小陈一张对账单</strong><small>逐笔看凭证，核对实际分摊，复制给本人。</small></span></button>
+    </nav>
+    <div class="counters" role="status" aria-label="示例账本实时数据">
+      <div><span>全团支出</span><b id="total">—</b></div>
+      <div><span>小陈实际花费</span><b id="spent">—</b></div>
+      <div><span id="net-name">小陈还需转出</span><b id="net">—</b></div>
+    </div>
+    <footer class="footer"><span>仅使用示例数据，刷新后还原。</span><button id="restart">重置体验</button></footer>
+    <div id="tip" role="status"></div>
+  </section>
+  <div class="device"><iframe title="去旅行吧 · 可操作的手机预览" allow="clipboard-write"></iframe></div>
+</main>
+<script>
+const ui = /* EXPERIENCE_DOCUMENT */;
+const display = document.querySelector("iframe");
+const buttons = [...document.querySelectorAll("[data-go]")];
+const tip = document.getElementById("tip");
+let previous;
+let timer;
+function select(go) {buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.go===go)))}
+function chapter(id) {
+  const review = id === "review";
+  for(const b of document.querySelectorAll("[data-chapter]")) b.setAttribute("aria-pressed",String(b.dataset.chapter===id));
+  document.getElementById("review").hidden=!review;
+  document.getElementById("journey").hidden=review;
+  document.querySelector("h1").innerHTML=review?"这趟旅行花了多少<span>？</span>":"在大理的第三天<span>。</span>";
+  document.querySelector(".intro").textContent=review?"小陈要转给小李 300 元，已经转了 100 元。试试登记这笔钱，看看下面哪一个数字会变。":"午饭时间快到了。点下方任一场景，或直接操作右边的手机，试着把今天的行程和账一起理清。";
+}
+function feedback(message) {
+  clearTimeout(timer);
+  tip.textContent=message;
+  timer=setTimeout(()=>tip.textContent="",4800);
+}
+function sync() {
+  const inner = display.contentWindow;
+  if (!inner?.TripDemoBalance) return;
+  const balance=inner.TripDemoBalance();
+  for(const id of ["total","spent","net","net-name"]) document.getElementById(id).textContent=balance[id];
+  const counters = document.querySelector(".counters");
+  if (previous && previous!==balance.total) {
+    counters.dataset.change="1";
+    setTimeout(()=>delete counters.dataset.change,1300);
+  }
+  previous=balance.total;
+}
+display.addEventListener("load", ()=>{
+  const scene = ui.match(/const coverSource = "(data:image\/webp;base64,[^"]+)"/)?.[1];
+  if(scene?.startsWith("data:image/webp;") && window.matchMedia("(min-width:841px)").matches)
+    document.querySelector(".plate").style.backgroundImage="url("+scene+")";
+  sync();
+});
+window.addEventListener("message", event=>{
+  if (event.source!==display.contentWindow || event.data?.type!=="field-view") return;
+  const current=event.data.view;
+  if(current==="audit") chapter("review");
+  if(["itinerary","restaurants","ai"].includes(current)) chapter("journey");
+  const sheet=display.contentDocument.querySelector("dialog[open]")?.id;
+  const scene=({"budget-sheet":"budget","person-sheet":"person","settlement-sheet":"pay","expense-sheet":display.contentDocument.querySelector("#duplicate-warning:not([hidden])")?"duplicate":"lunch"})[sheet];
+  select(scene||({itinerary:"today",audit:"audit",ai:"ask"})[current]);
+  sync();
+});
+document.querySelectorAll("[data-chapter]").forEach(b=>b.addEventListener("click",()=>{
+  const id = b.dataset.chapter;
+  if(!display.contentWindow.TripDemoScene?.(id==="review"?"ledger":"today")) {
+    feedback("请先保存或关闭手机里的编辑窗口。");
+    return;
+  }
+  chapter(id);
+  feedback("");
+}));
+buttons.forEach(b=>b.addEventListener("click",()=>{
+  if (!display.contentWindow.TripDemoScene?.(b.dataset.go)) {
+    feedback("先关闭手机里的窗口，或切回「大理慢游记」再试。");
+    return;
+  }
+  feedback("");
+  requestAnimationFrame(()=>select(b.dataset.go));
+}));
+document.getElementById("restart").addEventListener("click",()=>{
+  if(confirm("还原最初的示例？本次体验中的改动将清空。"))location.reload();
+});
+display.srcdoc=ui;
+</script>
+</body>
+</html>

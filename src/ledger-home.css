@@ -1,0 +1,139 @@
+.travel-hero[data-view="ledger"] > .trip-overview {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block-end: 10px;
+}
+
+.ledger-hero-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-inline: var(--ledger-hero-inset);
+  padding: 4px 0 6px;
+  border-top: 1px solid var(--line);
+}
+
+.ledger-hero-footer .hint {
+  font-size: 12px;
+}
+
+.ledger-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+
+.ledger-detail-actions > .button {
+  min-height: var(--touch);
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.ledger-stack {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ledger-participants {
+  min-width: 0;
+  padding: clamp(14px, 2.4vw, 21px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.ledger-participants h2 {
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.ledger-participant-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 10px 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger-participant {
+  display: grid;
+  width: 56px;
+  justify-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ledger-avatar {
+  display: grid;
+  width: 37px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--category-tint, var(--neutral-soft));
+  color: var(--category-ink, var(--muted));
+  font-size: 15px;
+  font-weight: 680;
+  line-height: 1;
+}
+
+.expense-copy strong {
+  font-size: 14px;
+}
+
+.expense-copy small {
+  font-size: 12px;
+}
+
+.expense-amount {
+  font-size: 16px;
+}
+
+@media (max-width: 560px) {
+  .travel-hero[data-view="ledger"] > .trip-overview {
+    gap: 6px;
+  }
+
+  .travel-hero[data-view="ledger"] .overview-card {
+    padding: 8px 6px;
+  }
+
+  .travel-hero[data-view="ledger"] .overview-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 4px;
+  }
+
+  .travel-hero[data-view="ledger"] .overview-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+
+  .travel-hero[data-view="ledger"] .overview-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .travel-hero[data-view="ledger"] .overview-label {
+    font-size: 11px;
+  }
+
+  .travel-hero[data-view="ledger"] .overview-value {
+    margin-top: 2px;
+    font-size: clamp(13px, 4.15vw, 22px);
+    letter-spacing: -.035em;
+  }
+}

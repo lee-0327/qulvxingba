@@ -1,0 +1,110 @@
+.sheet.receipt-batch-sheet {
+  width: min(620px, calc(100% - 24px));
+}
+
+.receipt-batch-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.receipt-batch-list {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.receipt-batch-row {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: clamp(50px, 15vw, 68px) minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--neutral-soft);
+}
+
+.receipt-batch-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.receipt-batch-preview > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.receipt-batch-details {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.receipt-batch-row-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.receipt-batch-label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.receipt-batch-remove.button {
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-height: 44px;
+  padding: 4px 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.receipt-batch-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+
+.receipt-batch-evidence,
+.receipt-batch-guidance {
+  overflow-wrap: anywhere;
+}
+
+.receipt-batch-evidence {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.receipt-batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+#receipt-batch-count {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 700px) {
+  .sheet.receipt-batch-sheet {
+    width: 100%;
+  }
+}

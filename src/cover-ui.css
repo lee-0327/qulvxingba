@@ -1,0 +1,29 @@
+.trip-cover-field {
+  gap: 8px;
+}
+
+.trip-cover-preview {
+  width: 100%;
+  height: clamp(96px, 24vw, 150px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--sage);
+  object-fit: cover;
+  object-position: 50% 47%;
+}
+
+.travel-hero:has(> .trip-cover-photo) {
+  background: #354738;
+}
+
+.travel-hero:has(> .trip-cover-photo)::before {
+  background:
+    linear-gradient(90deg, rgb(13 25 20 / .71), rgb(13 25 20 / .43) 52%, transparent 82%),
+    linear-gradient(0deg, rgb(13 25 20 / .92), rgb(13 25 20 / .67) 40%, rgb(13 25 20 / .10) 87%);
+}
+
+.travel-hero:has(> .trip-cover-photo) .hero-copy :is(h1, .hero-kicker, .hero-meta) {
+  color: var(--surface);
+  text-shadow: 0 1px 4px rgb(13 25 20 / .68);
+}
+

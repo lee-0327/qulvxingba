@@ -1,0 +1,210 @@
+:root {
+  --paper:#f8f8f4; --surface:#fffefa; --ink:#192f29; --accent:#195744; --muted:#586a62;
+  --accent-soft:#e7f2e9; --neutral-soft:#edf2ea; --line:#dfe5dc; --cinnabar:#aa4129;
+  --topbar-height:calc(56px + env(safe-area-inset-top,0px)); --gutter:16px;
+  --travel-nav-height:64px; --travel-nav-bottom:env(safe-area-inset-bottom,0px);
+  --elevate:0 3px 9px rgba(20,71,50,.06); --shadow-panel:none; --radius-panel:18px;
+  --radius-small:12px; --strong:#124738; --soft-ink:#d9e9d9;
+}
+html {scrollbar-width:none}
+html::-webkit-scrollbar {display:none}
+body {font-variant-numeric:tabular-nums; font-size:15px}
+.button {box-shadow:none; font-weight:600}
+.topbar {border:0; padding-block:calc(5px + env(safe-area-inset-top,0px)) 5px; background:var(--paper); column-gap:4px}
+.brand {gap:7px; font-weight:750; font-size:17px}
+.brand strong {white-space:nowrap}
+.brand svg {width:28px; height:28px}
+#preview-state {min-height:44px; background:none; border:0; padding:0; color:var(--muted); font-size:11px; font-weight:500; white-space:nowrap}
+#preview-state::after {display:inline-block; width:5px; height:5px; margin:0 2px 3px 6px; content:""; transform:rotate(45deg); border-right:1px solid; border-bottom:1px solid}
+.guide-scenes button {display:flex; text-align:left; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; min-height:53px; width:100%; border:0; border-top:1px solid var(--line); background:none; color:var(--accent); font-weight:620}
+.guide-scenes button svg {flex:none}
+.guide-scenes>strong {display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.guide-scenes button+strong {margin-top:15px}
+.top-actions {gap:0}
+.top-actions .button {padding-inline:6px; background:transparent; font-size:13px; border:0}
+#content {padding-top:4px}
+.page-footer {font-size:12px}
+.travel-nav {inset:auto 0 0; max-width:none; padding:5px 7px calc(5px + var(--travel-nav-bottom)); border:0; border-block-start:1px solid var(--line); border-radius:0; background:var(--surface); box-shadow:0 -4px 18px #23403108}
+.travel-nav button {border-radius:15px; font-size:12px; font-weight:500; color:#56685f}
+.travel-nav button[aria-current=page] {background:#e3efe5; color:var(--strong); font-weight:700}
+.travel-nav button[aria-current=page] .travel-nav-icon {stroke-width:2.1}
+.travel-nav button[data-view=ai] svg {fill:#cce3c8; color:var(--accent)}
+.field-cover,.field-bill {overflow:hidden; border-radius:18px; background:#164938; box-shadow:var(--elevate)}
+.field-picture {display:grid; position:relative; isolation:isolate; min-height:116px; padding:12px 16px 12px; align-items:end; background:#ecefe4; color:#102f29}
+.field-picture .trip-cover-image {position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 56%; opacity:1}
+.field-picture::before {content:""; z-index:-1; position:absolute; inset:0; background:linear-gradient(90deg,rgba(253,250,236,.74),rgba(253,250,236,.28) 56%,transparent 90%),linear-gradient(0deg,rgba(255,253,239,.8),transparent 46%)}
+.field-picture:has(.trip-cover-photo) {color:white}
+.field-picture:has(.trip-cover-photo)::before {background:linear-gradient(0deg,#0a241ee0,transparent),linear-gradient(90deg,#0c271f70,transparent)}
+.field-cover-copy {min-width:0; margin-top:36px}
+.field-cover h1 {font-size:27px; font-weight:750; line-height:1.3; overflow-wrap:anywhere}
+.field-cover-copy p {font-size:12px; font-weight:550; line-height:1.75; margin-top:5px}
+.field-cover-edit {position:absolute; right:6px; top:4px; border:0; background:transparent; padding:0 6px; height:44px; display:flex; align-items:center; font-size:12px; font-weight:600; color:#204938}
+.field-cover-edit::before {position:absolute; inset:7px 0; content:""; background:#fffefaed; z-index:-1; border-radius:16px; border:1px solid #153f3514}
+.field-cover-edit svg {width:14px; margin-right:4px}
+.field-next {display:flex; border:none; color:white; width:100%; background:var(--strong); gap:14px; align-items:center; text-align:start; padding:13px 16px; font-size:16px}
+.field-next:hover {background:#215642}
+.field-time,.field-to {display:grid; min-width:0; gap:3px; line-height:1.35}
+.field-time {flex:none; padding-right:14px; border-right:1px dashed #c8e4cc77}
+.field-next span {color:var(--soft-ink); font-size:12px}
+.field-time span {color:#ffcf90}
+.field-time strong {font-weight:600; font-size:21px; line-height:1.15}
+.field-to {flex:1}
+.field-to>* {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+.field-next svg {flex:none; margin-left:auto}
+.field-next.end {min-height:52px}
+.field-next.end > strong {font-size:15px}
+body[data-view=restaurants] .field-picture {min-height:108px}
+body[data-view=restaurants] .field-cover-copy {margin-top:26px}
+.itinerary-panel,.food-panel,.ledger-panel {margin-top:10px; padding:0; background:transparent; border:0; box-shadow:none; border-radius:0}
+.itinerary-panel {--plan-marker:#c0482e; --plan-row-gap:6px; --plan-time-top:12px; --plan-time-font-size:14px}
+.plan-date-toolbar {gap:3px; margin:0; padding-block:0 5px; align-items:center; border-bottom:1px solid var(--line)}
+.plan-date-rail {padding:1px 0; gap:3px; scrollbar-width:none}
+.plan-date-choice {gap:4px; min-width:47px; border:0; border-radius:13px; padding:5px 4px; font-weight:500; color:var(--muted); flex:1 0 auto; background:transparent}
+.plan-date-choice time {font-size:14px; font-weight:650}
+.plan-date-choice[aria-current="date"]:not([aria-pressed=true]) {color:var(--cinnabar)}
+.plan-date-choice[aria-pressed="true"],.plan-date-choice[aria-pressed="true"]:hover {background:var(--strong); color:white}
+.plan-date-all,.plan-date-jump {margin-top:0; flex:none; min-width:43px; font-weight:640}
+.plan-date-all:not([aria-pressed=true]) {border-right:1px solid var(--line); border-radius:0}
+.itinerary-panel .section-heading {min-height:52px; margin:0; gap:4px; flex-wrap:wrap}
+.itinerary-panel #plan-heading {color:var(--muted); font-size:12px; display:flex; align-items:center; gap:4px; font-weight:500}
+.go-costs {color:var(--strong); font-size:13px; font-weight:600; overflow-wrap:anywhere}
+.field-fold {display:flex; gap:7px; align-items:center; min-height:44px; padding:0 7px 0 0; border:0; background:none; color:var(--ink); font-weight:680; font-size:14px}
+.field-fold::after {content:""; width:6px; height:6px; transform:rotate(-45deg); border-right:1.5px solid var(--accent); border-bottom:1.5px solid var(--accent)}
+.field-fold[aria-expanded=true]::after {transform:rotate(45deg) translateY(-2px)}
+.is-single-day .plan-day:not([open])::after {content:"这天的安排已收起"; display:block; text-align:center; color:var(--muted); font-size:14px; padding:26px 0}
+.itinerary-panel .item-actions {gap:4px; flex-wrap:wrap}
+.itinerary-panel .section-heading .button {display:inline-flex; font-size:13px; gap:5px; padding-inline:7px; border:0; background:transparent}
+.itinerary-panel .section-heading .button.tonal {padding-right:0}
+.itinerary-panel .plan-day-heading {border:0; border-radius:11px; background:#eaf0e7; min-height:44px; padding:6px 12px; color:var(--muted)}
+.plan-day-date {font-weight:680; font-size:15px}
+.itinerary-panel .plan-list {padding-top:5px}
+.itinerary-panel .plan-marker::after {background:#d68f79}
+.itinerary-panel .plan-item {align-items:stretch}
+.itinerary-panel .plan-stop {padding-left:0}
+.plan-item .plan-card {display:flow-root; border:0; border-radius:12px; padding:0 10px 2px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); transition:background .15s}
+.plan-item.next-stop .plan-card {background:#fff9ef; box-shadow:inset 0 0 0 1px #ebd1b4}
+.itinerary-panel .next-stop .plan-time {color:var(--cinnabar)}
+.plan-item.next-stop .plan-marker::before {width:10px; height:10px; box-shadow:0 0 0 4px #f3ddd3}
+.plan-item.is-located .plan-card {box-shadow:inset 0 0 0 2px #ca7359; background:#fff4e6}
+.plan-item:focus:not(:focus-visible) {outline:none}
+.plan-card .plan-item-heading {display:grid; grid-template-columns:auto minmax(0,1fr) auto; min-height:44px; gap:6px}
+.plan-card .plan-item-heading h3 {font-size:16px; line-height:1.5; padding-block:8px}
+.plan-item-heading .category-chip {font-size:0; padding:5px; gap:0; border-radius:8px}
+.plan-item-heading .category-chip svg {width:16px; height:16px}
+.plan-item-heading .button, .food-card-head .button {min-width:44px; margin-right:-9px; padding:0; color:var(--muted)}
+.plan-card .travel-meta, .plan-card .plan-notes {margin:0; font-size:13px; line-height:1.55}
+.plan-card .plan-notes {margin-top:2px}
+.plan-card .item-actions {display:flex; justify-content:flex-start; gap:0 5px; min-width:0; align-items:center}
+.plan-card .plan-item-main > .item-actions {float:right; margin-inline:6px 0}
+.plan-card .plan-item-main {display:flow-root}
+.plan-card .plan-item-main:has(.item-actions) {padding-bottom:7px}
+.plan-card .plan-item-main:has(.item-actions) .travel-meta:only-of-type {padding-block:6px}
+.plan-card .plan-item-main .item-actions {margin-top:-6px}
+.plan-card .button.tonal {border:0; background:transparent; padding-inline:0; font-size:13px; margin-left:auto}
+.plan-costs {min-width:0; max-width:100%; border:0; font-size:12px; font-weight:570; color:var(--accent)}
+.plan-costs[open] {width:100%}
+.plan-costs summary {display:flex; align-items:center; min-height:44px; cursor:pointer; overflow-wrap:anywhere}
+.plan-costs summary::after {content:'⌄'; font-size:13px; margin-left:4px; transform:translateY(-2px)}
+.plan-costs[open] summary::after {transform:rotate(180deg) translateY(-2px)}
+.plan-costs summary::-webkit-details-marker {display:none}
+.plan-cost-row {display:flex; text-align:left; align-items:center; width:100%; justify-content:space-between; min-height:44px; border:0; border-bottom:1px solid var(--line); padding:4px; background:transparent; font-size:13px; gap:4px; overflow-wrap:anywhere}
+.plan-cost-row span {min-width:0}
+.plan-cost-row strong {flex:none}
+#plan-share-sheet .sheet-actions {gap:5px; justify-content:space-between; padding-inline:12px}
+#plan-share-sheet .sheet-actions .button {padding:5px 9px; font-size:13px; flex:1 1 auto; white-space:nowrap}
+.food-panel .section-heading {margin-bottom:5px}
+.food-filters {margin:0 0 8px}
+.food-filters .button {flex:1; font-size:13px; padding-inline:4px}
+.food-list {grid-template-columns:1fr}
+.food-card {gap:2px; background:var(--surface); padding:5px 12px 7px}
+.food-card-head {display:grid; grid-template-columns:minmax(0,1fr) auto 35px; gap:5px}
+.food-card .food-status {padding:3px 7px}
+.food-card-head h3 {font-size:16px}
+.food-card .item-actions {gap:5px; margin-top:5px; border-top:1px solid var(--line)}
+.food-card .item-actions .button {font-size:13px; padding-inline:8px}
+.food-card .food-copy {font-size:13px; margin-top:3px}
+.food-card .food-copy strong {color:var(--accent)}
+.field-bill {color:#fffef9; background:var(--strong); padding:4px 14px 0; position:relative}
+.field-bill-heading,.field-members header {display:flex; align-items:center; justify-content:space-between; gap:5px}
+.field-bill-heading h1 {font-size:19px; overflow-wrap:anywhere; font-weight:630}
+.field-bill-heading .button {border:0; background:transparent; color:#ffda9d; padding:0; flex:none; font-size:14px}
+.field-numbers {display:grid; grid-template-columns:1.06fr 1fr 1fr; padding:7px 0 13px; gap:5px; border-bottom:1px dashed #ecf7ec55}
+.field-numbers>div {min-width:0}
+.field-numbers dt {color:#d5e9dc; font-size:12px}
+.field-numbers dd {font-weight:660; font-size:clamp(16px,4.85vw,24px); line-height:1.5; overflow-wrap:anywhere}
+.field-numbers>div:last-child dd {color:#ffda9d}
+.bill-links {display:flex; align-items:center; justify-content:space-around}
+.bill-links button {min-height:44px; border:0; background:transparent; color:inherit; display:flex; gap:2px; padding-inline:1px; align-items:center; justify-content:center; font-size:13px; flex:1}
+.bill-links svg,.field-members button svg {width:13px; opacity:.82}
+.field-members {margin-top:11px; padding:0 13px 4px; border:1px solid var(--line); border-radius:16px; background:var(--surface)}
+.field-members header {height:40px}
+.field-members h2, .ledger-heading h2 {font-size:16px}
+.field-members header span {color:var(--muted); font-size:12px}
+.field-members button {display:grid; min-height:45px; width:100%; border:none; border-top:1px solid var(--line); background:transparent; padding:5px 0; grid-template-columns:27px minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.5fr) 12px; align-items:center; text-align:left; gap:6px; overflow-wrap:anywhere; font-size:14px}
+.field-members b,.field-net {text-align:end}
+.field-members b {font-size:15px}
+.field-initial {display:grid; place-items:center; font-weight:700; width:27px; height:27px; border-radius:50%; background:var(--category-tint); color:var(--category-ink); font-size:13px}
+.field-net {font-size:12px; color:var(--muted)}
+.field-net[data-net="1"] {color:var(--accent)}
+.field-net[data-net="-1"] {color:var(--cinnabar)}
+.field-members button svg {color:var(--muted)}
+.ledger-stack {margin:6px 0 0}
+.ledger-panel {margin:0}
+.ledger-heading {padding:0 0 4px; gap:2px}
+.ledger-title-group {gap:6px}
+.ledger-title-group .count {background:transparent; padding:0; color:var(--muted); font-size:12px}
+.ledger-heading .button.tonal {font-size:13px; background:none; border:0; padding-inline:3px}
+.ledger-heading .filters {padding:0; flex:1 1 100%}
+.ledger-heading .category-filters {flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none}
+.ledger-heading .category-filter {white-space:nowrap; min-height:40px; padding:3px 10px; font-size:13px}
+.ledger-panel .day-group {padding:0}
+.ledger-panel .day-group+.day-group {padding-top:0}
+.ledger-panel .expense-receipts {display:inline-flex; margin:0; padding:0; font-size:11px; line-height:1.2; background:transparent}
+.ledger-panel .day-heading {background:transparent; padding:4px 0 2px; min-height:28px; font-size:12px; border-bottom:1px solid var(--line)}
+.ledger-panel .day-heading h3 {font-size:13px}
+.ledger-panel .expense-row {min-height:62px; padding:7px 1px; gap:9px}
+.expense-copy small {font-size:12px}
+#settlement-body {gap:9px; padding:8px 12px 14px}
+.settlement-sheet .sheet-head {padding-block:6px}
+#settlement-body :is(.settlement-top,.settlement-block) {padding:12px}
+#settlement-body .settlement-top {gap:7px}
+#settlement-body .settlement-modes .button {font-size:14px}
+.demo-note {font-size:13px; color:var(--accent); margin-bottom:12px}
+#field-impact {display:grid;gap:3px; color:var(--accent);font-size:13px; padding:10px 12px; border-radius:10px; background:var(--accent-soft);overflow-wrap:anywhere}
+#field-impact strong {font-size:15px;color:var(--strong);white-space:pre-wrap}
+.answer-details {display:block; padding:0; min-height:44px; border:0; background:transparent; font-weight:650; color:var(--accent); font-size:14px; text-align:left; margin:6px 0 -6px}
+#plan-share-text {font-weight:400}
+#ai-view .ai-messages {background:#f0f4ed}
+#ai-view .ai-empty {margin:auto; width:100%}
+#ai-view .ai-empty-art {width:80px; height:72px}
+#ai-view .ai-empty h3 {font-size:21px; color:var(--strong)}
+.ai-examples {display:grid; width:min(100%,266px); margin:20px auto; gap:7px}
+.ai-examples button.tonal {display:flex; justify-content:space-between; padding-inline:14px; font-size:14px; background:var(--surface)}
+.ai-examples button::after {content:"↗"; color:var(--accent)}
+#ai-view .ai-message-user {background:var(--strong); color:white; border-color:transparent}
+#ai-view .ai-message {font-size:15px; padding:13px}
+#ai-view .ai-answer-value {padding-block:3px; font-size:14px}
+#ai-view .ai-answer-value:is([data-tone="negative"],[data-tone="positive"]) {border-top:1px dashed var(--line); margin-top:5px; padding-top:10px}
+.ai-title-copy #ai-trip-name {font-size:13px}
+#ai-view .ai-message-user .ai-message-text {color:white}
+@media(max-width:365px){
+  :root {--gutter:11px}
+  .brand {gap:5px; font-size:15px}
+  .brand svg {width:25px}
+  .top-actions .button {min-width:38px; padding-inline:4px; font-size:12px}
+  .plan-card .plan-item-heading h3 {font-size:15px}
+  .field-fold,.go-costs {font-size:12px}
+  .itinerary-panel .section-heading .button {padding-inline:4px}
+  .field-members {padding-inline:9px}
+  .field-members button {gap:4px; font-size:13px; grid-template-columns:26px 1fr 1.3fr 1.6fr 11px}
+  .field-members b {font-size:14px}
+  .field-bill {padding-inline:10px}
+  .field-numbers dd {font-size:15px}
+  .field-picture {padding-inline:12px}
+  .field-cover-copy p {font-size:11px}
+  #plan-share-sheet .sheet-actions .button {padding-inline:5px}
+}
+@media(hover:hover){
+  .field-members button:hover,.plan-cost-row:hover {background:var(--neutral-soft)}
+  .bill-links button:hover,.field-bill-heading .button:hover {color:#ffda9d}
+}

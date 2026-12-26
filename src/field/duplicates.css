@@ -1,0 +1,130 @@
+#duplicate-warning {
+  min-width: 0;
+  padding: 14px 15px 12px;
+  border: 1px solid #ebd1b4;
+  border-radius: 14px;
+  outline: none;
+  background: #fff9ef;
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+#duplicate-warning h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #943d28;
+  font-size: 17px;
+}
+
+#duplicate-warning h3::before {
+  content: "!";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1.6px solid;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 15px;
+  text-align: center;
+}
+
+#duplicate-warning p {
+  margin-top: 4px;
+  color: #5d6157;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+#duplicate-warning h4 {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.duplicate-line {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) fit-content(55%);
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.duplicate-line strong:last-child {
+  color: var(--strong, var(--accent));
+  text-align: end;
+}
+
+.duplicate-current {
+  margin: 9px 0;
+  padding-bottom: 9px;
+  border-bottom: 1px dashed #dbc9b4;
+  font-size: 14px;
+}
+
+.duplicate-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-bottom: -5px;
+}
+
+.duplicate-photo {
+  display: flex;
+  min-height: var(--touch);
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.duplicate-photo svg {
+  width: 16px;
+  height: 16px;
+}
+
+#duplicate-warning details {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #eadbc9;
+}
+
+#duplicate-warning summary {
+  min-height: var(--touch);
+  padding-block: 11px;
+  color: var(--accent);
+}
+
+.duplicate-match + .duplicate-match {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #dbc9b4;
+}
+
+#expense-form[data-duplicate] .sheet-actions > button {
+  display: none;
+}
+
+#duplicate-actions {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+}
+
+#duplicate-actions .button {
+  padding-inline: 7px;
+}
+
+#duplicate-actions #duplicate-keep {
+  border-color: var(--line);
+  color: #91432e;
+}

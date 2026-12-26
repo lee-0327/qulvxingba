@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f1">
+  <meta name="description" content="在同一趟旅行里排行程、收藏想吃的店，随手记账和结算。">
+  <title>去旅行吧</title>
+  <!-- APP_STYLES -->
+  <noscript><style>#startup-loading { display: none; }</style></noscript>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">旅</span>
+        <strong>去旅行吧</strong>
+        <button type="button" class="button update-entry" id="app-updates" aria-haspopup="dialog">
+          <span class="update-indicator" aria-hidden="true" hidden></span>
+          <span id="app-update-label">更新</span>
+        </button>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="button quiet" data-action="switch" id="switch-button" hidden>切换账本</button>
+        <button type="button" class="button tonal" data-action="new-trip" disabled>新建旅行</button>
+      </div>
+    </header>
+    <p class="storage-error" role="alert" id="storage-error" hidden></p>
+    <main id="content">
+      <p class="startup-loading" id="startup-loading" role="status">正在打开去旅行吧…</p>
+    </main>
+    <footer class="page-footer">旅行资料保存在当前浏览器</footer>
+  </div>
+
+  <dialog class="sheet" id="trip-sheet" aria-labelledby="trip-heading">
+    <form id="trip-form">
+      <div class="sheet-head">
+      <h2 id="trip-heading">新建旅行</h2>
+        <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body">
+        <label class="field">旅行名称<input id="trip-name" name="name" maxlength="40" placeholder="云南丽江游" required></label>
+        <fieldset class="field-set">
+          <legend>旅行日期 <span class="optional">选填</span></legend>
+          <div class="trip-date-fields">
+            <label class="field">出发日期<input id="trip-start-date" name="startDate" type="date"></label>
+            <label class="field">到达日期<input id="trip-end-date" name="endDate" type="date"></label>
+          </div>
+        </fieldset>
+        <fieldset class="field-set trip-cover-field">
+          <legend>封面照片 <span class="optional">选填</span></legend>
+          <img class="trip-cover-preview" id="trip-cover-preview" alt="封面照片预览" hidden>
+          <input type="file" id="trip-cover-input" accept="image/*" hidden>
+          <div class="row-actions">
+            <button type="button" class="button tonal" id="trip-cover-pick">选择照片</button>
+            <button type="button" class="button quiet" id="trip-cover-remove" hidden>移除照片</button>
+          </div>
+          <p class="hint" id="trip-cover-status" role="status" hidden></p>
+        </fieldset>
+        <div id="trip-existing-members"></div>
+        <label class="field"><span id="trip-member-label">同行人</span><textarea id="trip-members" name="members" rows="2" maxlength="400" placeholder="你、小李、小陈"></textarea><span class="hint" id="trip-member-hint">填昵称，用逗号、顿号或换行隔开。</span></label>
+        <label class="field">行程链接 <span class="optional">选填</span><input id="trip-link" name="link" type="url" maxlength="1000" placeholder="https://"></label>
+        <p class="form-error" id="trip-error" role="alert" hidden></p>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="button quiet" data-close>取消</button>
+        <button type="submit" class="button primary" id="trip-submit">创建旅行</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="expense-sheet" aria-labelledby="expense-heading">
+    <form id="expense-form" novalidate>
+      <div class="sheet-head">
+        <h2 id="expense-heading">记一笔</h2>
+        <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-body">
+        <p class="hint expense-context" id="expense-context" hidden></p>
+        <div class="quick-entry" id="quick-entry">
+          <label class="field">一句话填写<input type="text" id="quick-text" maxlength="120" placeholder="例如 打车 120"></label>
+          <button type="button" class="button tonal" id="quick-fill">填写</button>
+          <p class="hint" id="quick-feedback" aria-live="polite" hidden></p>
+        </div>
+        <div class="form-grid main-fields">
+          <label class="field">金额（元）<input id="expense-amount" name="amount" type="text" inputmode="decimal" maxlength="24" placeholder="0.00" required></label>
+          <label class="field">项目<input id="expense-title" name="title" maxlength="70" placeholder="例如 晚饭、客栈" required></label>
+        </div>
+        <fieldset class="field-set">
+          <legend>谁垫付</legend>
+          <div class="pills" id="payer-pills"></div>
+        </fieldset>
+        <fieldset class="field-set">
+          <legend>谁分摊</legend>
+          <div class="pills" id="split-pills"></div>
+          <div class="split-tools">
+            <button type="button" class="button quiet compact" data-split="all">全员</button>
+            <button type="button" class="button quiet compact" data-split="payer">仅垫付人</button>
+            <p class="hint" id="split-preview" aria-live="polite"></p>
+          </div>
+        </fieldset>
+        <details id="expense-details">
+          <summary>日期、分类和地点</summary>
+          <div class="form-grid details-fields">
+            <label class="field">日期<input id="expense-date" name="date" type="date" required></label>
+            <label class="field">分类<select id="expense-category" name="category"></select></label>
+            <label class="field">地点 <span class="optional">选填</span><input id="expense-place" name="place" maxlength="24" placeholder="例如 丽江"></label>
+          </div>
+        </details>
+        <fieldset class="field-set receipt-field">
+          <legend>凭证照片</legend>
+          <ul class="receipt-list" id="expense-receipt-list" hidden></ul>
+          <div class="receipt-tools">
+            <button type="button" class="button tonal" id="expense-receipt-add">添加凭证照片</button>
+            <p class="hint" id="expense-receipt-count"></p>
+          </div>
+          <input type="file" id="expense-receipt-input" accept="image/*" multiple hidden>
+          <p class="hint" id="expense-receipt-status" role="status" hidden></p>
+        </fieldset>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="button danger" id="expense-delete" data-action="delete-expense" hidden>删除这笔</button>
+        <button type="button" class="button quiet" data-close>取消</button>
+        <button type="submit" class="button primary">保存支出</button>
+        <p class="form-error" id="expense-error" role="alert" hidden></p>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet receipt-viewer" id="receipt-viewer" aria-labelledby="receipt-heading">
+    <div class="sheet-head">
+      <h2 id="receipt-heading">查看凭证</h2>
+      <div class="receipt-viewer-actions">
+        <button type="button" class="button tonal" id="receipt-zoom" aria-pressed="false">放大</button>
+        <button type="button" class="button icon-button quiet" data-close aria-label="关闭凭证" autofocus>×</button>
+      </div>
+    </div>
+    <div class="receipt-viewer-image" id="receipt-viewport" tabindex="0" aria-label="凭证照片，可滚动查看">
+      <img id="receipt-image" alt="">
+    </div>
+    <p class="form-error" id="receipt-view-error" role="alert" hidden>这张凭证照片无法打开。</p>
+  </dialog>
+
+  <dialog class="sheet" id="switch-sheet" aria-labelledby="switch-heading">
+    <div class="sheet-head">
+      <h2 id="switch-heading">切换账本</h2>
+      <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body" id="trip-list"></div>
+  </dialog>
+
+  <dialog class="sheet settlement-sheet" id="settlement-sheet" aria-labelledby="settlement-heading">
+    <div class="sheet-head">
+      <h2 id="settlement-heading">查看结算</h2>
+      <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body" id="settlement-body"></div>
+    <p class="sheet-notice" id="settlement-notice" role="status" aria-live="polite" hidden></p>
+    <div class="sheet-actions">
+      <button type="button" class="button tonal" id="copy-settlement" data-action="copy">复制结算</button>
+      <button type="button" class="button primary" id="export-settlement" data-action="export">导出 Excel</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet update-sheet" id="update-sheet" aria-labelledby="update-heading">
+    <div class="sheet-head">
+      <h2 id="update-heading">版本更新</h2>
+      <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="update-release">
+        <p class="hint"><time id="update-date"></time></p>
+        <ul id="update-notes" class="update-notes"></ul>
+      </div>
+      <p id="update-status" class="hint" role="status" aria-live="polite" hidden></p>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="button quiet" data-close>关闭</button>
+      <button type="button" class="button tonal" id="check-updates" hidden>检查更新</button>
+      <button type="button" class="button primary" id="apply-update" hidden>立即更新</button>
+    </div>
+  </dialog>
+
+  <div id="ai-parking" hidden>
+  <section class="sheet ai-sheet ai-page" id="ai-sheet" aria-labelledby="ai-heading">
+    <header class="ai-titlebar">
+      <div class="ai-title-copy"><p class="hint">发一句话，或一张旅途截图</p><h2 id="ai-heading">旅行 AI</h2><p class="hint" id="ai-trip-name"></p></div>
+      <div class="ai-title-actions">
+        <button type="button" class="button quiet" id="ai-history-button">历史记录</button>
+        <button type="button" class="button quiet" id="ai-new-chat">新对话</button>
+      </div>
+    </header>
+    <details class="ai-connection" id="ai-connection">
+      <summary id="ai-connection-summary">配置自己的 AI 接口</summary>
+      <div id="ai-settings-host"></div>
+    </details>
+    <details class="ai-options">
+      <summary>自动记账 · 更多</summary>
+      <label class="ai-auto-record"><input id="ai-auto-record" type="checkbox" checked>信息完整时自动记账</label>
+      <p class="hint">仅单人旅行的已付款支出可自动记入。多人旅行请先核对垫付人和分摊人。</p>
+      <label class="ai-mode field">整理到<select id="ai-mode">
+        <option value="auto">自动识别</option>
+        <option value="itinerary">行程</option>
+        <option value="restaurants">吃什么</option>
+        <option value="ledger">支出</option>
+      </select></label>
+      <p class="hint">新图片会单独识别。前面的草稿可以稍后核对，长图会分段读取。</p>
+    </details>
+    <p class="ai-history-note" id="ai-history-note">聊天文字和草稿保存在本机</p>
+    <div class="ai-messages" id="ai-messages" role="log" aria-live="polite" aria-label="对话"></div>
+    <form class="ai-composer" id="ai-composer">
+      <div class="ai-attachments" id="ai-attachments" hidden></div>
+      <p class="ai-dictation hint" id="ai-dictation" role="status" hidden></p>
+      <p class="ai-status hint" id="ai-status" role="status" hidden></p>
+      <div class="ai-composer-tools">
+        <button type="button" class="button tonal" id="ai-speech" aria-label="语音输入" aria-pressed="false"><span class="ai-mic-mark" aria-hidden="true"></span></button>
+        <label class="field ai-input-label"><span class="visually-hidden">消息</span><textarea id="ai-text" rows="1" maxlength="4000" placeholder="输入消息…"></textarea></label>
+        <input id="ai-images" type="file" accept="image/*" multiple hidden>
+        <button type="button" class="button quiet" id="ai-add-image" aria-label="添加图片">＋</button>
+        <button type="button" class="button quiet" id="ai-cancel-send" aria-label="取消等待" hidden>取消</button>
+        <button type="submit" class="button primary" id="ai-send">发送</button>
+      </div>
+    </form>
+  </section>
+  </div>
+
+  <dialog class="sheet ai-history" id="ai-history-sheet" aria-labelledby="ai-history-title">
+    <div class="sheet-head">
+      <h2 id="ai-history-title">历史记录</h2>
+      <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body ai-history-list" id="ai-history-list"></div>
+  </dialog>
+
+  <input id="trip-restore-input" type="file" accept=".json,application/json" hidden>
+
+  <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+  <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
+  <!-- APP_RELEASE -->
+  <!-- APP_SCRIPTS -->
+</body>
+</html>

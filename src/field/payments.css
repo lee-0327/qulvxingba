@@ -1,0 +1,47 @@
+#settlement-body{display:grid; grid-template-columns:minmax(0,1fr);padding-bottom:12px}
+#settlement-body .settlement-totals .net-rest {background:#f8eee2;color:#893f29}
+#settlement-body:has(.settled) .net-rest {background:#e5f2e9; color:var(--strong)}
+.settlement-block.settled {border:1px solid #bed8c8;background:#eff7ed;color:var(--strong)}
+.settlement-block.settled h3::before {content:"✓";font-size:16px; padding-right:8px}
+#settlement-body .settled .settlement-clear {font-size:13px;margin-top:5px;background:none;padding:0;border:0}
+.pay-line,.pay-old,.pay-actions,.audit-link,.pay-inputs {display:flex; align-items:center; gap:8px}
+.pay-line {flex-wrap:wrap; gap:3px 8px; padding:4px 0; min-height:54px; font-size:14px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+.pay-line+.pay-line {border-top:1px solid var(--line)}
+#settlement-body .pay-line .transfer-row {min-height:44px; min-width:0; flex:1; grid-template-columns:minmax(0,auto) 18px minmax(0,1fr) minmax(0,auto); padding:0; gap:5px; align-items:center; font-weight:650}
+#settlement-body .pay-line .transfer-row >span:not(.pay-direction){max-width:5em;min-width:0}
+.pay-direction {color:#678178; font-size:16px; text-align:center}
+.pay-direction span:last-child::before {content:"→"}
+#settlement-body .pay-line .transfer-row strong,.pay-old b{color:var(--strong);font-size:15px;white-space:normal;max-width:11ch;text-align:right;overflow-wrap:anywhere}
+.pay-old {justify-content:space-between;flex:1;min-width:0; padding-block:4px}
+.pay-old time {display:block;font-size:12px;color:var(--muted)}
+.pay-history ul {list-style:none;padding:0;margin:4px 0 0}
+.pay-register,.pay-undo {border:0;font-size:13px;font-weight:620;position:relative;min-width:44px;min-height:44px;padding:0 8px;background:transparent;color:var(--accent);isolation:isolate}
+.pay-register::before {position:absolute;z-index:-1;inset:6px 0;content:"";background:var(--accent-soft);border-radius:10px}
+.pay-undo{color:var(--cinnabar);padding:0 4px; font-weight:500}
+.pay-editor {width:100%;min-width:0;align-self:stretch;background:#f0f4ed;border-radius:12px;padding:11px;display:grid;gap:9px;font-size:13px;grid-template-columns:minmax(0,1fr);margin-block:1px 6px}
+.pay-inputs {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:start}
+.pay-inputs label {min-width:0;display:grid;gap:4px;font-size:12px;color:var(--muted)}
+#settlement-body .pay-inputs input {width:100%; max-width:100%; padding:7px; color:var(--ink); font-size:16px; min-height:44px}
+.pay-actions {justify-content:flex-end}
+.pay-actions .button {font-size:14px}
+.pay-editor .pay-rest {color:var(--accent);font-weight:600}
+#settlement-body .history-note {font-size:12px;color:var(--muted);line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
+.audit-link {justify-content:space-between;min-height:46px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:7px 12px;color:var(--strong);font-size:14px;font-weight:650;gap:6px;text-align:left}
+.audit-link span+span {color:var(--muted);font-weight:500;font-size:12px;text-align:right}
+#settlement-sheet .sheet-notice {font-size:13px;position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));margin:2px 12px 8px;padding:8px 12px;z-index:1;overflow-wrap:anywhere}
+#settlement-body .settlement-top {gap:8px}
+#settlement-body .settlement-modes {padding:2px}
+#settlement-body .settlement-title-row,.pay-line {line-height:1.4}
+#settlement-sheet > .sheet-actions {gap:6px;padding-inline:12px}
+#settlement-sheet > .sheet-actions button {flex:1 1 auto; font-size:13px; padding-inline:7px}
+#settlement-sheet > .sheet-actions button.primary {flex-grow:2}
+#settlement-sheet > .sheet-actions.card-actions button {font-size:15px}
+#settlement-preview {padding:10px 16px 14px;background:var(--paper)}
+#settlement-preview p {font-size:13px; margin:2px 0 10px}
+#settlement-preview img {width:100%;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+#settlement-sheet .sheet-notice,.status {pointer-events:none}
+@media(max-width:365px){
+  #settlement-body .pay-inputs {grid-template-columns:minmax(0,1fr)}
+  #settlement-body .pay-line .transfer-row,#settlement-body .pay-line .transfer-row strong {font-size:13px}
+  #settlement-body .pay-line .transfer-row {gap:3px}
+}

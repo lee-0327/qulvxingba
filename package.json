@@ -1,0 +1,15 @@
+{
+  "name": "qulvxingba",
+  "private": true,
+  "description": "去旅行吧 · 行程、记账和多人 AA 结算",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node src/build.cjs --github-pages",
+    "demo": "node src/build.cjs --experience",
+    "test": "node tests/check-ledger.cjs && node tests/check-field-answers.cjs && node tests/check-build.cjs",
+    "test:browser": "node tests/check-release-ai.cjs && node tests/check-release-ledger.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

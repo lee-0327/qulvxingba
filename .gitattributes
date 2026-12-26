@@ -1,4 +1,9 @@
 # Preserve the exact asset bytes used by the offline integrity check.
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
+*.xlsx binary
 /index.html -text
 /manifest.webmanifest -text
 /register-offline.js -text

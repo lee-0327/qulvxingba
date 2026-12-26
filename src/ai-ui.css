@@ -1,0 +1,154 @@
+#ai-view .ai-title-copy > p:first-child {
+  display: none;
+}
+
+#ai-view .ai-messages {
+  border-top: 1px solid var(--line);
+  border-radius: var(--ai-panel-radius) var(--ai-panel-radius) 0 0;
+  background: #f4f4ee;
+}
+
+#ai-view .ai-page:has(.ai-composer[hidden]) .ai-messages {
+  border-radius: var(--ai-panel-radius);
+}
+
+#ai-view[data-ai-keyboard] .ai-messages {
+  border-radius: 0;
+}
+
+#ai-view .ai-message {
+  min-width: 0;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  border-start-start-radius: 6px;
+}
+
+#ai-view .ai-message-user {
+  border-start-start-radius: 16px;
+  border-start-end-radius: 6px;
+}
+
+#ai-view .ai-message[data-state="thinking"] {
+  color: var(--muted);
+}
+
+#ai-view .ai-message[data-state="notice"] {
+  border-color: #decdb2;
+  background: #fffdf8;
+}
+
+.ai-message-images {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 6px;
+}
+
+.ai-message-text + .ai-message-images {
+  margin-top: 8px;
+}
+
+.ai-message-images img {
+  width: min(140px, 46%);
+  max-height: 145px;
+  border-radius: 9px;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.ai-message-images img:only-child {
+  width: min(164px, 100%);
+}
+
+.ai-message-link {
+  margin-top: 8px;
+}
+
+.ai-answer-values {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.ai-answer-value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.ai-answer-value dt {
+  color: var(--muted);
+}
+
+.ai-answer-value dd {
+  max-width: 27ch;
+  text-align: right;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ai-answer-value[data-tone="positive"] dd {
+  color: var(--accent);
+}
+
+.ai-answer-value[data-tone="negative"] dd {
+  color: var(--danger);
+}
+
+.ai-answer-value[data-category] {
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: var(--category-wash);
+}
+
+.ai-answer-value[data-category] :is(dt, dd) {
+  color: var(--category-ink);
+}
+
+.ai-answer-value[data-category] dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ai-answer-icon {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.ai-dictation-fallback {
+  justify-self: start;
+}
+
+.ai-voice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#ai-history-sheet .ai-history-note {
+  margin: 0 14px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+}
+
+#settings-ai-host > :is(.ai-connection, .ai-options) {
+  --ai-inset: 0px;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+#settings-ai-host .ai-voice-setting {
+  padding-top: 8px;
+}

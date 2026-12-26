@@ -1,0 +1,235 @@
+.itinerary-panel {
+  --plan-marker: #b5493a;
+  --plan-track: #e7bfb2;
+  --plan-highlight: #fbefea;
+  --plan-columns: max-content 14px minmax(0, 1fr);
+  --plan-time-font-size: .875rem;
+  --plan-time-top: 14px;
+  --plan-row-gap: 10px;
+}
+
+.plan-date-toolbar {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.plan-date-rail {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 4px 4px 7px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.plan-date-choice {
+  display: grid;
+  flex: 0 0 auto;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-width: 54px;
+  min-height: 52px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.plan-date-choice time {
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.plan-date-choice[aria-pressed="true"] {
+  border-color: var(--plan-track);
+  background: var(--plan-highlight);
+  color: #8b382d;
+}
+
+.plan-date-choice[aria-pressed="true"] time {
+  color: inherit;
+}
+
+.plan-date-all, .plan-date-jump {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.plan-date-jump {
+  border-color: transparent;
+  background: var(--neutral-soft);
+  color: var(--accent);
+}
+
+.itinerary-panel .plan-day + .plan-day {
+  margin-top: 13px;
+}
+
+.itinerary-panel .plan-day-heading {
+  min-height: 49px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  background: var(--neutral-soft);
+}
+
+.itinerary-panel .plan-list {
+  display: grid;
+  grid-template-columns: var(--plan-columns);
+  column-gap: 8px;
+  padding-block: 10px 0;
+}
+
+.itinerary-panel .plan-item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: var(--plan-columns);
+  gap: 0 8px;
+  min-height: 0;
+  padding: 0 0 var(--plan-row-gap);
+  border: 0;
+}
+
+@supports (grid-template-columns: subgrid) {
+  .itinerary-panel .plan-item {
+    grid-template-columns: subgrid;
+  }
+}
+
+.itinerary-panel .plan-item:last-child {
+  padding-bottom: 0;
+}
+
+.plan-marker {
+  --plan-marker-y: calc(var(--plan-time-top) + .75em);
+  position: relative;
+  align-self: stretch;
+  font-size: var(--plan-time-font-size);
+}
+
+.plan-timed > .plan-marker::before,
+.plan-timed:has(+ .plan-timed) > .plan-marker::after {
+  position: absolute;
+  inset-block-start: var(--plan-marker-y);
+  inset-inline: 0;
+  margin-inline: auto;
+  pointer-events: none;
+  content: "";
+}
+
+.plan-timed > .plan-marker::before {
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  transform: translateY(-50%);
+  border: 1px solid var(--surface);
+  border-radius: 50%;
+  background: var(--plan-marker);
+  box-shadow: 0 0 0 2px var(--plan-highlight);
+}
+
+.plan-timed:has(+ .plan-timed) > .plan-marker::after {
+  inset-block-end: calc(-1 * (var(--plan-marker-y) + var(--plan-row-gap)));
+  width: 1px;
+  background: #d28d7e;
+}
+
+.plan-stop {
+  min-width: 0;
+  align-self: start;
+  padding-block-start: var(--plan-time-top);
+  padding-inline-start: 2px;
+}
+
+.itinerary-panel .plan-time {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 22px;
+}
+
+.itinerary-panel .plan-timed .plan-time {
+  color: var(--ink);
+  font-size: var(--plan-time-font-size);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.plan-card {
+  display: flex;
+  min-width: 0;
+  min-height: 66px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.plan-card .plan-item-main {
+  flex: 1 1 10rem;
+}
+
+.plan-card .plan-item-heading {
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.plan-card .plan-item-heading h3 {
+  font-size: clamp(15px, 2.5vw, 17px);
+}
+
+.plan-card .item-actions {
+  margin-inline-start: auto;
+}
+
+.plan-card .item-actions .button {
+  min-height: var(--touch);
+}
+
+#plan-timeline > .empty {
+  min-height: 112px;
+  border-radius: var(--radius-small);
+  background: var(--neutral-soft);
+  box-shadow: none;
+}
+
+#plan-timeline > .plan-empty-day {
+  place-content: center;
+}
+
+@media (hover: hover) {
+  .plan-date-choice:hover, .itinerary-panel .plan-day-heading:hover {
+    border-color: var(--plan-track);
+  }
+}
+
+@media (max-width: 430px) {
+  .plan-date-choice {
+    min-width: 48px;
+    padding-inline: 6px;
+  }
+
+  .plan-card {
+    padding: 9px 10px;
+  }
+}
