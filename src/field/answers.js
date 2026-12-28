@@ -117,7 +117,7 @@
     const query = parse(trip, text, today);
     if (!query || query.message) return query;
     const {scope, category, member, each, kind, count} = query;
-    const expenses = trip.expenses.filter(row => scope.includes(row.date) && (!category || category === row.category));
+    const expenses = trip.expenses.filter(row => scope.includes(row.date) && (!category || category === row.category || category === globalThis.TravelCategories.parent(row.category)));
     const subject = scope.label + (category ? "的" + category : "");
     const payments = scope.all && !category ? trip.payments : undefined;
     if (!expenses.length && !payments?.length) return {message: subject + "还没有支出记录。"};

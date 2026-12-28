@@ -99,8 +99,11 @@
     return [...new Set([item.place || restaurant?.city, restaurant?.address].filter(Boolean))].join(" · ");
   }
 
-  function linkedCosts(expenses, escapeHtml) {
+  function linkedCosts(expenses, trip, item, escapeHtml) {
     if (!expenses?.length) return "";
+    if (globalThis.TripItineraryBadge) {
+      return globalThis.TripItineraryBadge.renderLinkedCosts(expenses, trip, item, escapeHtml);
+    }
     const total = expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
     return `<details class="plan-costs">
       <summary>已记 ${money(total)} · ${expenses.length} 笔</summary>
@@ -113,6 +116,7 @@
   function renderItem(item, trip, escapeHtml, expenses) {
     const restaurant = restaurantOf(trip, item.restaurantId);
     const place = placeDescription(item, restaurant);
+    const foodSticker = globalThis.TripItineraryBadge?.renderRestaurantSticker?.(item, restaurant, escapeHtml) || "";
     const id = escapeHtml(item.id);
     const kind = kinds.includes(item.kind) ? item.kind : "其他";
     const categories = globalThis.TravelCategories;
@@ -124,6 +128,7 @@
       <div class="plan-card">
         <div class="plan-item-main">
           <div class="plan-item-heading"><span class="category-chip" data-tone="${escapeHtml(categories?.tone(kind) || "other")}">${categories?.mark(kind) || ""}${escapeHtml(kind)}</span><h3>${escapeHtml(item.title)}</h3></div>
+          ${foodSticker}
           ${place ? `<p class="travel-meta">${escapeHtml(place)}</p>` : ""}
           ${item.notes ? `<p class="plan-notes">${escapeHtml(item.notes)}</p>` : ""}
         </div>
@@ -131,7 +136,7 @@
           ${restaurant || globalThis.TripField ? `<button type="button" class="button tonal compact" data-action="plan-record" data-plan-id="${id}">${expenses?.length ? "再记一笔" : "记一笔"}</button>` : ""}
           <button type="button" class="button quiet compact" data-action="plan-edit" data-plan-id="${id}" aria-label="编辑 ${escapeHtml(item.title)}">编辑</button>
         </div>
-        ${linkedCosts(expenses, escapeHtml)}
+        ${linkedCosts(expenses, trip, item, escapeHtml)}
       </div>
     </article>`;
   }
@@ -145,9 +150,12 @@
     const options = dateOptions(days, range, selected, today);
     const singleDay = globalThis.TripField && selected !== "all";
     if (singleDay) queueMicrotask(() => revealDate());
-    const expenses = new Map();
-    if (globalThis.TripField) {
+    const expenses = globalThis.TripItineraryBadge
+      ? globalThis.TripItineraryBadge.buildExpenseMap(trip)
+      : new Map();
+    if (!globalThis.TripItineraryBadge && globalThis.TripField) {
       for (const expense of trip.expenses) {
+        if (expense.scope === "common") continue;
         const id = expense.itineraryId;
         if (!id) continue;
         if (!expenses.has(id)) expenses.set(id, []);

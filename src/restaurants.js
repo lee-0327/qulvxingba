@@ -64,7 +64,7 @@
 
     const entries = new Map();
     for (const expense of trip.expenses ?? []) {
-      if (expense.restaurantId) {
+      if (expense.scope !== "common" && expense.restaurantId) {
         entries.set(expense.restaurantId, (entries.get(expense.restaurantId) ?? 0) + 1);
       }
     }

@@ -1,0 +1,38 @@
+.common-pocket {
+  display: flex;
+  gap: 4px 10px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-block: 12px;
+  background: var(--accent-soft);
+  color: var(--strong);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-small);
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.common-pocket details {flex: 1 1 170px; min-width: 0}
+.common-pocket details[open] {flex-basis: 100%}
+.common-pocket summary {cursor: pointer; padding-block: 11px; overflow-wrap: anywhere}
+.common-pocket summary small {display: block; color: var(--muted); margin-top: 4px}
+.common-pocket strong {display: inline-block; margin-left: 4px; font-variant-numeric: tabular-nums}
+.common-pocket p {margin: 0 0 8px; color: var(--muted); font-size: 13px}
+.common-pocket > button {margin-left: auto; min-height: 44px}
+.common-pocket details button {
+  width: 100%; display: flex; gap: 10px; justify-content: space-between;
+  text-align: left; padding: 10px 0; min-height: 44px; color: var(--ink);
+  background: transparent; border: 0; border-top: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.common-choice {display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px}
+.common-choice input {width: 20px; height: 20px; accent-color: var(--accent)}
+.common-choice small {display: block; color: var(--muted); font-size: 13px}
+#merge-details {overflow-wrap: anywhere; white-space: pre-line; font-size: 14px; line-height: 1.7}
+#merge-details summary {cursor: pointer; padding-block: 10px; font-weight: 650}
+#merge-details details {border-top: 1px solid var(--line)}
+#merge-sheet .sheet-body {overflow: auto; max-height: 58dvh}
+#share-files {display: grid; gap: 8px}
+#share-images label {display: flex; align-items: center; gap: 10px; padding-block: 8px; overflow-wrap: anywhere}
+#share-images img {width: 64px; height: 76px; object-fit: contain}
+#share-images input {width: 20px; height: 20px; flex: none; accent-color: var(--accent)}
+#share-pictures summary {cursor: pointer; color: var(--strong); padding-block: 10px}
+#share-status {font-size: 14px; overflow-wrap: anywhere}

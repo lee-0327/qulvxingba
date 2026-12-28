@@ -80,6 +80,7 @@
   let expenseFromAI = false;
   let expenseOnSaved;
   let expenseLinks = {};
+  let pickedCategory = false;
   let settlementTripId = null;
   let settlementMode = "combined";
   let exportingWorkbook = false;
@@ -321,7 +322,7 @@
 
     const filter = categories.filter((label) => question.includes(label));
     const expenses = trip.expenses.filter(({date, category}) => matchDate(date)
-      && (!filter.length || filter.includes(category)));
+      && (!filter.length || filter.includes(category) || filter.includes(globalThis.TravelCategories.parent(category))));
     let summary;
     try { summary = summarize({...trip, expenses}); }
     catch { return {message: "当前账本金额超出可汇总范围，可以到「记账」核对明细。"}; }
@@ -363,7 +364,7 @@
       <header class="day-heading"><h3>${readableDate(date)}</h3><span>${money(dayItems.reduce((sum, item) => sum + item.amountCents, 0))}</span></header>
       <ul class="expense-list">${dayItems.map((expense) => {
         const category = categories.includes(expense.category) ? expense.category : "其他";
-        const note = [category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
+        const note = [expense.scope === "common" && "公共开销", category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
           expense.participantIds.length > 1 ? `${expense.participantIds.length} 人分摊`
             : (expense.participantIds[0] === expense.payerId ? "个人花销" : "1 人承担")].filter(Boolean);
         const receiptCount = Array.isArray(expense.receiptImages) ? expense.receiptImages.length : 0;
@@ -662,6 +663,8 @@
     if (values.itineraryId) expenseLinks.itineraryId = values.itineraryId;
     if (values.restaurantId) expenseLinks.restaurantId = values.restaurantId;
     $("expense-form").reset();
+    pickedCategory = false;
+    $("expense-common").checked = values.scope === "common";
     receiptEditor.reset(values.receiptImages);
     globalThis.TripWorkshopUI?.prepareEditor(trip,expense,receiptEditor);
     $("expense-heading").textContent = expense ? "编辑支出" : fromAI ? "核对记账草稿" : "记一笔";
@@ -671,7 +674,7 @@
     $("expense-amount").value = values.amountCents ? (values.amountCents / 100).toFixed(2) : "";
     $("expense-title").value = values.title || "";
     $("expense-date").value = values.date || (fromAI ? "" : today());
-    $("expense-category").value = values.category || "其他";
+    $("expense-category").value = categories.includes(values.category) ? values.category : "其他";
     $("expense-place").value = values.place || "";
     const payer = expense?.payerId || (trip.members.length === 1 ? trip.members[0].id : "");
     const selected = new Set(expense?.participantIds || trip.members.map((member) => member.id));
@@ -725,12 +728,14 @@
   function applyQuick() {
     const result = parseQuickEntry($("quick-text").value);
     if (!result) {
-      setMessage($("quick-feedback"), "请写一个项目和一笔金额，例如「打车 120」。");
+      setMessage($("quick-feedback"), "请只写一个项目和实际总额，例如「打车 38.5」。未修改表单。");
       return;
     }
     $("expense-title").value = result.title.slice(0, 70);
     $("expense-amount").value = (result.amountCents / 100).toFixed(2);
-    setMessage($("quick-feedback"), "已填入项目和金额，请确认垫付人和分摊人。");
+    $("expense-category").value = result.category;
+    pickedCategory = false;
+    setMessage($("quick-feedback"), `已填入项目和金额，分类为「${result.category}」。可展开下方分类修改。`);
     expenseSheet.dataset.dirty = "1";
     updateSplitPreview();
     const payer = $("payer-pills").querySelector("input");
@@ -792,7 +797,9 @@
       return showExpenseProblem("地点最多 24 个字。", $("expense-place"));
     }
 
-    const expense = { id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
+    const scope = $("expense-common").checked ? "common"
+      : expenseLinks.itineraryId || expenseLinks.restaurantId ? "node" : "trip";
+    const expense = { scope, id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
     const hasDuplicate = (trip) => trip.expenses.some((entry) => entry.title === title && entry.date === date
       && entry.amountCents === amountCents);
     let confirmedDuplicate = false;
@@ -843,6 +850,7 @@
       }
     }, error));
     if (success) {
+      if (pickedCategory) globalThis.TravelCategories.remember(title, category);
       expenseSheet.close();
       expenseOnSaved?.();
       notify(expenseFormId ? "支出已更新" : "已记下一笔");
@@ -972,18 +980,16 @@
     try {
       const incoming = await globalThis.TravelBackup.read(file);
       if (!incoming.trips.length) return notify("这份备份没有旅行账本。");
-      if (!confirm(`从文件恢复 ${incoming.trips.length} 本旅行账本？本机已有的同一账本会跳过。`)) return;
-      let added = 0;
-      let skipped = 0;
-      const success = await save((current) => {
-        const existing = new Set(current.trips.map(({id}) => id));
-        const trips = incoming.trips.filter(({id}) => !existing.has(id));
-        added = trips.length;
-        skipped = incoming.trips.length - added;
-        current.trips.push(...trips);
-        if (!existing.has(current.activeId)) current.activeId = current.trips.find(({id}) => id === incoming.activeId)?.id ?? current.trips[0]?.id ?? null;
+      const exchange = globalThis.TripExchange;
+      const baseline = await storage.read();
+      const preview = exchange.plan(baseline, incoming);
+      if (!await exchange.review(preview, incoming.share)) return;
+      const success = await save(current => {
+        if (!exchange.equal(current, baseline)) throw new LedgerChangeError("账本刚有变化，请重新选择文件核对差异。");
+        current.trips = preview.next.trips;
+        current.activeId = preview.next.activeId;
       });
-      if (success) notify(skipped ? `已恢复 ${added} 本，跳过 ${skipped} 本已有账本。` : `已恢复 ${added} 本旅行账本。`);
+      if (success) notify(`已合并 ${preview.counts.added} 项，保留本机冲突项 ${preview.counts.conflicts} 项。`);
     } catch (error) {
       notify(error.message || "这份备份无法恢复。");
     }
@@ -1117,7 +1123,7 @@
           || parseAmount((amountCents / 100).toFixed(2)) !== amountCents) continue;
         if (trip.expenses.some((entry) => entry.date === date && entry.amountCents === amountCents)) continue;
         const category = categories.includes(action.category) ? action.category : "其他";
-        const record = {id: uid(), title, amountCents, payerId, participantIds: [payerId], date,
+        const record = {scope: "trip", id: uid(), title, amountCents, payerId, participantIds: [payerId], date,
           category, place: aiText(action.place).slice(0, 24)};
         const receipt = receipts.normalize(actionReceipts?.get(index));
         if (receipt) record.receiptImages = [receipt];
@@ -1219,6 +1225,7 @@
       case "edit-trip": if (trip) openTripForm(trip); return;
       case "settings-export": if (hasBill(trip)) void exportSettlement(trip, button); return;
       case "settings-copy": if (hasBill(trip)) void copySettlement(trip, true); return;
+      case "settings-share": if (hasBill(trip)) globalThis.TripExchange.openShare(trip); return;
       case "settings-backup": {
         try { globalThis.TravelBackup.download(state); notify("JSON 备份已生成。"); }
         catch (error) { notify(error.message || "暂时无法生成备份。"); }
@@ -1226,6 +1233,7 @@
       }
       case "settings-restore": return $("trip-restore-input").click();
       case "settings-updates": return $("app-updates").click();
+      case "new-common": if (trip) openExpenseForm(trip, null, {scope: "common"}); return;
       case "new-expense": if (trip) openExpenseForm(trip); return;
       case "receipt-batch": if (trip?.expenses.length) openReceiptBatch(trip); return;
       case "edit-expense": {
@@ -1270,6 +1278,16 @@
   });
   $("expense-form").addEventListener("submit", saveExpense);
   $("expense-category").innerHTML = categories.map((name) => `<option>${name}</option>`).join("");
+  $("expense-category").addEventListener("change", () => {
+    pickedCategory = true;
+    if (!$("quick-entry").hidden) setMessage($("quick-feedback"), "保存后，本机会记住同名项目的分类。");
+  });
+  $("expense-title").addEventListener("input", () => {
+    if (!pickedCategory && !$("quick-entry").hidden) {
+      $("expense-category").value = globalThis.TravelCategories.classify($("expense-title").value);
+      setMessage($("quick-feedback"));
+    }
+  });
   $("quick-fill").addEventListener("click", applyQuick);
   $("quick-text").addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.isComposing) {

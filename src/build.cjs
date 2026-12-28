@@ -21,12 +21,12 @@ const artwork = [
   return {placeholder, path: `assets/${name}.${sha256(contents).slice(0, 12)}.webp`, contents};
 });
 const release = JSON.stringify(JSON.parse(file("release.json")));
-const scripts = ["ledger.js", "ledger-storage.js", "categories.js", "xlsx.js", "itinerary.js", "restaurants.js", "cover.js", "receipts.js", "xlsx-receipts.js", "receipt-editor.js", "backup.js", "settings.js", "ai-client.js", "ai-settings.js", "ai-history.js", "ai-images.js", "receipt-recognizer.js", "ai-chat.js", "receipt-match.js", "receipt-batch.js", "settlement-view.js", "spending-stats.js", "app.js", "updates.js"]
+const scripts = ["ledger.js", "ledger-storage.js", "categories.js", "xlsx.js", "itinerary.js", "restaurants.js", "cover.js", "receipts.js", "xlsx-receipts.js", "receipt-editor.js", "backup.js", "exchange.js", "settings.js", "ai-client.js", "ai-settings.js", "ai-history.js", "ai-images.js", "receipt-recognizer.js", "ai-chat.js", "receipt-match.js", "receipt-batch.js", "settlement-view.js", "spending-stats.js", "app.js", "updates.js"]
   .flatMap(name => {
     if (experience && name === "ledger-storage.js") return [file("field/sample.js")];
     if (experience && name === "updates.js") return [];
     if (name === "app.js") {
-      const modules = ["answers", "person", "postcard", "budget", "duplicates", "review", "payments", "settlement-card", "experience"];
+      const modules = ["answers", "person", "postcard", "budget", "duplicates", "review", "payments", "settlement-card", "itinerary-badge", "experience"];
       if (experience) modules.push("workshop");
       return modules.map(mod => file(`field/${mod}.js`)).concat(file(name));
     }
@@ -34,7 +34,7 @@ const scripts = ["ledger.js", "ledger-storage.js", "categories.js", "xlsx.js", "
   }).join("\n;\n");
 const runtime = artwork.reduce((source, asset) => source.replace(asset.placeholder,
   () => hosted ? asset.path : `data:image/webp;base64,${asset.contents.toString("base64")}`), scripts);
-const fieldStyles = ["experience", "handcraft", "person", "budget", "duplicates", "review", "payments"];
+const fieldStyles = ["experience", "handcraft", "itinerary-badge", "pocket", "person", "budget", "duplicates", "review", "payments"];
 if (!experience) fieldStyles.push("production");
 const localStyles = [styles, ...fieldStyles.map(mod=>file(`field/${mod}.css`))].join("\n");
 const localRuntime = experience ? `(() => {

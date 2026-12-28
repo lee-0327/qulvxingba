@@ -47,6 +47,10 @@
               <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-export"${canExport}>导出 Excel</button></div>
             </li>
             <li class="settings-row">
+              <div class="settings-row-copy"><strong>微信轻量分享</strong><p>只含当前账本。隐藏姓名、项目原文和地点，默认不带图。每份不超过 1.5 MB。</p></div>
+              <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-share"${canExport}>生成分享版</button></div>
+            </li>
+            <li class="settings-row">
               <div class="settings-row-copy"><strong>复制账单到微信</strong><p>含支出明细和 AA 结算，复制后到微信粘贴。</p></div>
               <div class="settings-row-actions"><button class="button quiet" type="button" data-action="settings-copy"${canExport}>复制账单</button></div>
             </li>
@@ -57,11 +61,11 @@
           <div class="settings-heading"><h3 id="settings-data-title">${settingIcon("备份")}备份与恢复</h3><p>旅行资料保存在当前浏览器。换设备或清理浏览器前，先导出一份备份。</p></div>
           <ul class="settings-rows">
             <li class="settings-row">
-              <div class="settings-row-copy"><strong>备份全部旅行</strong><p>包含行程、餐厅、同行人、支出、凭证照片和旅行封面。文件可直接读取，请妥善保存。</p></div>
+              <div class="settings-row-copy"><strong>完整归档全部旅行</strong><p>包含行程、餐厅、同行人、支出、凭证照片和旅行封面。文件可直接读取，请妥善保存。</p></div>
               <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-backup">导出 JSON 备份</button></div>
             </li>
             <li class="settings-row">
-              <div class="settings-row-copy"><strong>从备份恢复</strong><p>选择之前导出的 JSON。恢复会合并旅行，已有的同一账本会跳过。</p></div>
+              <div class="settings-row-copy"><strong>从备份恢复</strong><p>选择归档或分享版 JSON，先预览差异，再合并新增记录。已有记录不会被覆盖。</p></div>
               <div class="settings-row-actions"><button class="button quiet" type="button" data-action="settings-restore">恢复 JSON 备份</button></div>
             </li>
           </ul>

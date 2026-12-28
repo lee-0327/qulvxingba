@@ -1,0 +1,700 @@
+/* ==========================================================================
+   去旅行吧 · 行程卡锯齿小票角标 + 轻盈展开 + 滑出式和纸便利贴弹条
+   ========================================================================== */
+
+/* 底部安全留白：防止五栏悬浮底栏遮挡最末一张行程卡的操作按钮与角标 */
+.itinerary-panel {
+  padding-bottom: calc(var(--travel-nav-height, 64px) + var(--travel-nav-bottom, 0px) + 28px);
+}
+
+/* 餐厅排期小食碗贴纸（吃什么 → 行程 → 花销视觉缝合） */
+.plan-food-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--ink-stroke, #23211E);
+  border-radius: 999px;
+  background: rgba(242, 192, 169, 0.34);
+  color: var(--ink, #23211E);
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.35;
+  box-shadow: 1px 1px 0 var(--ink-stroke, #23211E);
+}
+
+.plan-food-sticker svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* 行程卡手账感轻描边与底部角标留白 */
+.plan-item .plan-card {
+  position: relative;
+  border: 1px solid rgba(35, 33, 30, 0.16);
+  box-shadow: 1px 1px 0 rgba(35, 33, 30, 0.12);
+}
+
+.plan-card.has-receipt-stub {
+  padding-bottom: 6px;
+}
+
+/* 行程卡操作区：让锯齿小票角标与「＋ 追加」「✎ 速记」在 320px 下也能自然换行不挤出屏幕 */
+.plan-card .item-actions {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.plan-sticky-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 0 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #655F56);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.plan-sticky-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .plan-sticky-trigger:hover {
+    color: var(--accent, #2B6350);
+  }
+}
+
+/* ── 1. 锯齿小票角标 + 原地轻盈展开 ───────────────────────────────── */
+
+.plan-costs.receipt-stub {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 2px 0;
+  color: var(--ink, #23211E);
+}
+
+.plan-costs.receipt-stub[open] {
+  flex: 1 1 100%;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* 收起态：暖琥珀荧光笔锯齿小票角标 */
+.plan-costs.receipt-stub > summary.receipt-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 11px 9px 10px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-bottom: 0;
+  border-radius: 10px 10px 2px 2px;
+  background: linear-gradient(180deg, #FFF7DC 0%, #FBE9B2 100%);
+  color: var(--ink, #23211E);
+  font-size: 12.5px;
+  font-weight: 680;
+  line-height: 1.25;
+  box-shadow: 2px 0 0 rgba(35, 33, 30, 0.9);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.plan-costs.receipt-stub > summary.receipt-badge::-webkit-details-marker {
+  display: none;
+}
+
+/* 覆盖旧版 experience.css 的伪元素三角 */
+.plan-costs.receipt-stub > summary.receipt-badge::after {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  bottom: -5px;
+  height: 6px;
+  margin: 0;
+  transform: none;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #FBE9B2 50%, transparent 50%) 0 0 / 8px 6px repeat-x,
+    linear-gradient(-135deg, #FBE9B2 50%, transparent 50%) 0 0 / 8px 6px repeat-x;
+  filter: drop-shadow(0 1.4px 0 #23211E);
+}
+
+.plan-costs.receipt-stub[open] > summary.receipt-badge {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--line-dashed, rgba(35, 33, 30, 0.28));
+  border-radius: 11px 11px 0 0;
+  background: #FFF6D8;
+  box-shadow: 2px 2px 0 var(--ink-stroke, #23211E);
+}
+
+.plan-costs.receipt-stub[open] > summary.receipt-badge::after {
+  display: none;
+}
+
+.receipt-badge-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.receipt-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--strong, #235342);
+}
+
+.receipt-badge-amount {
+  font-weight: 760;
+  font-size: 13.5px;
+  color: var(--ink, #23211E);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-badge-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(43, 99, 80, 0.13);
+  color: var(--strong, #235342);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.receipt-badge-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-left: 2px;
+  color: var(--muted, #655F56);
+  transition: transform 0.18s ease;
+}
+
+.plan-costs.receipt-stub[open] .receipt-badge-caret {
+  transform: rotate(180deg);
+}
+
+/* 情境自解释微提示（非蒙层、非气泡弹窗，铅笔浅字，用过 2 次自动消失） */
+.receipt-cue {
+  display: block;
+  flex: 1 0 100%;
+  margin: 4px 2px 2px;
+  color: var(--muted, #655F56);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+.plan-costs.receipt-stub[open] + .receipt-cue {
+  display: none;
+}
+
+/* 展开后的轻盈小票存根主体 */
+.receipt-stub-body {
+  position: relative;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0 0 3px 3px;
+  background: #FFFDF7;
+  padding: 4px 9px 10px;
+  box-shadow: 2px 2px 0 var(--ink-stroke, #23211E);
+  animation: receiptStubReveal 0.18s ease-out;
+}
+
+.receipt-stub-body::after {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  bottom: -6px;
+  height: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #FFFDF7 50%, transparent 50%) 0 0 / 10px 7px repeat-x,
+    linear-gradient(-135deg, #FFFDF7 50%, transparent 50%) 0 0 / 10px 7px repeat-x;
+  filter: drop-shadow(0 1.5px 0 #23211E);
+}
+
+@keyframes receiptStubReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.receipt-stub-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.receipt-stub .plan-cost-row.receipt-stub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px dashed rgba(35, 33, 30, 0.15);
+  background: transparent;
+  color: var(--ink, #23211E);
+  text-align: left;
+  cursor: pointer;
+}
+
+.receipt-stub .plan-cost-row.receipt-stub-row:last-child {
+  border-bottom: 0;
+}
+
+.receipt-stub-row[hidden] {
+  display: none;
+}
+
+.receipt-stub-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.receipt-stub-title {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--ink, #23211E);
+  overflow-wrap: anywhere;
+}
+
+.receipt-stub-sub {
+  font-size: 11px;
+  color: var(--muted, #655F56);
+  line-height: 1.3;
+}
+
+.receipt-stub-price {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--strong, #235342);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-stub-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border: 1px dashed rgba(35, 33, 30, 0.24);
+  border-radius: 8px;
+  background: var(--surface-warm, #F5EFE3);
+  color: var(--strong, #235342);
+  font-size: 12px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.receipt-stub-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-dashed, rgba(35, 33, 30, 0.24));
+}
+
+.receipt-stub-hint {
+  font-size: 11px;
+  color: var(--muted, #655F56);
+}
+
+.receipt-stub-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink-stroke, #23211E);
+  border-radius: 999px;
+  background: #FFF4CC;
+  color: var(--ink, #23211E);
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 1px 1px 0 var(--ink-stroke, #23211E);
+  cursor: pointer;
+}
+
+.receipt-stub-quick:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ── 2. 滑出式和纸便利贴弹条（不占主屏空间） ───────────────────────── */
+
+.washi-sticky-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--travel-nav-height, 64px) + var(--travel-nav-bottom, 0px) + 12px);
+  z-index: 42;
+  width: min(calc(100vw - 24px), 440px);
+  padding: 13px 14px 11px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 14px;
+  background-color: #FFF7D6;
+  background-image: radial-gradient(circle, rgba(35, 33, 30, 0.05) 0.7px, transparent 0.7px);
+  background-size: 5px 5px;
+  color: var(--ink, #23211E);
+  box-shadow: var(--shadow-sticker-lg, 3px 3px 0 #23211E), 0 10px 24px rgba(35, 33, 30, 0.14);
+  transform: translate(-50%, calc(100% + 40px)) rotate(-0.8deg);
+  opacity: 0;
+  pointer-events: none;
+  touch-action: pan-y;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.washi-sticky-bar.is-open {
+  transform: translate(-50%, 0) rotate(-0.6deg);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.washi-sticky-bar.is-dragging {
+  transition: none;
+}
+
+.washi-sticky-bar.is-tearing {
+  transform: translate(calc(-50% - 115%), -12px) rotate(-10deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease-in, opacity 0.2s ease-in;
+}
+
+.washi-sticky-bar[hidden] {
+  display: none;
+}
+
+/* 顶部半透明和纸胶带 */
+.washi-sticky-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(1.6deg);
+  width: 74px;
+  height: 18px;
+  pointer-events: none;
+  background-color: rgba(156, 212, 186, 0.56);
+  background-image: repeating-linear-gradient(-52deg, rgba(255, 253, 249, 0.45) 0 4px, transparent 4px 9px);
+  border-top: 1px solid rgba(35, 33, 30, 0.14);
+  border-bottom: 1px solid rgba(35, 33, 30, 0.14);
+  clip-path: polygon(3% 0%,97% 0%,100% 16%,96% 34%,100% 52%,96% 70%,100% 86%,97% 100%,3% 100%,0% 84%,4% 66%,0% 48%,4% 30%,0% 14%);
+}
+
+.washi-sticky-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.washi-sticky-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--strong, #235342);
+}
+
+.washi-sticky-badge span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.washi-sticky-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted, #655F56);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.washi-sticky-close:hover {
+  background: rgba(35, 33, 30, 0.08);
+  color: var(--ink, #23211E);
+}
+
+.washi-sticky-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.washi-sticky-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 10px;
+  background: #FFFDF9;
+  color: var(--ink, #23211E);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.washi-sticky-input:focus {
+  outline: 2px solid var(--accent, #2B6350);
+  outline-offset: 1px;
+}
+
+.washi-sticky-summary {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 680;
+  line-height: 1.45;
+  color: var(--ink, #23211E);
+  overflow-wrap: anywhere;
+}
+
+.washi-sticky-summary strong {
+  color: var(--strong, #235342);
+  font-variant-numeric: tabular-nums;
+}
+
+.washi-sticky-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.washi-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 1px solid rgba(35, 33, 30, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.85);
+  color: var(--ink, #23211E);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.washi-chip-btn[data-active="true"] {
+  border-color: var(--ink-stroke, #23211E);
+  background: #E5EFE8;
+  color: var(--strong, #235342);
+}
+
+.washi-sticky-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinnabar, #B84A32);
+}
+
+.washi-sticky-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.washi-sticky-full {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px dashed rgba(35, 33, 30, 0.36);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted, #655F56);
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.washi-sticky-save {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 11px;
+  background: var(--strong, #235342);
+  color: #FFFDF9;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink-stroke, #23211E);
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.washi-sticky-save:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink-stroke, #23211E);
+}
+
+.washi-sticky-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 情境自解释底边浅铅笔字（仅前 2 次出现） */
+.washi-sticky-cue {
+  margin: 7px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(35, 33, 30, 0.16);
+  color: var(--muted, #655F56);
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+/* 猫咪爪印绿印章微动效（啪一下盖章入账） */
+.washi-paw-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 13px;
+  background: rgba(255, 247, 214, 0.94);
+  color: var(--strong, #235342);
+  font-family: var(--font-hand, cursive);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  animation: pawStampPop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.washi-paw-stamp[hidden] {
+  display: none;
+}
+
+.washi-paw-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 2px solid var(--strong, #235342);
+  border-radius: 12px;
+  background: rgba(156, 212, 186, 0.28);
+  transform: rotate(-4deg);
+}
+
+.washi-paw-seal svg {
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes pawStampPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.38) rotate(-9deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+
+/* ── 响应式适配（320px 极窄屏 & 桌面端 ≥600px） ───────────────────── */
+
+@media (max-width: 365px) {
+  .plan-costs.receipt-stub > summary.receipt-badge {
+    padding: 5px 8px 8px 8px;
+    font-size: 12px;
+  }
+  .receipt-badge-amount {
+    font-size: 12.5px;
+  }
+  .receipt-stub-body {
+    padding: 4px 7px 9px;
+  }
+  .washi-sticky-bar {
+    width: calc(100vw - 16px);
+    padding: 12px 11px 10px;
+  }
+  .washi-sticky-save {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-costs.receipt-stub > summary.receipt-badge,
+  .receipt-badge-caret,
+  .receipt-stub-body,
+  .washi-sticky-bar,
+  .washi-sticky-bar.is-tearing,
+  .washi-sticky-save,
+  .washi-paw-stamp {
+    transition: none;
+    animation: none;
+  }
+}

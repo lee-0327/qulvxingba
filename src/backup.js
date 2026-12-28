@@ -3,6 +3,7 @@
 
   const format = "qingji-trip-backup";
   const schemaVersion = 1;
+  const shareSchemaVersion = 2;
   const maxBytes = 64 * 1024 * 1024;
   const maxExpenseCents = 99_999_999_999;
   const badData = "备份数据不完整或已损坏，请重新导出备份。";
@@ -28,7 +29,8 @@
 
   function identifier(value) {
     check(typeof value === "string" && value.length <= 256 && Boolean(value.trim())
-      && !/[\u0000-\u001f\u007f]/.test(value));
+      && !/[\u0000-\u001f\u007f<>"'`]/.test(value)
+      && !["__proto__", "prototype", "constructor"].includes(value));
     return value;
   }
 
@@ -128,6 +130,10 @@
       id: identifier(expense.id), title: text(expense.title, true), amountCents, payerId, participantIds,
       date: calendarDate(expense.date), category: text(expense.category), place: text(expense.place)
     }, [["restaurantId", identifier], ["itineraryId", identifier]]);
+    if (expense.scope !== undefined) {
+      check(["trip", "node", "common"].includes(expense.scope), "支出归属无效，请检查备份。");
+      normalized.scope = expense.scope;
+    }
     if (Object.hasOwn(expense, "receiptImages")) normalized.receiptImages = receiptImages(expense.receiptImages);
     return normalized;
   }
@@ -155,7 +161,7 @@
     if (trip.payments !== undefined) {
       normalized.payments = list(trip.payments, (value) => {
         const {id, fromId, toId, amountCents, date} = object(value);
-        return {id, fromId, toId, amountCents, date};
+        return {id: identifier(id), fromId: identifier(fromId), toId: identifier(toId), amountCents, date};
       });
     }
     if (normalized.budgetCents !== undefined || normalized.payments !== undefined) {
@@ -184,11 +190,17 @@
     return {version: 1, trips, activeId};
   }
 
+  // Keep JSON data lossless even if a file is later embedded in an HTML document.
+  function encode(value, indent) {
+    return JSON.stringify(value, null, indent).replace(/[<>&\u2028\u2029]/g,
+      ch => "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"));
+  }
+
   function download(state) {
     const data = normalizeState(state);
     const now = new Date();
     const exportedAt = now.toISOString();
-    const contents = JSON.stringify({format, schemaVersion, exportedAt, data}, null, 2);
+    const contents = encode({format, schemaVersion, exportedAt, data}, 2);
     const blob = new Blob([contents], {type: "application/json;charset=utf-8"});
     check(blob.size <= maxBytes, tooLarge);
 
@@ -218,9 +230,21 @@
     try { raw = await file.text(); } catch { throw new Error("无法读取备份文件，请重新选择后再试。"); }
     try { parsed = JSON.parse(raw.replace(/^\uFEFF/, "")); } catch { throw new Error("无法解析这个 JSON 文件，请选择完整的备份。"); }
     check(parsed?.format === format, "请选择由「去旅行吧」导出的 JSON 备份。");
-    check(parsed.schemaVersion === schemaVersion, "暂不支持这个备份版本，请更新「去旅行吧」后再试。");
+    const isShare = parsed.mode === "share";
+    if (isShare) {
+      check(parsed.schemaVersion === shareSchemaVersion, "暂不支持这个分享版本，请更新「去旅行吧」后再试。");
+    } else {
+      check(parsed.mode === undefined, "暂不支持这个备份类型，请更新「去旅行吧」后再试。");
+      check(parsed.schemaVersion === schemaVersion, "暂不支持这个备份版本，请更新「去旅行吧」后再试。");
+    }
     check(typeof parsed.exportedAt === "string" && Number.isFinite(Date.parse(parsed.exportedAt)));
     const state = normalizeState(parsed.data);
+    if (isShare) {
+      check(file.size <= 1500000 && state.trips.length === 1);
+      check(Number.isSafeInteger(parsed.part) && Number.isSafeInteger(parsed.parts)
+        && parsed.part > 0 && parsed.parts >= parsed.part);
+      state.share = {part: parsed.part, parts: parsed.parts};
+    }
     const verifiedReceipts = new Set();
     for (const {coverPhoto, expenses} of state.trips) {
       if (coverPhoto) check(await globalThis.TravelCover.canDecode(coverPhoto), badCover);
@@ -235,5 +259,5 @@
     return state;
   }
 
-  globalThis.TravelBackup = Object.freeze({download, read});
+  globalThis.TravelBackup = Object.freeze({download, read, encode, normalizeState, format, schemaVersion, shareSchemaVersion});
 })();

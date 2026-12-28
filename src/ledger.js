@@ -4,7 +4,7 @@
   const MAX_EXPENSE_CENTS = 99_999_999_999;
   const AMOUNT = /^(?:\+\s*)?(?:(?:¥|人民币|RMB|CNY)\s*)?(\d+|[1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d{1,2}))?(?:\s*(?:元|块钱?|人民币|RMB|CNY))?$/i;
   const QUICK_AMOUNT = /(?:[+-]\s*)?(?:(?:¥|人民币|RMB|CNY)\s*)?\d+(?:[.,]\d+)*(?:\s*(?:元|块钱?|人民币|RMB|CNY))?/gi;
-  const COUNT_UNIT = /^(?:人|位|张|个|份|杯|瓶|斤|件|套|趟|次|公里|分钟|小时|号|年|月|日|天|折)/;
+  const COUNT_UNIT = /^(?:人|位|张|个|份|杯|瓶|斤|件|套|趟|次|公里|分钟|小时|号|年|月|日|天|晚(?!饭|餐)|间|折)/;
 
   function isExpenseAmount(cents) {
     return Number.isSafeInteger(cents) && cents > 0 && cents <= MAX_EXPENSE_CENTS;
@@ -42,7 +42,8 @@
       .map((part) => part.replace(/^[\s,、:;。=]+|[\s,、:;。=]+$/g, ''))
       .filter(Boolean)
       .join(' ');
-    return title ? { title, amountCents } : null;
+    if (!title || title.length > 70 || /人均|每人|每位|每晚|每份|退款|退了|退回|预计|预算|转账|收入|报销|还款|[×*÷]|(?:USD|EUR|JPY|HKD|美元|美金|港币|日元|欧元|泰铢|[$€£])|\d+\s*(?:元|块)\s*[/／]/i.test(text)) return null;
+    return { title, amountCents, category: globalThis.TravelCategories?.classify(title) || "其他" };
   }
 
   function splitEven(amountCents, participantIds) {
@@ -139,6 +140,7 @@
     }
     let totalCents = 0;
     let sharedCents = 0;
+    let commonCents = 0;
 
     for (const expense of trip.expenses) {
       const { amountCents, payerId, participantIds, category, date } = expense;
@@ -151,6 +153,7 @@
       // Every individual sum is bounded by the trip total.
       if (!Number.isSafeInteger(totalCents + amountCents)) throw new RangeError('旅行总金额超出计算上限');
       totalCents += amountCents;
+      if (expense.scope === "common") commonCents += amountCents;
       const count = participants.length;
       if (!groupsByCount.has(count)) groupsByCount.set(count, emptySplitGroup(count));
       const group = groupsByCount.get(count);
@@ -178,7 +181,7 @@
       if (!Number.isSafeInteger(balance.netCents)) throw new RangeError('待结算金额超出计算上限。');
     }
     const splitGroups = [...groupsByCount.values()].sort((a, b) => b.count - a.count);
-    return { totalCents, sharedCents, sharedShares, balances, transfers: suggestTransfers(balances), categoryTotals, dailyTotals, splitGroups };
+    return { totalCents, commonCents, sharedCents, sharedShares, balances, transfers: suggestTransfers(balances), categoryTotals, dailyTotals, splitGroups };
   }
 
   globalThis.TripLedger = Object.freeze({ parseAmount, parseQuickEntry, splitEven, splitGroupLabel, summarize });

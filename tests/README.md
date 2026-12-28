@@ -14,6 +14,10 @@
 
 如果构建一致性检查失败，先查 `git diff`。确认过源码后运行 `npm run build`，再运行 `npm test`。如要本机预览正式版，可在独立浏览器环境使用 `python -m http.server 8000 --bind 127.0.0.1` 并访问 `http://127.0.0.1:8000/`。预览完成后关闭本地服务。
 
+[check-exchange.cjs](check-exchange.cjs) 用虚构数据验证分类、公共归属、导入校验、冲突处理、11,000 笔分卷合并与旧版 v29 拒绝 v30 分享包路径。浏览器账本用例同时覆盖分类记忆、公共开销、分享缩略图、取消和重复导入。
+
+[check-itinerary-badge.cjs](check-itinerary-badge.cjs) 验证行程锯齿小票角标、前 3 笔默认展示、公共开销过滤、餐厅排期贴纸与和纸便利贴离线解析。
+
 ## 浏览器与导出检查
 
 首次准备环境需要联网安装 Playwright 测试依赖及浏览器，并为 Python 3 安装 Pillow 和 openpyxl。建议使用独立的 Python 虚拟环境。以下示例假定激活后可以运行 `python`。

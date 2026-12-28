@@ -63,9 +63,27 @@
       <div class="field-picture">${image}
         <button class="field-cover-edit" type="button" data-action="edit-trip" aria-label="旅行设置">${edit}<span>旅行设置</span></button>
         <div class="field-cover-copy"><h1>${ctx.escapeHtml(trip.name)}</h1><p>${ctx.escapeHtml(info)}</p></div>
-      </div>${next}</section>`;
+      </div>${next}</section>${view === "itinerary" ? pocket(trip,ctx,true) : ""}`;
   }
   const catEmpty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" fill="none" stroke="#23211E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="34" y="74" width="92" height="54" rx="8"/><path d="M62 74v-8a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v8"/><line x1="80" y1="78" x2="80" y2="128"/><line x1="34" y1="101" x2="126" y2="101"/><ellipse cx="80" cy="46" rx="20" ry="18"/><path d="M66 32l-7-12 12 9"/><path d="M94 32l7-12-12 9"/><ellipse cx="73" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><ellipse cx="87" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><path d="M78 50q2 2 4 0"/><line x1="58" y1="46" x2="68" y2="48"/><line x1="58" y1="50" x2="68" y2="51"/><line x1="92" y1="48" x2="102" y2="46"/><line x1="92" y1="51" x2="102" y2="50"/><path d="M99 64q18-8 16-22-1-8-7-6"/><ellipse cx="62" cy="76" rx="7" ry="4.5"/><ellipse cx="98" cy="76" rx="7" ry="4.5"/><path d="M46 92q-3-5 2-8"/><path d="M114 92q3-5-2-8"/></svg>';
+
+  function pocket(trip, {money, escapeHtml: h}, showUnlinked = false) {
+    const plans = new Set((trip.itinerary || []).map(plan => plan.id));
+    const common = trip.expenses.filter(row => row.scope === "common");
+    const other = showUnlinked ? trip.expenses.filter(row => row.scope !== "common" && !plans.has(row.itineraryId)) : [];
+    const total = rows => money(rows.reduce((sum, row) => sum + row.amountCents, 0));
+    const list = rows => rows.map(row => `<button type="button" data-action="edit-expense" data-id="${h(row.id)}">
+      <span>${h(row.date)} · ${h(row.title)}</span><b>${money(row.amountCents)}</b></button>`).join("");
+    return `<div class="common-pocket">
+      <details>
+        <summary>公共开销袋 · ${common.length} 笔 <strong>${total(common)}</strong>${other.length ? `<small>另有 ${other.length} 笔未关联行程</small>` : ""}</summary>
+        <p>公共开销已计入总额，按每笔所选成员分摊。</p>
+        ${list(common)}
+        ${other.length ? `<p>未关联行程 · ${total(other)}</p>${list(other)}` : ""}
+      </details>
+      <button type="button" class="button quiet compact" data-action="new-common">＋ 公共开销</button>
+    </div>`;
+  }
 
   function ledger(trip, summary, ctx) {
     const {balances, totalCents, sharedCents, sharedShares} = summary;
@@ -77,6 +95,7 @@
     const pair = (title,price) => `<div><dt>${title}</dt><dd>${price}</dd></div>`;
     return `<section class="field-bill">
       <div class="field-bill-heading"><h1>${h(trip.name)}</h1><button type="button" class="button" data-action="new-expense">＋ 记一笔</button></div>
+      ${pocket(trip,ctx)}
       ${empty ? `<div class="bill-empty">${catEmpty}<p>还没有记账，出发记第一笔吧 🧾</p></div>` : `
       <dl class="field-numbers">${pair("实际支出",money(totalCents))}${pair("分摊总数",money(sharedCents))}${pair("共同人均参考",sharedAverage)}</dl>
       ${TripBudget.strip(trip,summary,ctx)}
@@ -97,6 +116,7 @@
 
   function handle(action, button, trip, ctx) {
     if (!trip) return false;
+    if (globalThis.TripItineraryBadge?.handle(action, button, trip, ctx)) return true;
     if (action === "field-budget") {
       TripBudget.open(trip,ctx);
       return true;
@@ -154,6 +174,7 @@
   function beforeView(trip, view) {
     currentView = view;
     lastClock = clock(trip);
+    globalThis.TripItineraryBadge?.onViewChange?.(view);
     globalThis.TripWorkshopUI?.beforeView(trip,view);
   }
   function afterView(trip, view, ctx) {
@@ -216,6 +237,7 @@
         add.setAttribute("aria-label", add.textContent + " · " + item.querySelector("h3").textContent);
       }
     }
+    globalThis.TripItineraryBadge?.enhanceItinerary?.(panel, trip, ctx);
   }
 
   // Simple local drafts require a positive, unambiguous price and explicit review.
@@ -246,14 +268,10 @@
       return {message:`${p.date===ctx.today() ? "今天" : p.date} ${p.time}，${p.title}。`,highlights:[p.place && {label:"地点",value:p.place}, p.notes && {label:"备注",value:p.notes}].filter(Boolean)};
     }
     if (globalThis.TravelAI?.hasConnection && navigator.onLine !== false) return;
-    const match = query.match(/^(?:帮我记一笔|记一笔|记下|记|今天)?\s*([^\d\s，,。！？?]{1,14})\s*(\d+(?:\.\d{1,2})?)\s*(?:元|块)?$/);
-    if (match && !/明天|昨天|上周|前天|预算|转账|报销|退款|退回|预计|付给|借|还款|明早|收入|减免|[\-+]/.test(match[1])) {
-      const amountCents = TripLedger.parseAmount(match[2]);
-      const title = match[1];
-      const category = /打车|公交|动车|车票|地铁|出租车/.test(title) ? "交通"
-        : /饭|早餐|午餐|晚餐|咖啡|米线|奶茶|火锅/.test(title) ? "餐饮"
-        : /客栈|酒店|民宿/.test(title) ? "住宿" : /门票/.test(title) ? "门票" : "其他";
-      if (amountCents && (category !== "其他" || /^(记|帮我记)/.test(query))) return {
+    const draft = TripLedger.parseQuickEntry(query.replace(/^(?:帮我记一笔|记一笔|记下|记(?!念品)|今天)\s*/, ""));
+    if (draft && !/明天|昨天|上周|前天|预算|转账|报销|退款|退回|预计|付给|借|还款|明早|收入|减免|[\-+?？]|[年月日号]|每晚|每位/.test(draft.title)) {
+      const {amountCents, title, category} = draft;
+      if (category !== "其他" || /^(记|帮我记)/.test(query)) return {
         message:"已按今天生成草稿，请核对日期、垫付人和分摊人。", actions:[{kind:"expense",title,category,date:ctx.today(),amountCents,currency:"CNY",paymentState:"unknown"}]
       };
     }
@@ -269,6 +287,7 @@
     $("switch-button").textContent = "切换";
     $("ai-heading").textContent = "AI记";
     document.querySelector(".split-tools").insertAdjacentHTML("afterend",'<div id="field-impact" role="status" hidden><span></span><strong></strong></div>');
+    globalThis.TripItineraryBadge?.mount?.(ctx);
     globalThis.TripWorkshopUI?.mount(ctx);
     setInterval(() => {
       const trip = ctx.getTrip();

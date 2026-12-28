@@ -5052,6 +5052,746 @@ body, .paper-texture {
   .bill-links button, .field-bill-heading .button, .field-members button { transition: none; }
 }
 
+/* ==========================================================================
+   去旅行吧 · 行程卡锯齿小票角标 + 轻盈展开 + 滑出式和纸便利贴弹条
+   ========================================================================== */
+
+/* 底部安全留白：防止五栏悬浮底栏遮挡最末一张行程卡的操作按钮与角标 */
+.itinerary-panel {
+  padding-bottom: calc(var(--travel-nav-height, 64px) + var(--travel-nav-bottom, 0px) + 28px);
+}
+
+/* 餐厅排期小食碗贴纸（吃什么 → 行程 → 花销视觉缝合） */
+.plan-food-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--ink-stroke, #23211E);
+  border-radius: 999px;
+  background: rgba(242, 192, 169, 0.34);
+  color: var(--ink, #23211E);
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.35;
+  box-shadow: 1px 1px 0 var(--ink-stroke, #23211E);
+}
+
+.plan-food-sticker svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+/* 行程卡手账感轻描边与底部角标留白 */
+.plan-item .plan-card {
+  position: relative;
+  border: 1px solid rgba(35, 33, 30, 0.16);
+  box-shadow: 1px 1px 0 rgba(35, 33, 30, 0.12);
+}
+
+.plan-card.has-receipt-stub {
+  padding-bottom: 6px;
+}
+
+/* 行程卡操作区：让锯齿小票角标与「＋ 追加」「✎ 速记」在 320px 下也能自然换行不挤出屏幕 */
+.plan-card .item-actions {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.plan-sticky-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 0 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted, #655F56);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.plan-sticky-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@media (hover: hover) {
+  .plan-sticky-trigger:hover {
+    color: var(--accent, #2B6350);
+  }
+}
+
+/* ── 1. 锯齿小票角标 + 原地轻盈展开 ───────────────────────────────── */
+
+.plan-costs.receipt-stub {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 2px 0;
+  color: var(--ink, #23211E);
+}
+
+.plan-costs.receipt-stub[open] {
+  flex: 1 1 100%;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* 收起态：暖琥珀荧光笔锯齿小票角标 */
+.plan-costs.receipt-stub > summary.receipt-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 11px 9px 10px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-bottom: 0;
+  border-radius: 10px 10px 2px 2px;
+  background: linear-gradient(180deg, #FFF7DC 0%, #FBE9B2 100%);
+  color: var(--ink, #23211E);
+  font-size: 12.5px;
+  font-weight: 680;
+  line-height: 1.25;
+  box-shadow: 2px 0 0 rgba(35, 33, 30, 0.9);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.plan-costs.receipt-stub > summary.receipt-badge::-webkit-details-marker {
+  display: none;
+}
+
+/* 覆盖旧版 experience.css 的伪元素三角 */
+.plan-costs.receipt-stub > summary.receipt-badge::after {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  bottom: -5px;
+  height: 6px;
+  margin: 0;
+  transform: none;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #FBE9B2 50%, transparent 50%) 0 0 / 8px 6px repeat-x,
+    linear-gradient(-135deg, #FBE9B2 50%, transparent 50%) 0 0 / 8px 6px repeat-x;
+  filter: drop-shadow(0 1.4px 0 #23211E);
+}
+
+.plan-costs.receipt-stub[open] > summary.receipt-badge {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed var(--line-dashed, rgba(35, 33, 30, 0.28));
+  border-radius: 11px 11px 0 0;
+  background: #FFF6D8;
+  box-shadow: 2px 2px 0 var(--ink-stroke, #23211E);
+}
+
+.plan-costs.receipt-stub[open] > summary.receipt-badge::after {
+  display: none;
+}
+
+.receipt-badge-main {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.receipt-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--strong, #235342);
+}
+
+.receipt-badge-amount {
+  font-weight: 760;
+  font-size: 13.5px;
+  color: var(--ink, #23211E);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-badge-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(43, 99, 80, 0.13);
+  color: var(--strong, #235342);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.receipt-badge-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-left: 2px;
+  color: var(--muted, #655F56);
+  transition: transform 0.18s ease;
+}
+
+.plan-costs.receipt-stub[open] .receipt-badge-caret {
+  transform: rotate(180deg);
+}
+
+/* 情境自解释微提示（非蒙层、非气泡弹窗，铅笔浅字，用过 2 次自动消失） */
+.receipt-cue {
+  display: block;
+  flex: 1 0 100%;
+  margin: 4px 2px 2px;
+  color: var(--muted, #655F56);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+.plan-costs.receipt-stub[open] + .receipt-cue {
+  display: none;
+}
+
+/* 展开后的轻盈小票存根主体 */
+.receipt-stub-body {
+  position: relative;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0 0 3px 3px;
+  background: #FFFDF7;
+  padding: 4px 9px 10px;
+  box-shadow: 2px 2px 0 var(--ink-stroke, #23211E);
+  animation: receiptStubReveal 0.18s ease-out;
+}
+
+.receipt-stub-body::after {
+  content: "";
+  position: absolute;
+  left: -1.5px;
+  right: -1.5px;
+  bottom: -6px;
+  height: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, #FFFDF7 50%, transparent 50%) 0 0 / 10px 7px repeat-x,
+    linear-gradient(-135deg, #FFFDF7 50%, transparent 50%) 0 0 / 10px 7px repeat-x;
+  filter: drop-shadow(0 1.5px 0 #23211E);
+}
+
+@keyframes receiptStubReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.receipt-stub-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.receipt-stub .plan-cost-row.receipt-stub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-bottom: 1px dashed rgba(35, 33, 30, 0.15);
+  background: transparent;
+  color: var(--ink, #23211E);
+  text-align: left;
+  cursor: pointer;
+}
+
+.receipt-stub .plan-cost-row.receipt-stub-row:last-child {
+  border-bottom: 0;
+}
+
+.receipt-stub-row[hidden] {
+  display: none;
+}
+
+.receipt-stub-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.receipt-stub-title {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--ink, #23211E);
+  overflow-wrap: anywhere;
+}
+
+.receipt-stub-sub {
+  font-size: 11px;
+  color: var(--muted, #655F56);
+  line-height: 1.3;
+}
+
+.receipt-stub-price {
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--strong, #235342);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-stub-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border: 1px dashed rgba(35, 33, 30, 0.24);
+  border-radius: 8px;
+  background: var(--surface-warm, #F5EFE3);
+  color: var(--strong, #235342);
+  font-size: 12px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.receipt-stub-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-dashed, rgba(35, 33, 30, 0.24));
+}
+
+.receipt-stub-hint {
+  font-size: 11px;
+  color: var(--muted, #655F56);
+}
+
+.receipt-stub-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--ink-stroke, #23211E);
+  border-radius: 999px;
+  background: #FFF4CC;
+  color: var(--ink, #23211E);
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 1px 1px 0 var(--ink-stroke, #23211E);
+  cursor: pointer;
+}
+
+.receipt-stub-quick:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* ── 2. 滑出式和纸便利贴弹条（不占主屏空间） ───────────────────────── */
+
+.washi-sticky-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--travel-nav-height, 64px) + var(--travel-nav-bottom, 0px) + 12px);
+  z-index: 42;
+  width: min(calc(100vw - 24px), 440px);
+  padding: 13px 14px 11px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 14px;
+  background-color: #FFF7D6;
+  background-image: radial-gradient(circle, rgba(35, 33, 30, 0.05) 0.7px, transparent 0.7px);
+  background-size: 5px 5px;
+  color: var(--ink, #23211E);
+  box-shadow: var(--shadow-sticker-lg, 3px 3px 0 #23211E), 0 10px 24px rgba(35, 33, 30, 0.14);
+  transform: translate(-50%, calc(100% + 40px)) rotate(-0.8deg);
+  opacity: 0;
+  pointer-events: none;
+  touch-action: pan-y;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.washi-sticky-bar.is-open {
+  transform: translate(-50%, 0) rotate(-0.6deg);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.washi-sticky-bar.is-dragging {
+  transition: none;
+}
+
+.washi-sticky-bar.is-tearing {
+  transform: translate(calc(-50% - 115%), -12px) rotate(-10deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease-in, opacity 0.2s ease-in;
+}
+
+.washi-sticky-bar[hidden] {
+  display: none;
+}
+
+/* 顶部半透明和纸胶带 */
+.washi-sticky-tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(1.6deg);
+  width: 74px;
+  height: 18px;
+  pointer-events: none;
+  background-color: rgba(156, 212, 186, 0.56);
+  background-image: repeating-linear-gradient(-52deg, rgba(255, 253, 249, 0.45) 0 4px, transparent 4px 9px);
+  border-top: 1px solid rgba(35, 33, 30, 0.14);
+  border-bottom: 1px solid rgba(35, 33, 30, 0.14);
+  clip-path: polygon(3% 0%,97% 0%,100% 16%,96% 34%,100% 52%,96% 70%,100% 86%,97% 100%,3% 100%,0% 84%,4% 66%,0% 48%,4% 30%,0% 14%);
+}
+
+.washi-sticky-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.washi-sticky-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--strong, #235342);
+}
+
+.washi-sticky-badge span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.washi-sticky-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -6px -6px -6px 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted, #655F56);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.washi-sticky-close:hover {
+  background: rgba(35, 33, 30, 0.08);
+  color: var(--ink, #23211E);
+}
+
+.washi-sticky-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.washi-sticky-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 10px;
+  background: #FFFDF9;
+  color: var(--ink, #23211E);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.washi-sticky-input:focus {
+  outline: 2px solid var(--accent, #2B6350);
+  outline-offset: 1px;
+}
+
+.washi-sticky-summary {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 680;
+  line-height: 1.45;
+  color: var(--ink, #23211E);
+  overflow-wrap: anywhere;
+}
+
+.washi-sticky-summary strong {
+  color: var(--strong, #235342);
+  font-variant-numeric: tabular-nums;
+}
+
+.washi-sticky-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.washi-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 1px solid rgba(35, 33, 30, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.85);
+  color: var(--ink, #23211E);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.washi-chip-btn[data-active="true"] {
+  border-color: var(--ink-stroke, #23211E);
+  background: #E5EFE8;
+  color: var(--strong, #235342);
+}
+
+.washi-sticky-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cinnabar, #B84A32);
+}
+
+.washi-sticky-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.washi-sticky-full {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px dashed rgba(35, 33, 30, 0.36);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted, #655F56);
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.washi-sticky-save {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 11px;
+  background: var(--strong, #235342);
+  color: #FFFDF9;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink-stroke, #23211E);
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.washi-sticky-save:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink-stroke, #23211E);
+}
+
+.washi-sticky-save:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 情境自解释底边浅铅笔字（仅前 2 次出现） */
+.washi-sticky-cue {
+  margin: 7px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(35, 33, 30, 0.16);
+  color: var(--muted, #655F56);
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+/* 猫咪爪印绿印章微动效（啪一下盖章入账） */
+.washi-paw-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 13px;
+  background: rgba(255, 247, 214, 0.94);
+  color: var(--strong, #235342);
+  font-family: var(--font-hand, cursive);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  animation: pawStampPop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+}
+
+.washi-paw-stamp[hidden] {
+  display: none;
+}
+
+.washi-paw-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 2px solid var(--strong, #235342);
+  border-radius: 12px;
+  background: rgba(156, 212, 186, 0.28);
+  transform: rotate(-4deg);
+}
+
+.washi-paw-seal svg {
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes pawStampPop {
+  0% {
+    opacity: 0;
+    transform: scale(1.38) rotate(-9deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
+}
+
+/* ── 响应式适配（320px 极窄屏 & 桌面端 ≥600px） ───────────────────── */
+
+@media (max-width: 365px) {
+  .plan-costs.receipt-stub > summary.receipt-badge {
+    padding: 5px 8px 8px 8px;
+    font-size: 12px;
+  }
+  .receipt-badge-amount {
+    font-size: 12.5px;
+  }
+  .receipt-stub-body {
+    padding: 4px 7px 9px;
+  }
+  .washi-sticky-bar {
+    width: calc(100vw - 16px);
+    padding: 12px 11px 10px;
+  }
+  .washi-sticky-save {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-costs.receipt-stub > summary.receipt-badge,
+  .receipt-badge-caret,
+  .receipt-stub-body,
+  .washi-sticky-bar,
+  .washi-sticky-bar.is-tearing,
+  .washi-sticky-save,
+  .washi-paw-stamp {
+    transition: none;
+    animation: none;
+  }
+}
+
+.common-pocket {
+  display: flex;
+  gap: 4px 10px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-block: 12px;
+  background: var(--accent-soft);
+  color: var(--strong);
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-small);
+  padding: 5px 10px;
+  font-size: 14px;
+}
+.common-pocket details {flex: 1 1 170px; min-width: 0}
+.common-pocket details[open] {flex-basis: 100%}
+.common-pocket summary {cursor: pointer; padding-block: 11px; overflow-wrap: anywhere}
+.common-pocket summary small {display: block; color: var(--muted); margin-top: 4px}
+.common-pocket strong {display: inline-block; margin-left: 4px; font-variant-numeric: tabular-nums}
+.common-pocket p {margin: 0 0 8px; color: var(--muted); font-size: 13px}
+.common-pocket > button {margin-left: auto; min-height: 44px}
+.common-pocket details button {
+  width: 100%; display: flex; gap: 10px; justify-content: space-between;
+  text-align: left; padding: 10px 0; min-height: 44px; color: var(--ink);
+  background: transparent; border: 0; border-top: 1px solid var(--line); overflow-wrap: anywhere;
+}
+.common-choice {display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px}
+.common-choice input {width: 20px; height: 20px; accent-color: var(--accent)}
+.common-choice small {display: block; color: var(--muted); font-size: 13px}
+#merge-details {overflow-wrap: anywhere; white-space: pre-line; font-size: 14px; line-height: 1.7}
+#merge-details summary {cursor: pointer; padding-block: 10px; font-weight: 650}
+#merge-details details {border-top: 1px solid var(--line)}
+#merge-sheet .sheet-body {overflow: auto; max-height: 58dvh}
+#share-files {display: grid; gap: 8px}
+#share-images label {display: flex; align-items: center; gap: 10px; padding-block: 8px; overflow-wrap: anywhere}
+#share-images img {width: 64px; height: 76px; object-fit: contain}
+#share-images input {width: 20px; height: 20px; flex: none; accent-color: var(--accent)}
+#share-pictures summary {cursor: pointer; color: var(--strong); padding-block: 10px}
+#share-status {font-size: 14px; overflow-wrap: anywhere}
+
 .person-sheet {
   --person-edge: clamp(16px, 5vw, 26px);
   --person-green: #204d40;
@@ -5896,6 +6636,9 @@ body, .paper-texture {
           <label class="field">金额（元）<input id="expense-amount" name="amount" type="text" inputmode="decimal" maxlength="24" placeholder="0.00" required></label>
           <label class="field">项目<input id="expense-title" name="title" maxlength="70" placeholder="例如 晚饭、客栈" required></label>
         </div>
+        <label class="common-choice"><input type="checkbox" id="expense-common">
+          <span>放入公共开销袋<small>全程汇总，仍按下方所选的人分摊</small></span>
+        </label>
         <fieldset class="field-set">
           <legend>谁垫付</legend>
           <div class="pills" id="payer-pills"></div>
@@ -6042,11 +6785,41 @@ body, .paper-texture {
     <div class="sheet-body ai-history-list" id="ai-history-list"></div>
   </dialog>
 
+  <dialog class="sheet" id="share-sheet" aria-labelledby="share-title">
+    <div class="sheet-head"><h2 id="share-title">微信轻量分享</h2>
+      <button type="button" class="button icon-button quiet" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="sheet-body">
+      <p>姓名改为同行人编号。保留日期、分类、金额、分摊、转账和记录编号。省略项目原文、位置、行程、餐厅和封面。</p>
+      <details id="share-pictures">
+        <summary id="share-count"></summary>
+        <p class="hint">请只勾选已遮挡隐私的图片。缩略图仍可能读到原图上的文字。</p>
+        <div id="share-images"></div>
+      </details>
+      <p role="status" id="share-status"></p>
+      <div id="share-files"></div>
+    </div>
+    <div class="sheet-actions"><button type="button" class="button primary" id="share-create">生成 JSON 文件</button></div>
+  </dialog>
+  <dialog class="sheet" id="merge-sheet" aria-labelledby="merge-title">
+    <form method="dialog">
+      <div class="sheet-head"><h2 id="merge-title">核对导入差异</h2></div>
+      <div class="sheet-body">
+        <p id="merge-summary"></p>
+        <p class="hint">只添加缺少的记录。冲突保留本机版本，删除的记录可能重新出现。</p>
+        <div id="merge-details"></div>
+      </div>
+      <div class="sheet-actions">
+        <button type="submit" class="button quiet" value="cancel">取消</button>
+        <button type="submit" class="button primary" id="merge-confirm" value="merge">确认合并</button>
+      </div>
+    </form>
+  </dialog>
   <input id="trip-restore-input" type="file" accept=".json,application/json" hidden>
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":29,"date":"2026-12-28","notes":"手账风全新外观：点阵纸底、贴纸描边卡片、和纸胶带与系统楷体标题；记账页数字格化、入口卡片化并新增空账本猫咪引导插图。"}</script>
+  <script type="application/json" id="app-release">{"version":30,"date":"2026-12-28","notes":["一句话填写可在本机识别金额和分类，保存后记住手动改选的分类。","行程和记账页新增公共开销袋，跨天汇总，按每笔指定的同行人分摊。","行程卡片新增锯齿小票角标展开（默认展示前 3 笔）、餐厅排期贴纸与和纸便利贴速记。","支持轻量分享和完整归档。导入 JSON 可先预览差异，合并新增记录。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -6054,7 +6827,7 @@ body, .paper-texture {
   const MAX_EXPENSE_CENTS = 99_999_999_999;
   const AMOUNT = /^(?:\+\s*)?(?:(?:¥|人民币|RMB|CNY)\s*)?(\d+|[1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d{1,2}))?(?:\s*(?:元|块钱?|人民币|RMB|CNY))?$/i;
   const QUICK_AMOUNT = /(?:[+-]\s*)?(?:(?:¥|人民币|RMB|CNY)\s*)?\d+(?:[.,]\d+)*(?:\s*(?:元|块钱?|人民币|RMB|CNY))?/gi;
-  const COUNT_UNIT = /^(?:人|位|张|个|份|杯|瓶|斤|件|套|趟|次|公里|分钟|小时|号|年|月|日|天|折)/;
+  const COUNT_UNIT = /^(?:人|位|张|个|份|杯|瓶|斤|件|套|趟|次|公里|分钟|小时|号|年|月|日|天|晚(?!饭|餐)|间|折)/;
 
   function isExpenseAmount(cents) {
     return Number.isSafeInteger(cents) && cents > 0 && cents <= MAX_EXPENSE_CENTS;
@@ -6092,7 +6865,8 @@ body, .paper-texture {
       .map((part) => part.replace(/^[\s,、:;。=]+|[\s,、:;。=]+$/g, ''))
       .filter(Boolean)
       .join(' ');
-    return title ? { title, amountCents } : null;
+    if (!title || title.length > 70 || /人均|每人|每位|每晚|每份|退款|退了|退回|预计|预算|转账|收入|报销|还款|[×*÷]|(?:USD|EUR|JPY|HKD|美元|美金|港币|日元|欧元|泰铢|[$€£])|\d+\s*(?:元|块)\s*[/／]/i.test(text)) return null;
+    return { title, amountCents, category: globalThis.TravelCategories?.classify(title) || "其他" };
   }
 
   function splitEven(amountCents, participantIds) {
@@ -6189,6 +6963,7 @@ body, .paper-texture {
     }
     let totalCents = 0;
     let sharedCents = 0;
+    let commonCents = 0;
 
     for (const expense of trip.expenses) {
       const { amountCents, payerId, participantIds, category, date } = expense;
@@ -6201,6 +6976,7 @@ body, .paper-texture {
       // Every individual sum is bounded by the trip total.
       if (!Number.isSafeInteger(totalCents + amountCents)) throw new RangeError('旅行总金额超出计算上限');
       totalCents += amountCents;
+      if (expense.scope === "common") commonCents += amountCents;
       const count = participants.length;
       if (!groupsByCount.has(count)) groupsByCount.set(count, emptySplitGroup(count));
       const group = groupsByCount.get(count);
@@ -6228,7 +7004,7 @@ body, .paper-texture {
       if (!Number.isSafeInteger(balance.netCents)) throw new RangeError('待结算金额超出计算上限。');
     }
     const splitGroups = [...groupsByCount.values()].sort((a, b) => b.count - a.count);
-    return { totalCents, sharedCents, sharedShares, balances, transfers: suggestTransfers(balances), categoryTotals, dailyTotals, splitGroups };
+    return { totalCents, commonCents, sharedCents, sharedShares, balances, transfers: suggestTransfers(balances), categoryTotals, dailyTotals, splitGroups };
   }
 
   globalThis.TripLedger = Object.freeze({ parseAmount, parseQuickEntry, splitEven, splitGroupLabel, summarize });
@@ -6525,13 +7301,74 @@ body, .paper-texture {
   };
 
   function category(label) {
-    const key = label === "用餐" ? "餐饮" : label;
+    const key = label === "用餐" ? "餐饮" : parent(label);
     return Object.hasOwn(types, key) ? types[key] : types.其他;
   }
 
-  const expenseNames = Object.freeze(["餐饮", "住宿", "交通", "门票", "购物", "日用", "其他"]);
+  // A row defines a selectable category, its icon family and local search words.
+  const scenes = [
+    ["机票", "交通", "机票 航班 飞机票 燃油附加费 机场建设费"],
+    ["火车", "交通", "火车 高铁 动车 卧铺 铁路"],
+    ["公交地铁", "交通", "公交 地铁 轻轨 巴士 公共汽车"],
+    ["轮渡", "交通", "轮渡 船票 渡船 游轮"],
+    ["租车", "交通", "租车 包车 租自行车 租电动车"],
+    ["油费", "交通", "加油 油费 汽油 柴油 充电费"],
+    ["路桥费", "交通", "高速费 过路费 过桥费 路桥费 通行费"],
+    ["停车", "交通", "停车 泊车"],
+    ["行李", "交通", "托运 行李 寄存"],
+    ["饮品", "餐饮", "饮品 咖啡 奶茶 矿泉水 果汁 饮料 啤酒"],
+    ["零食", "餐饮", "零食 水果 冰淇淋 小吃 蛋糕"],
+    ["导游", "门票", "导游 讲解 领队"],
+    ["娱乐", "门票", "娱乐 演出 电影 漂流 滑雪 潜水 游乐园 温泉"],
+    ["旅拍", "门票", "旅拍 摄影 拍照 跟拍"],
+    ["纪念品", "购物", "纪念品 特产 伴手礼 明信片"],
+    ["装备", "购物", "装备 帐篷 登山杖 睡袋 租装备"],
+    ["通讯", "日用", "电话卡 流量卡 漫游 通讯 esim sim卡"],
+    ["洗衣", "日用", "洗衣 烘干"],
+    ["医疗", "日用", "医疗 医院 药店 诊所 买药 挂号"],
+    ["保险", "其他", "保险 旅行险 意外险"],
+    ["签证", "其他", "签证 护照 通行证"],
+    ["小费", "其他", "小费 服务费"],
+    ["餐饮", "餐饮", "餐饮 早餐 早饭 午饭 午餐 晚饭 晚餐 夜宵 吃饭 餐厅 火锅 米线 面馆 外卖 饭钱 饭"],
+    ["住宿", "住宿", "住宿 酒店 旅馆 客栈 民宿 青旅 房费 宾馆"],
+    ["交通", "交通", "交通 打车 出租车 的士 网约车 滴滴 拼车 接机 送机 大巴 车票 接送"],
+    ["门票", "门票", "门票 景区 博物馆 索道 缆车 入场券"],
+    ["购物", "购物", "购物 商场 超市 免税店"],
+    ["日用", "日用", "日用 纸巾 防晒 牙刷 雨伞 洗漱"]
+  ];
+  const parents = new Map(scenes.map(([name, group]) => [name, group]));
+  const parent = name => parents.get(name) || name;
+  const expenseNames = Object.freeze([...new Set(["餐饮", "住宿", "交通", "门票", "购物", "日用",
+    ...parents.keys(), "其他"])]);
+  const words = scenes.flatMap(([name,, aliases]) => aliases.split(" ").map(word => [word, name]))
+    .sort(([a], [b]) => b.length - a.length);
+  const memoryKey = "qingji-local-categories-v1";
+  const normalize = title => title.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+
+  function memory() {
+    try {
+      return new Map(JSON.parse(localStorage.getItem(memoryKey) || "[]"));
+    } catch { return new Map(); }
+  }
+
+  function classify(title) {
+    const key = normalize(title);
+    const learned = memory().get(key);
+    if (expenseNames.includes(learned)) return learned;
+    return words.find(([word]) => key.includes(word))?.[1] || "其他";
+  }
+
+  function remember(title, name) {
+    const key = normalize(title);
+    if (!key || !expenseNames.includes(name)) return;
+    const entries = memory();
+    entries.delete(key);
+    entries.set(key, name);
+    try { localStorage.setItem(memoryKey, JSON.stringify([...entries].slice(-100))); }
+    catch { /* Saving an expense must work even with local storage disabled. */ }
+  }
   globalThis.TravelCategories = Object.freeze({
-    expenseNames,
+    expenseNames, classify, remember, parent,
     tone: (label) => category(label)[0],
     mark: (label) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${category(label)[1]}</svg>`
@@ -7035,8 +7872,11 @@ body, .paper-texture {
     return [...new Set([item.place || restaurant?.city, restaurant?.address].filter(Boolean))].join(" · ");
   }
 
-  function linkedCosts(expenses, escapeHtml) {
+  function linkedCosts(expenses, trip, item, escapeHtml) {
     if (!expenses?.length) return "";
+    if (globalThis.TripItineraryBadge) {
+      return globalThis.TripItineraryBadge.renderLinkedCosts(expenses, trip, item, escapeHtml);
+    }
     const total = expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
     return `<details class="plan-costs">
       <summary>已记 ${money(total)} · ${expenses.length} 笔</summary>
@@ -7049,6 +7889,7 @@ body, .paper-texture {
   function renderItem(item, trip, escapeHtml, expenses) {
     const restaurant = restaurantOf(trip, item.restaurantId);
     const place = placeDescription(item, restaurant);
+    const foodSticker = globalThis.TripItineraryBadge?.renderRestaurantSticker?.(item, restaurant, escapeHtml) || "";
     const id = escapeHtml(item.id);
     const kind = kinds.includes(item.kind) ? item.kind : "其他";
     const categories = globalThis.TravelCategories;
@@ -7060,6 +7901,7 @@ body, .paper-texture {
       <div class="plan-card">
         <div class="plan-item-main">
           <div class="plan-item-heading"><span class="category-chip" data-tone="${escapeHtml(categories?.tone(kind) || "other")}">${categories?.mark(kind) || ""}${escapeHtml(kind)}</span><h3>${escapeHtml(item.title)}</h3></div>
+          ${foodSticker}
           ${place ? `<p class="travel-meta">${escapeHtml(place)}</p>` : ""}
           ${item.notes ? `<p class="plan-notes">${escapeHtml(item.notes)}</p>` : ""}
         </div>
@@ -7067,7 +7909,7 @@ body, .paper-texture {
           ${restaurant || globalThis.TripField ? `<button type="button" class="button tonal compact" data-action="plan-record" data-plan-id="${id}">${expenses?.length ? "再记一笔" : "记一笔"}</button>` : ""}
           <button type="button" class="button quiet compact" data-action="plan-edit" data-plan-id="${id}" aria-label="编辑 ${escapeHtml(item.title)}">编辑</button>
         </div>
-        ${linkedCosts(expenses, escapeHtml)}
+        ${linkedCosts(expenses, trip, item, escapeHtml)}
       </div>
     </article>`;
   }
@@ -7081,9 +7923,12 @@ body, .paper-texture {
     const options = dateOptions(days, range, selected, today);
     const singleDay = globalThis.TripField && selected !== "all";
     if (singleDay) queueMicrotask(() => revealDate());
-    const expenses = new Map();
-    if (globalThis.TripField) {
+    const expenses = globalThis.TripItineraryBadge
+      ? globalThis.TripItineraryBadge.buildExpenseMap(trip)
+      : new Map();
+    if (!globalThis.TripItineraryBadge && globalThis.TripField) {
       for (const expense of trip.expenses) {
+        if (expense.scope === "common") continue;
         const id = expense.itineraryId;
         if (!id) continue;
         if (!expenses.has(id)) expenses.set(id, []);
@@ -7661,7 +8506,7 @@ body, .paper-texture {
 
     const entries = new Map();
     for (const expense of trip.expenses ?? []) {
-      if (expense.restaurantId) {
+      if (expense.scope !== "common" && expense.restaurantId) {
         entries.set(expense.restaurantId, (entries.get(expense.restaurantId) ?? 0) + 1);
       }
     }
@@ -8606,6 +9451,7 @@ body, .paper-texture {
 
   const format = "qingji-trip-backup";
   const schemaVersion = 1;
+  const shareSchemaVersion = 2;
   const maxBytes = 64 * 1024 * 1024;
   const maxExpenseCents = 99_999_999_999;
   const badData = "备份数据不完整或已损坏，请重新导出备份。";
@@ -8631,7 +9477,8 @@ body, .paper-texture {
 
   function identifier(value) {
     check(typeof value === "string" && value.length <= 256 && Boolean(value.trim())
-      && !/[\u0000-\u001f\u007f]/.test(value));
+      && !/[\u0000-\u001f\u007f<>"'`]/.test(value)
+      && !["__proto__", "prototype", "constructor"].includes(value));
     return value;
   }
 
@@ -8731,6 +9578,10 @@ body, .paper-texture {
       id: identifier(expense.id), title: text(expense.title, true), amountCents, payerId, participantIds,
       date: calendarDate(expense.date), category: text(expense.category), place: text(expense.place)
     }, [["restaurantId", identifier], ["itineraryId", identifier]]);
+    if (expense.scope !== undefined) {
+      check(["trip", "node", "common"].includes(expense.scope), "支出归属无效，请检查备份。");
+      normalized.scope = expense.scope;
+    }
     if (Object.hasOwn(expense, "receiptImages")) normalized.receiptImages = receiptImages(expense.receiptImages);
     return normalized;
   }
@@ -8758,7 +9609,7 @@ body, .paper-texture {
     if (trip.payments !== undefined) {
       normalized.payments = list(trip.payments, (value) => {
         const {id, fromId, toId, amountCents, date} = object(value);
-        return {id, fromId, toId, amountCents, date};
+        return {id: identifier(id), fromId: identifier(fromId), toId: identifier(toId), amountCents, date};
       });
     }
     if (normalized.budgetCents !== undefined || normalized.payments !== undefined) {
@@ -8787,11 +9638,17 @@ body, .paper-texture {
     return {version: 1, trips, activeId};
   }
 
+  // Keep JSON data lossless even if a file is later embedded in an HTML document.
+  function encode(value, indent) {
+    return JSON.stringify(value, null, indent).replace(/[<>&\u2028\u2029]/g,
+      ch => "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"));
+  }
+
   function download(state) {
     const data = normalizeState(state);
     const now = new Date();
     const exportedAt = now.toISOString();
-    const contents = JSON.stringify({format, schemaVersion, exportedAt, data}, null, 2);
+    const contents = encode({format, schemaVersion, exportedAt, data}, 2);
     const blob = new Blob([contents], {type: "application/json;charset=utf-8"});
     check(blob.size <= maxBytes, tooLarge);
 
@@ -8821,9 +9678,21 @@ body, .paper-texture {
     try { raw = await file.text(); } catch { throw new Error("无法读取备份文件，请重新选择后再试。"); }
     try { parsed = JSON.parse(raw.replace(/^\uFEFF/, "")); } catch { throw new Error("无法解析这个 JSON 文件，请选择完整的备份。"); }
     check(parsed?.format === format, "请选择由「去旅行吧」导出的 JSON 备份。");
-    check(parsed.schemaVersion === schemaVersion, "暂不支持这个备份版本，请更新「去旅行吧」后再试。");
+    const isShare = parsed.mode === "share";
+    if (isShare) {
+      check(parsed.schemaVersion === shareSchemaVersion, "暂不支持这个分享版本，请更新「去旅行吧」后再试。");
+    } else {
+      check(parsed.mode === undefined, "暂不支持这个备份类型，请更新「去旅行吧」后再试。");
+      check(parsed.schemaVersion === schemaVersion, "暂不支持这个备份版本，请更新「去旅行吧」后再试。");
+    }
     check(typeof parsed.exportedAt === "string" && Number.isFinite(Date.parse(parsed.exportedAt)));
     const state = normalizeState(parsed.data);
+    if (isShare) {
+      check(file.size <= 1500000 && state.trips.length === 1);
+      check(Number.isSafeInteger(parsed.part) && Number.isSafeInteger(parsed.parts)
+        && parsed.part > 0 && parsed.parts >= parsed.part);
+      state.share = {part: parsed.part, parts: parsed.parts};
+    }
     const verifiedReceipts = new Set();
     for (const {coverPhoto, expenses} of state.trips) {
       if (coverPhoto) check(await globalThis.TravelCover.canDecode(coverPhoto), badCover);
@@ -8838,7 +9707,273 @@ body, .paper-texture {
     return state;
   }
 
-  globalThis.TravelBackup = Object.freeze({download, read});
+  globalThis.TravelBackup = Object.freeze({download, read, encode, normalizeState, format, schemaVersion, shareSchemaVersion});
+})();
+
+;
+(() => {
+  "use strict";
+  const {format, shareSchemaVersion, encode, normalizeState} = globalThis.TravelBackup;
+  const shareBytes = 1_500_000;
+  const bytes = value => new TextEncoder().encode(encode(value)).length;
+  const $ = id => document.getElementById(id);
+  const labels = {members:"同行人", restaurants:"餐厅", itinerary:"行程", expenses:"支出", payments:"转账"};
+  const amount = cents => "¥" + (cents / 100).toFixed(2);
+
+  // Explicit allowlist. Keep stable row/member IDs for merges and allocation of spare cents.
+  function shareFiles(source, thumbnails = new Map(), limit = shareBytes) {
+    limit = Math.min(limit, shareBytes);
+    const trip = {
+      id: source.id, name: "同行账本",
+      members: source.members.map(({id}, i) => ({id, name:"同行人" + (i + 1)})),
+      expenses: [], payments: []
+    };
+    const exportedAt = new Date().toISOString();
+    const pack = (book, part, parts) => ({format, schemaVersion: shareSchemaVersion, mode:"share", exportedAt, part, parts,
+      data: {version:1, activeId:book.id, trips:[book]}});
+    const count = source.expenses.length + (source.payments || []).length || 1;
+    const base = bytes(pack(trip, count, count));
+    if (base > limit) throw new Error("同行人信息超过分享上限，请使用完整归档。");
+    const books = [trip];
+    let size = base;
+    function add(key, row) {
+      const extra = bytes(row) + 1;
+      if (base + extra > limit) throw new Error("单笔记录超过分享上限，请减少图片或使用完整归档。");
+      if (size + extra > limit) {
+        books.push({...trip, expenses:[], payments:[]});
+        size = base;
+      }
+      books.at(-1)[key].push(row);
+      size += extra;
+    }
+    for (const e of source.expenses) {
+      const {id, date, amountCents, payerId, participantIds} = e;
+      const category = globalThis.TravelCategories.expenseNames.includes(e.category) ? e.category : "其他";
+      const row = {id, date, amountCents, payerId, participantIds, category, title:category, place:"",
+        scope:e.scope === "common" ? "common" : "trip"};
+      if (thumbnails.has(id)) row.receiptImages = thumbnails.get(id);
+      add("expenses", row);
+    }
+    for (const {id, fromId, toId, amountCents, date} of source.payments || []) {
+      add("payments", {id, fromId, toId, amountCents, date});
+    }
+    return books.map((book, i) => {
+      const envelope = pack(book, i + 1, books.length);
+      envelope.data = normalizeState(envelope.data);
+      const file = new Blob([encode(envelope)], {type:"application/json;charset=utf-8"});
+      if (file.size > limit) throw new Error("文件超过分享上限，未导出。请减少所选图片。");
+      return file;
+    });
+  }
+
+  function equal(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && equal(a[k], b[k]));
+  }
+
+  // Compute a new state without modifying either input. Never resolve a collision by name.
+  function plan(local, incoming) {
+    const next = {...local, trips:local.trips.slice()};
+    const positions = new Map(next.trips.map((trip, i) => [trip.id, i]));
+    const counts = {books:0, added:0, unchanged:0, conflicts:0};
+    const sections = [];
+    for (const source of incoming.trips) {
+      const index = positions.get(source.id);
+      const current = next.trips[index];
+      const target = {...(current || source)};
+      const lines = [];
+      const names = new Map(source.members.map(row => [row.id, row.name]));
+      for (const member of current?.members || []) names.set(member.id, member.name);
+      const describe = (key, row) => {
+        if (key === "payments") return row.date + " " + names.get(row.fromId) + " → " + names.get(row.toId) + " " + amount(row.amountCents);
+        if (key === "expenses") return [row.date, row.title, amount(row.amountCents), names.get(row.payerId) + "垫付",
+          row.participantIds.map(id => names.get(id)).join("、") + "分摊", row.scope === "common" ? "公共" : "", row.receiptImages?.length ? "含凭证" : ""].filter(Boolean).join(" · ");
+        return row.title || row.name;
+      };
+      const conflict = line => { counts.conflicts++; lines.push("保留本机 · " + line); };
+      if (!current) counts.books++;
+      else if (!incoming.share) {
+        for (const [key, title] of Object.entries({name:"旅行名称", startDate:"出发日期", endDate:"结束日期",
+          budgetCents:"预算", coverPhoto:"封面", link:"旅行链接"})) {
+          if (source[key] === undefined || source[key] === current[key]) continue;
+          if (current[key] == null || current[key] === "") {
+            target[key] = source[key];
+            counts.added++;
+            lines.push("新增 · " + title);
+          } else conflict(title);
+        }
+      }
+      const blocked = new Set();
+      const existingNames = new Set((current?.members || []).map(row => row.name));
+      for (const key of Object.keys(labels)) {
+        if (!source[key]) continue;
+        const records = new Map((current?.[key] || []).map(row => [row.id, row]));
+        const added = [];
+        for (const row of source[key]) {
+          const old = records.get(row.id);
+          if (old) {
+            const fields = [...new Set([...Object.keys(row), ...Object.keys(old)])].filter(field => {
+              if (incoming.share && (key === "members" || (key === "expenses" &&
+                (["title","place","itineraryId","restaurantId"].includes(field) ||
+                  (field === "receiptImages" && !row.receiptImages?.length))))) return false;
+              if (field === "scope") {
+                const scope = x => incoming.share ? x.scope === "common" : x.scope || (x.itineraryId || x.restaurantId ? "node" : "trip");
+                return scope(row) !== scope(old);
+              }
+              return !equal(old[field], row[field]);
+            });
+            if (!fields.length) counts.unchanged++;
+            else {
+              const parts = fields.map(f => ({title:"项目", name:"名称", category:"分类", participantIds:"分摊人", payerId:"付款人",
+                amountCents:"金额", date:"日期", receiptImages:"凭证", scope:"归属", place:"地点", notes:"备注",
+                fromId:"转出人", toId:"收款人", itineraryId:"关联行程", restaurantId:"关联餐厅"}[f] || "资料"));
+              conflict(labels[key] + " · " + describe(key, row) + "（" + parts.join("、") + "有差异" +
+                (key === "members" ? "，本机 " + old.name : "") +
+                (fields.includes("amountCents") ? "，本机 " + amount(old.amountCents) : "") + "）");
+            }
+            continue;
+          }
+          if (key === "members" && existingNames.has(row.name)) {
+            blocked.add(row.id);
+            conflict("同行人同名但编号不同 · " + row.name);
+            continue;
+          }
+          if ((key === "expenses" && [row.payerId,...row.participantIds].some(id => blocked.has(id))) ||
+              (key === "payments" && [row.fromId,row.toId].some(id => blocked.has(id)))) {
+            conflict(labels[key] + "涉及未合并的同行人 · " + describe(key, row));
+            continue;
+          }
+          added.push(row);
+          counts.added++;
+          lines.push("新增" + labels[key] + " · " + describe(key, row));
+        }
+        if (current && added.length) target[key] = [...(current[key] || []), ...added];
+      }
+      if (current) next.trips[index] = target;
+      else next.trips.push(target);
+      sections.push({name:(current ? "合并 · " : "新账本 · ") + target.name, lines});
+      globalThis.TripLedger.summarize(target);
+      if (target.endDate && target.startDate && target.endDate < target.startDate) throw new Error("合并后旅行日期冲突，未写入任何记录。");
+    }
+    if (!positions.has(next.activeId)) next.activeId = incoming.activeId || next.trips[0]?.id || null;
+    return {next, counts, sections};
+  }
+
+  function review({counts, sections}, share) {
+    const sheet = $("merge-sheet");
+    const info = share ? "轻量分享第 " + share.part + " / " + share.parts + " 份。请核对同行人编号。" : "";
+    $("merge-summary").textContent = info + " 新账本 " + counts.books + " 本，新增 " + counts.added +
+      " 项，相同 " + counts.unchanged + " 项，冲突 " + counts.conflicts + " 项。";
+    const host = $("merge-details");
+    host.replaceChildren();
+    for (const {name, lines} of sections) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = name + " · " + lines.length + " 项差异";
+      details.append(summary, document.createTextNode(lines.join("\n")));
+      details.open = sections.length === 1 && lines.length > 0;
+      host.append(details);
+    }
+    $("merge-confirm").disabled = !counts.added;
+    sheet.returnValue = "";
+    sheet.showModal();
+    return new Promise(resolve => sheet.addEventListener("close", () => {
+      host.replaceChildren();
+      resolve(sheet.returnValue === "merge" && counts.added > 0);
+    }, {once:true}));
+  }
+
+  async function thumbnail(url) {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    const result = globalThis.TravelReceipts.normalize(canvas.toDataURL("image/jpeg", 0.72));
+    if (!result) throw new Error("有凭证无法压缩，请取消勾选该图片后重试。");
+    return result;
+  }
+
+  function openShare(trip) {
+    const sheet = $("share-sheet"), files = $("share-files"), images = $("share-images");
+    const create = $("share-create"), status = $("share-status"), pictures = $("share-pictures");
+    const urls = [], choices = [];
+    let closed = false;
+    function clear() {
+      for (const url of urls.splice(0)) URL.revokeObjectURL(url);
+      files.replaceChildren();
+      status.textContent = "";
+    }
+    pictures.open = false;
+    const total = trip.expenses.reduce((n,e) => n + (e.receiptImages?.length || 0), 0);
+    pictures.hidden = !total;
+    $("share-count").textContent = "可选凭证缩略图 · 共 " + total + " 张，默认不带图";
+    pictures.ontoggle = () => {
+      if (!pictures.open || choices.length) return;
+      for (const expense of trip.expenses) {
+        for (const [index, url] of (expense.receiptImages || []).entries()) {
+          const label = document.createElement("label"), input = document.createElement("input");
+          const image = document.createElement("img");
+          image.alt = "凭证 " + (index + 1);
+          image.loading = "lazy";
+          image.src = globalThis.TravelReceipts.normalize(url);
+          input.type = "checkbox";
+          input.onchange = clear;
+          label.append(input, image, document.createTextNode(expense.title + " · 已确认遮挡"));
+          images.append(label);
+          choices.push({input, id:expense.id, url});
+        }
+      }
+    };
+    create.disabled = false;
+    create.onclick = async () => {
+      clear();
+      create.disabled = images.inert = true;
+      status.textContent = "正在生成分享文件…";
+      try {
+        const selected = new Map();
+        let count = 0;
+        for (const {input,id,url} of choices) {
+          if (!input.checked) continue;
+          if (!selected.has(id)) selected.set(id, []);
+          selected.get(id).push(await thumbnail(url));
+          if (closed) return;
+          count++;
+        }
+        const parts = shareFiles(trip, selected);
+        status.textContent = trip.expenses.length + " 笔支出，" + (trip.payments?.length || 0) + " 笔转账，" +
+          count + " 张缩略图。请逐份下载并发送，收件人需逐份导入。";
+        for (const [i, blob] of parts.entries()) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          urls.push(a.href);
+          a.download = "去旅行吧-分享-" + (i+1) + "-共" + parts.length + "份.json";
+          a.textContent = "下载第 " + (i+1) + " / " + parts.length + " 份 · " + Math.ceil(blob.size/1000) + " KB";
+          a.className = "button tonal";
+          files.append(a);
+        }
+      } catch (error) {
+        if (!closed) status.textContent = "未生成文件。" + error.message;
+      } finally {
+        if (!closed) create.disabled = images.inert = false;
+      }
+    };
+    sheet.addEventListener("close", () => {
+      closed = true;
+      clear();
+      images.replaceChildren();
+      images.inert = false;
+      pictures.ontoggle = create.onclick = null;
+    }, {once:true});
+    sheet.showModal();
+  }
+
+  globalThis.TripExchange = Object.freeze({plan, equal, review, openShare, shareFiles});
 })();
 
 ;
@@ -8891,6 +10026,10 @@ body, .paper-texture {
               <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-export"${canExport}>导出 Excel</button></div>
             </li>
             <li class="settings-row">
+              <div class="settings-row-copy"><strong>微信轻量分享</strong><p>只含当前账本。隐藏姓名、项目原文和地点，默认不带图。每份不超过 1.5 MB。</p></div>
+              <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-share"${canExport}>生成分享版</button></div>
+            </li>
+            <li class="settings-row">
               <div class="settings-row-copy"><strong>复制账单到微信</strong><p>含支出明细和 AA 结算，复制后到微信粘贴。</p></div>
               <div class="settings-row-actions"><button class="button quiet" type="button" data-action="settings-copy"${canExport}>复制账单</button></div>
             </li>
@@ -8901,11 +10040,11 @@ body, .paper-texture {
           <div class="settings-heading"><h3 id="settings-data-title">${settingIcon("备份")}备份与恢复</h3><p>旅行资料保存在当前浏览器。换设备或清理浏览器前，先导出一份备份。</p></div>
           <ul class="settings-rows">
             <li class="settings-row">
-              <div class="settings-row-copy"><strong>备份全部旅行</strong><p>包含行程、餐厅、同行人、支出、凭证照片和旅行封面。文件可直接读取，请妥善保存。</p></div>
+              <div class="settings-row-copy"><strong>完整归档全部旅行</strong><p>包含行程、餐厅、同行人、支出、凭证照片和旅行封面。文件可直接读取，请妥善保存。</p></div>
               <div class="settings-row-actions"><button class="button tonal" type="button" data-action="settings-backup">导出 JSON 备份</button></div>
             </li>
             <li class="settings-row">
-              <div class="settings-row-copy"><strong>从备份恢复</strong><p>选择之前导出的 JSON。恢复会合并旅行，已有的同一账本会跳过。</p></div>
+              <div class="settings-row-copy"><strong>从备份恢复</strong><p>选择归档或分享版 JSON，先预览差异，再合并新增记录。已有记录不会被覆盖。</p></div>
               <div class="settings-row-actions"><button class="button quiet" type="button" data-action="settings-restore">恢复 JSON 备份</button></div>
             </li>
           </ul>
@@ -12956,7 +14095,7 @@ body, .paper-texture {
     const query = parse(trip, text, today);
     if (!query || query.message) return query;
     const {scope, category, member, each, kind, count} = query;
-    const expenses = trip.expenses.filter(row => scope.includes(row.date) && (!category || category === row.category));
+    const expenses = trip.expenses.filter(row => scope.includes(row.date) && (!category || category === row.category || category === globalThis.TravelCategories.parent(row.category)));
     const subject = scope.label + (category ? "的" + category : "");
     const payments = scope.all && !category ? trip.payments : undefined;
     if (!expenses.length && !payments?.length) return {message: subject + "还没有支出记录。"};
@@ -14181,6 +15320,692 @@ body, .paper-texture {
 ;
 (() => {
   "use strict";
+
+  const PREVIEW_LIMIT = 3;
+  const MAX_CUE_VIEWS = 2;
+  const BADGE_CUE_KEY = "qulvxingba-cue-receipt-badge-v1";
+  const STICKY_CUE_KEY = "qulvxingba-cue-sticky-note-v1";
+
+  const currency = new Intl.NumberFormat("zh-CN", {
+    style: "currency",
+    currency: "CNY",
+    currencyDisplay: "narrowSymbol"
+  });
+  const money = (cents) => currency.format(cents / 100);
+
+  const receiptIcon = '<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5h11v15l-2.2-1.4-2.2 1.4-2.2-1.4-2.2 1.4-2.2-1.4v-15Z"/><path d="M7.5 6.8h5M7.5 10h5M7.5 13h3.2"/></svg>';
+  const caretIcon = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
+  const noteIcon = '<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.5h12v9l-3.5 4H4v-13Z"/><path d="M12.5 16.5v-4h3.5"/><path d="M7 7.5h6M7 10.5h4"/></svg>';
+  const bowlIcon = '<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14a7 7 0 0 1-14 0Z"/><path d="M6.5 16h7M8 5.5c0-1 .8-1.5.8-2.5M12 5.5c0-1 .8-1.5.8-2.5"/></svg>';
+  const pawIcon = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="7.5" cy="9.5" r="2.1"/><circle cx="12" cy="7.3" r="2.2"/><circle cx="16.5" cy="9.5" r="2.1"/><path d="M12 12.2c-3.1 0-5.4 2.1-5.4 4.4 0 1.7 1.3 2.7 3 2.7 1 0 1.7-.4 2.4-.4s1.4.4 2.4.4c1.7 0 3-1 3-2.7 0-2.3-2.3-4.4-5.4-4.4Z"/></svg>';
+
+  // Lightweight built-in static keyword -> category dictionary (no backend, zero user config).
+  const KEYWORD_CATEGORIES = [
+    ["餐饮", /早饭|早餐|午饭|午餐|晚饭|晚餐|夜宵|拉面|米线|火锅|烧烤|奶茶|咖啡|茶饮|甜品|面包|小吃|餐馆|餐厅|饭店|聚餐|自助|水果|零食|点心|啤酒|饮料|吃饭|点菜|外卖|烤鱼|面馆|粉/],
+    ["交通", /打车|出租|滴滴|高德|网约车|地铁|公交|高铁|动车|火车|机票|航班|飞机|船票|轮渡|租车|油费|加油|过路费|停车|接机|送机|接站|送站|大巴|专车|单车|骑行/],
+    ["住宿", /酒店|民宿|客栈|青旅|房费|住宿|标间|大床房|套房|旅馆|续住|押金|宾馆/],
+    ["门票", /门票|通票|入园|景区|索道|缆车|摆渡车|观光车|博物馆|公园|演出|游船|漂流|展览|导游|讲解/],
+    ["购物", /伴手礼|特产|纪念品|手信|手镯|饰品|衣服|鞋|包|免税|代购|买买买|超市|文创|明信片|冰箱贴/],
+    ["日用", /雨伞|防晒|纸巾|药|创可贴|矿泉水|充电宝|洗漱|日用|杂物|口罩|寄存|行李/]
+  ];
+
+  // Remember expanded stubs & "show all" state in memory across re-renders in this session.
+  const openStubs = new Set();
+  const expandedAllStubs = new Set();
+
+  let stickyEl = null;
+  let stickyState = null;
+  let activeCtx = null;
+  let stampTimer = null;
+  let mounted = false;
+
+  function readCount(key) {
+    try {
+      const value = Number(localStorage.getItem(key) || "0");
+      return Number.isFinite(value) && value >= 0 ? value : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function bumpCount(key) {
+    const next = readCount(key) + 1;
+    try { localStorage.setItem(key, String(next)); } catch { /* Ignore private-mode storage errors. */ }
+    return next;
+  }
+
+  function shouldShowBadgeCue() {
+    return readCount(BADGE_CUE_KEY) < MAX_CUE_VIEWS;
+  }
+
+  function shouldShowStickyCue() {
+    return readCount(STICKY_CUE_KEY) < MAX_CUE_VIEWS;
+  }
+
+  function classifyCategory(text, fallbackKind) {
+    const clean = String(text || "").normalize("NFKC").trim();
+    for (const [category, pattern] of KEYWORD_CATEGORIES) {
+      if (pattern.test(clean)) return category;
+    }
+    const valid = globalThis.TravelCategories?.expenseNames || ["餐饮", "住宿", "交通", "门票", "购物", "日用", "其他"];
+    if (fallbackKind === "用餐") return "餐饮";
+    if (fallbackKind === "游玩" && /门票|通票|入园|景区|缆车|索道/.test(clean)) return "门票";
+    return valid.includes(fallbackKind) ? fallbackKind : "其他";
+  }
+
+  function parseStickyDraft(rawText, planItem) {
+    const text = String(rawText || "").normalize("NFKC").trim();
+    if (!text) return null;
+    const ledger = globalThis.TripLedger;
+    if (!ledger) return null;
+
+    const quick = ledger.parseQuickEntry(text);
+    if (quick) {
+      const title = quick.title.slice(0, 70);
+      return {
+        title,
+        amountCents: quick.amountCents,
+        category: classifyCategory(title, planItem?.kind)
+      };
+    }
+
+    // Bare amount when attached to an itinerary stop: use the stop title automatically.
+    const bareAmount = ledger.parseAmount(text);
+    if (bareAmount && planItem?.title) {
+      const title = planItem.title.slice(0, 70);
+      return {
+        title,
+        amountCents: bareAmount,
+        category: classifyCategory(title, planItem.kind)
+      };
+    }
+    return null;
+  }
+
+  function summarizeStub(expenses) {
+    const totalCents = expenses.reduce((sum, row) => sum + (Number(row.amountCents) || 0), 0);
+    const counts = new Set(expenses.map((row) => new Set(row.participantIds || []).size).filter((n) => n > 0));
+    let aaLabel = `${expenses.length}笔`;
+    if (counts.size === 1) {
+      const [only] = counts;
+      if (only > 1) {
+        aaLabel = expenses.length === 1 ? `${only}人AA` : `${expenses.length}笔·${only}人AA`;
+      } else if (expenses.length === 1) {
+        aaLabel = "1笔";
+      }
+    } else if ([...counts].some((n) => n > 1)) {
+      aaLabel = `${expenses.length}笔·含AA`;
+    }
+    return { totalCents, aaLabel };
+  }
+
+  function buildExpenseMap(trip) {
+    const map = new Map();
+    for (const expense of trip?.expenses || []) {
+      if (expense?.scope === "common") continue;
+      const id = expense?.itineraryId;
+      if (!id) continue;
+      if (!map.has(id)) map.set(id, []);
+      map.get(id).push(expense);
+    }
+    return map;
+  }
+
+  function renderRestaurantSticker(item, restaurant, escapeHtml) {
+    if (!item?.restaurantId || !restaurant) return "";
+    return `<span class="plan-food-sticker" aria-label="来自吃什么收藏的餐厅">${bowlIcon}<span>想吃已排期</span></span>`;
+  }
+
+  function renderLinkedCosts(expenses, trip, item, escapeHtml) {
+    if (!expenses?.length) return "";
+    const { totalCents, aaLabel } = summarizeStub(expenses);
+    const names = Object.fromEntries((trip?.members || []).map(({ id, name }) => [id, name]));
+    const planId = item?.id || "";
+    const isOpen = Boolean(planId && openStubs.has(planId));
+    const showAll = Boolean(planId && expandedAllStubs.has(planId));
+    const hiddenCount = Math.max(0, expenses.length - PREVIEW_LIMIT);
+
+    const rows = expenses.map((expense, index) => {
+      const payer = names[expense.payerId] || "成员";
+      const splitCount = new Set(expense.participantIds || []).size;
+      const splitText = splitCount > 1
+        ? `${splitCount}人AA`
+        : (expense.participantIds?.[0] === expense.payerId ? "个人花销" : "1人承担");
+      const extraHidden = !showAll && index >= PREVIEW_LIMIT ? " hidden" : "";
+      return `<button type="button" class="plan-cost-row receipt-stub-row" data-action="edit-expense" data-id="${escapeHtml(expense.id)}"${extraHidden} aria-label="查看或编辑支出 ${escapeHtml(expense.title)} ${money(expense.amountCents)}">
+        <span class="receipt-stub-copy">
+          <span class="receipt-stub-title">${escapeHtml(expense.title)}</span>
+          <span class="receipt-stub-sub">${escapeHtml(payer)}垫付 · ${escapeHtml(splitText)}</span>
+        </span>
+        <strong class="receipt-stub-price">${money(expense.amountCents)}</strong>
+      </button>`;
+    }).join("");
+
+    const moreButton = hiddenCount > 0
+      ? `<button type="button" class="receipt-stub-more" data-action="receipt-stub-more" data-plan-id="${escapeHtml(planId)}" aria-expanded="${showAll}">${showAll ? "收起其余明细 ▴" : `展开其余 ${hiddenCount} 笔 ▾`}</button>`
+      : "";
+
+    const safePlanId = escapeHtml(planId);
+    const safeTitle = escapeHtml(item?.title || "此站");
+
+    return `<details class="plan-costs receipt-stub" data-receipt-plan="${safePlanId}"${isOpen ? " open" : ""}>
+      <summary class="receipt-badge" aria-label="${safeTitle}已记 ${money(totalCents)}，${escapeHtml(aaLabel)}，点此原地展开或收起小票明细">
+        <span class="receipt-badge-main">
+          <span class="receipt-badge-icon">${receiptIcon}</span>
+          <span class="receipt-badge-amount">${money(totalCents)}</span>
+          <span class="receipt-badge-meta">${escapeHtml(aaLabel)}</span>
+        </span>
+        <span class="receipt-badge-caret" aria-hidden="true">${caretIcon}</span>
+      </summary>
+      <div class="receipt-stub-body">
+        <div class="receipt-stub-list">${rows}</div>
+        ${moreButton}
+        <div class="receipt-stub-foot">
+          <span class="receipt-stub-hint">点明细可改账</span>
+          <button type="button" class="receipt-stub-quick" data-action="sticky-note-open" data-plan-id="${safePlanId}">${noteIcon}<span>便利贴速记</span></button>
+        </div>
+      </div>
+    </details>`;
+  }
+
+  function enhanceItinerary(panel, trip, ctx) {
+    if (!panel || !trip) return;
+    activeCtx = ctx;
+    let badgeCuePlaced = false;
+    const allowBadgeCue = shouldShowBadgeCue();
+
+    for (const itemEl of panel.querySelectorAll(".plan-item")) {
+      const planId = itemEl.dataset.planId;
+      const card = itemEl.querySelector(".plan-card");
+      const stub = itemEl.querySelector(".plan-costs.receipt-stub");
+      const actions = itemEl.querySelector(".item-actions");
+      if (!card || !actions) continue;
+
+      if (stub) {
+        card.classList.add("has-receipt-stub");
+        if (allowBadgeCue && !badgeCuePlaced && !stub.open) {
+          badgeCuePlaced = true;
+          const cue = document.createElement("span");
+          cue.className = "receipt-cue";
+          cue.textContent = "↑ 点锯齿小票角标，原地展开花销明细";
+          stub.insertAdjacentElement("afterend", cue);
+        }
+      } else if (!actions.querySelector('[data-action="sticky-note-open"]')) {
+        // Lightweight sticky-note trigger without crowding the main card.
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "plan-sticky-trigger";
+        btn.dataset.action = "sticky-note-open";
+        btn.dataset.planId = planId;
+        btn.setAttribute("aria-label", `便利贴速记 · ${itemEl.querySelector("h3")?.textContent || ""}`);
+        btn.innerHTML = `${noteIcon}<span>便签记</span>`;
+        actions.append(btn);
+      }
+    }
+  }
+
+  // Track receipt-stub open/close state and retire the contextual micro-cue after 2 opens.
+  if (typeof document !== "undefined") {
+    document.addEventListener("toggle", ({ target }) => {
+      if (!(target instanceof HTMLDetailsElement) || !target.matches(".plan-costs.receipt-stub[data-receipt-plan]")) return;
+      const planId = target.dataset.receiptPlan;
+      if (target.open) {
+        openStubs.add(planId);
+        const next = bumpCount(BADGE_CUE_KEY);
+        if (next >= MAX_CUE_VIEWS) {
+          for (const cue of document.querySelectorAll(".receipt-cue")) cue.remove();
+        }
+      } else {
+        openStubs.delete(planId);
+      }
+    }, true);
+  }
+
+  // ── Slide-out Washi Sticky-Note Bar ────────────────────────────────────────
+
+  function ensureStickyBar() {
+    if (stickyEl && document.body.contains(stickyEl)) return stickyEl;
+    const el = document.createElement("aside");
+    el.id = "washi-sticky-bar";
+    el.className = "washi-sticky-bar";
+    el.setAttribute("role", "region");
+    el.setAttribute("aria-label", "和纸速记便利贴");
+    el.hidden = true;
+    el.innerHTML = `<div class="washi-sticky-tape" aria-hidden="true"></div>
+      <div class="washi-sticky-head">
+        <div class="washi-sticky-badge">${noteIcon}<span id="washi-sticky-label">便签速记</span></div>
+        <button type="button" class="washi-sticky-close" data-action="sticky-note-close" aria-label="撕掉便利贴">×</button>
+      </div>
+      <div id="washi-sticky-input-wrap" class="washi-sticky-input-row">
+        <input id="washi-sticky-input" class="washi-sticky-input" type="text" maxlength="100" autocomplete="off" placeholder="输入项目和金额，如 拉面 55">
+      </div>
+      <p id="washi-sticky-summary" class="washi-sticky-summary" aria-live="polite"></p>
+      <div id="washi-sticky-chips" class="washi-sticky-chips"></div>
+      <p id="washi-sticky-error" class="washi-sticky-error" role="alert" hidden></p>
+      <div class="washi-sticky-actions">
+        <button type="button" class="washi-sticky-full" data-action="sticky-note-full">详细表单</button>
+        <button type="button" class="washi-sticky-save" id="washi-sticky-save" data-action="sticky-note-save">贴进账本</button>
+      </div>
+      <p id="washi-sticky-cue" class="washi-sticky-cue" hidden>← 左滑撕掉 · 点「贴进账本」直接入账</p>
+      <div id="washi-paw-stamp" class="washi-paw-stamp" hidden aria-live="polite">
+        <span class="washi-paw-seal">${pawIcon}<span>已贴入账本</span></span>
+      </div>`;
+    document.body.append(el);
+    bindStickyEvents(el);
+    stickyEl = el;
+    return el;
+  }
+
+  function bindStickyEvents(el) {
+    const input = el.querySelector("#washi-sticky-input");
+    input.addEventListener("input", () => {
+      if (!stickyState) return;
+      stickyState.rawText = input.value;
+      stickyState.draft = parseStickyDraft(input.value, stickyState.plan);
+      stickyState.error = "";
+      renderStickyContents();
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        void commitStickyNote();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        closeStickyNote("escape");
+      }
+    });
+
+    // Swipe-left to tear off the sticky note (touch + mouse pointer).
+    let drag = null;
+    el.addEventListener("pointerdown", (event) => {
+      if (event.button && event.button !== 0) return;
+      if (event.target.closest("input, button")) return;
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, dx: 0, active: false };
+      el.setPointerCapture?.(event.pointerId);
+    });
+    el.addEventListener("pointermove", (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!drag.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        drag.active = true;
+        el.classList.add("is-dragging");
+      }
+      if (!drag.active) return;
+      drag.dx = Math.min(18, dx);
+      const tilt = -0.6 + drag.dx * 0.055;
+      const opacity = Math.max(0.25, 1 - Math.abs(Math.min(0, drag.dx)) / 190);
+      el.style.transform = `translate(calc(-50% + ${drag.dx}px), 0) rotate(${tilt.toFixed(2)}deg)`;
+      el.style.opacity = String(opacity);
+    });
+    const finishDrag = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const finalDx = drag.dx;
+      const wasActive = drag.active;
+      drag = null;
+      el.classList.remove("is-dragging");
+      el.style.transform = "";
+      el.style.opacity = "";
+      if (wasActive && finalDx <= -68) {
+        closeStickyNote("swipe");
+      }
+    };
+    el.addEventListener("pointerup", finishDrag);
+    el.addEventListener("pointercancel", finishDrag);
+  }
+
+  function renderStickyContents() {
+    if (!stickyEl || !stickyState) return;
+    const { trip, plan, mode, draft, payerId, splitMode, error, saving } = stickyState;
+    const esc = activeCtx?.escapeHtml || ((s) => String(s));
+    const payer = trip.members.find((m) => m.id === payerId) || trip.members[0];
+    const memberCount = trip.members.length;
+    const isMulti = memberCount > 1;
+
+    const labelEl = stickyEl.querySelector("#washi-sticky-label");
+    labelEl.textContent = mode === "suggest"
+      ? (plan ? `剪贴便签 · ${plan.title}` : "剪贴便签 · 识别到一笔花销")
+      : (plan ? `贴小票到「${plan.title}」` : "随手便签速记");
+
+    const inputWrap = stickyEl.querySelector("#washi-sticky-input-wrap");
+    const input = stickyEl.querySelector("#washi-sticky-input");
+    inputWrap.hidden = mode === "suggest";
+    if (mode !== "suggest") {
+      input.placeholder = plan ? `输金额或项目，如 55 或 ${plan.title} 55` : "输入项目和金额，如 午饭拉面 55";
+    }
+
+    const summaryEl = stickyEl.querySelector("#washi-sticky-summary");
+    if (draft) {
+      const splitTag = !isMulti ? "个人" : (splitMode === "all" ? `${memberCount}人AA` : "仅垫付人");
+      summaryEl.innerHTML = mode === "suggest"
+        ? `刚识别到 <strong>${money(draft.amountCents)}</strong> · ${esc(draft.title)}（${esc(draft.category)} · ${esc(splitTag)}）`
+        : `将记入：<strong>${money(draft.amountCents)}</strong> · ${esc(draft.title)}（${esc(draft.category)}）`;
+      summaryEl.hidden = false;
+    } else if (stickyState.rawText?.trim()) {
+      summaryEl.textContent = "没识别到金额，请写如「拉面 55」或直接输入数字金额";
+      summaryEl.hidden = false;
+    } else {
+      summaryEl.hidden = true;
+    }
+
+    const chipsEl = stickyEl.querySelector("#washi-sticky-chips");
+    if (payer) {
+      const payerBtn = isMulti
+        ? `<button type="button" class="washi-chip-btn" data-action="sticky-note-cycle-payer" title="点击切换垫付人">垫付：${esc(payer.name)} ↻</button>`
+        : "";
+      const splitBtn = isMulti
+        ? `<button type="button" class="washi-chip-btn" data-action="sticky-note-toggle-split" data-active="${splitMode === "all"}">${splitMode === "all" ? `全员AA (${memberCount}人)` : "仅垫付人"}</button>`
+        : `<span class="washi-chip-btn" data-active="true">单人记账</span>`;
+      const catChip = draft ? `<span class="washi-chip-btn">${esc(draft.category)}</span>` : "";
+      chipsEl.innerHTML = payerBtn + splitBtn + catChip;
+      chipsEl.hidden = !chipsEl.innerHTML;
+    } else {
+      chipsEl.hidden = true;
+    }
+
+    const errEl = stickyEl.querySelector("#washi-sticky-error");
+    errEl.textContent = error || "";
+    errEl.hidden = !error;
+
+    const saveBtn = stickyEl.querySelector("#washi-sticky-save");
+    saveBtn.disabled = saving || !draft;
+    saveBtn.textContent = saving ? "贴入中…" : "贴进账本";
+
+    const cueEl = stickyEl.querySelector("#washi-sticky-cue");
+    cueEl.hidden = !shouldShowStickyCue();
+  }
+
+  function openStickyNote({ planId = "", mode = "quick", rawText = "", draft = null } = {}, ctx = activeCtx) {
+    if (!ctx) return false;
+    activeCtx = ctx;
+    const trip = ctx.getTrip();
+    if (!trip || !trip.members?.length) return false;
+
+    const plan = planId ? (trip.itinerary || []).find((entry) => entry.id === planId) : null;
+    const resolvedDraft = draft || (rawText ? parseStickyDraft(rawText, plan) : null);
+    if (mode === "suggest" && !resolvedDraft) return false;
+
+    const el = ensureStickyBar();
+    clearTimeout(stampTimer);
+    el.querySelector("#washi-paw-stamp").hidden = true;
+    el.classList.remove("is-tearing");
+
+    stickyState = {
+      trip,
+      plan,
+      mode,
+      rawText: rawText || "",
+      draft: resolvedDraft,
+      payerId: trip.members[0].id,
+      splitMode: trip.members.length > 1 ? "all" : "payer",
+      error: "",
+      saving: false
+    };
+
+    const input = el.querySelector("#washi-sticky-input");
+    input.value = stickyState.rawText;
+    renderStickyContents();
+
+    el.hidden = false;
+    requestAnimationFrame(() => {
+      if (!stickyEl || stickyEl.hidden) return;
+      stickyEl.classList.add("is-open");
+      if (mode !== "suggest") input.focus({ preventScroll: true });
+    });
+    return true;
+  }
+
+  function closeStickyNote(reason = "close") {
+    if (!stickyEl || stickyEl.hidden) return;
+    if (reason === "swipe" || reason === "close") {
+      bumpCount(STICKY_CUE_KEY);
+    }
+    const el = stickyEl;
+    stickyState = null;
+    el.classList.remove("is-open");
+    if (reason === "swipe") {
+      el.classList.add("is-tearing");
+      setTimeout(() => {
+        if (!stickyState) {
+          el.classList.remove("is-tearing");
+          el.hidden = true;
+        }
+      }, 220);
+    } else {
+      setTimeout(() => {
+        if (!stickyState) el.hidden = true;
+      }, 200);
+    }
+  }
+
+  function buildExpenseFromSticky(stateObj, ctx) {
+    const { trip, plan, draft, payerId, splitMode } = stateObj;
+    const participantIds = splitMode === "all" && trip.members.length > 1
+      ? trip.members.map((m) => m.id)
+      : [payerId];
+    const clockDate = globalThis.TripField?.clock(trip).date || ctx.today();
+    const date = plan?.date || clockDate;
+    const restaurant = plan?.restaurantId
+      ? (trip.restaurants || []).find((r) => r.id === plan.restaurantId)
+      : null;
+    const place = (restaurant?.city || plan?.place || "").slice(0, 24).replace(/[\ud800-\udbff]$/, "");
+    return {
+      scope: plan?.id || restaurant?.id ? "node" : "trip",
+      id: ctx.uid(),
+      title: draft.title.slice(0, 70),
+      amountCents: draft.amountCents,
+      payerId,
+      participantIds,
+      date,
+      category: draft.category,
+      place,
+      ...(plan?.id ? { itineraryId: plan.id } : {}),
+      ...(restaurant?.id ? { restaurantId: restaurant.id } : {})
+    };
+  }
+
+  function openFullFormFromSticky() {
+    if (!stickyState || !activeCtx) return;
+    const { plan, draft } = stickyState;
+    const ctx = activeCtx;
+    const trip = ctx.getTrip();
+    const clockDate = globalThis.TripField?.clock(trip).date || ctx.today();
+    const restaurant = plan?.restaurantId
+      ? (trip?.restaurants || []).find((r) => r.id === plan.restaurantId)
+      : null;
+    const place = (restaurant?.city || plan?.place || "").slice(0, 24).replace(/[\ud800-\udbff]$/, "");
+    const payload = {
+      title: draft?.title || restaurant?.name || plan?.title || "",
+      amountCents: draft?.amountCents || null,
+      date: plan?.date || clockDate,
+      category: draft?.category || classifyCategory(plan?.title || "", plan?.kind),
+      place,
+      ...(plan?.id ? { itineraryId: plan.id } : {}),
+      ...(restaurant?.id ? { restaurantId: restaurant.id } : {})
+    };
+    closeStickyNote("handoff");
+    ctx.record(payload);
+  }
+
+  async function commitStickyNote() {
+    if (!stickyState || !activeCtx || stickyState.saving) return;
+    const ctx = activeCtx;
+    const stateObj = stickyState;
+    if (!stateObj.draft) {
+      stateObj.error = "请先输入金额，例如「拉面 55」";
+      renderStickyContents();
+      return;
+    }
+
+    const latestTrip = ctx.getTrip();
+    if (!latestTrip || latestTrip.id !== stateObj.trip.id) {
+      closeStickyNote("trip-changed");
+      return;
+    }
+
+    const expense = buildExpenseFromSticky(stateObj, ctx);
+    const duplicates = globalThis.TripDuplicates?.find?.(latestTrip, expense) || [];
+    if (duplicates.length > 0) {
+      stateObj.error = "账本里已有同日、同名、同金额支出，请点「详细表单」核对。";
+      renderStickyContents();
+      return;
+    }
+
+    stateObj.saving = true;
+    stateObj.error = "";
+    renderStickyContents();
+
+    const success = await ctx.update(latestTrip.id, (trip) => {
+      const memberIds = new Set(trip.members.map((m) => m.id));
+      if (![expense.payerId, ...expense.participantIds].every((id) => memberIds.has(id))) {
+        throw new ctx.LedgerChangeError("同行人名单已更新，请重新打开便签。");
+      }
+      trip.expenses.push(expense);
+    });
+
+    if (!stickyState || stickyState !== stateObj) return;
+    stateObj.saving = false;
+
+    if (!success) {
+      stateObj.error = "暂时未能保存，请再试一次。";
+      renderStickyContents();
+      return;
+    }
+
+    if (expense.itineraryId) openStubs.add(expense.itineraryId);
+    bumpCount(STICKY_CUE_KEY);
+
+    const stamp = stickyEl?.querySelector("#washi-paw-stamp");
+    if (stamp) stamp.hidden = false;
+    ctx.notify(`已贴入账本 · ${expense.title} ${money(expense.amountCents)}`);
+
+    stampTimer = setTimeout(() => {
+      closeStickyNote("saved");
+    }, 620);
+  }
+
+  function suggestFromText(text, ctx = activeCtx, opts = {}) {
+    const clean = String(text || "").normalize("NFKC").trim();
+    if (!clean || clean.length > 140) return false;
+    const draft = parseStickyDraft(clean, null);
+    if (!draft) return false;
+    return openStickyNote({
+      planId: opts.planId || "",
+      mode: "suggest",
+      rawText: clean,
+      draft
+    }, ctx);
+  }
+
+  function handle(action, button, trip, ctx) {
+    if (!action) return false;
+    activeCtx = ctx || activeCtx;
+    switch (action) {
+      case "receipt-stub-more": {
+        const planId = button.dataset.planId;
+        if (!planId) return true;
+        const stub = button.closest(".receipt-stub");
+        const expanded = expandedAllStubs.has(planId);
+        if (expanded) expandedAllStubs.delete(planId);
+        else expandedAllStubs.add(planId);
+        if (stub) {
+          const rows = [...stub.querySelectorAll(".receipt-stub-row")];
+          rows.forEach((row, idx) => {
+            if (idx >= PREVIEW_LIMIT) row.hidden = expanded;
+          });
+          const hiddenCount = Math.max(0, rows.length - PREVIEW_LIMIT);
+          button.setAttribute("aria-expanded", String(!expanded));
+          button.textContent = expanded ? `展开其余 ${hiddenCount} 笔 ▾` : "收起其余明细 ▴";
+        }
+        return true;
+      }
+      case "sticky-note-open":
+        return openStickyNote({ planId: button.dataset.planId || "", mode: "quick" }, ctx);
+      case "sticky-note-close":
+        closeStickyNote("close");
+        return true;
+      case "sticky-note-save":
+        void commitStickyNote();
+        return true;
+      case "sticky-note-full":
+        openFullFormFromSticky();
+        return true;
+      case "sticky-note-cycle-payer": {
+        if (!stickyState) return true;
+        const members = stickyState.trip.members;
+        const idx = members.findIndex((m) => m.id === stickyState.payerId);
+        stickyState.payerId = members[(idx + 1) % members.length].id;
+        stickyState.error = "";
+        renderStickyContents();
+        return true;
+      }
+      case "sticky-note-toggle-split": {
+        if (!stickyState) return true;
+        stickyState.splitMode = stickyState.splitMode === "all" ? "payer" : "all";
+        stickyState.error = "";
+        renderStickyContents();
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  function mount(ctx) {
+    activeCtx = ctx;
+    if (mounted) return;
+    mounted = true;
+
+    // Passive paste detection on itinerary view (zero intrusive clipboard permission popups).
+    document.addEventListener("paste", (event) => {
+      if (document.body.dataset.view !== "itinerary") return;
+      if (document.querySelector("dialog[open]")) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && target.closest("input, textarea, [contenteditable]")) return;
+      const pasted = event.clipboardData?.getData("text");
+      if (!pasted) return;
+      if (suggestFromText(pasted, activeCtx)) {
+        event.preventDefault();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && stickyEl && !stickyEl.hidden && !document.querySelector("dialog[open]")) {
+        closeStickyNote("escape");
+      }
+    });
+  }
+
+  function onViewChange(view) {
+    if (view !== "itinerary" && stickyState && !stickyState.saving) {
+      closeStickyNote("view-change");
+    }
+  }
+
+  globalThis.TripItineraryBadge = Object.freeze({
+    PREVIEW_LIMIT,
+    MAX_CUE_VIEWS,
+    BADGE_CUE_KEY,
+    STICKY_CUE_KEY,
+    classifyCategory,
+    parseStickyDraft,
+    summarizeStub,
+    buildExpenseMap,
+    renderRestaurantSticker,
+    renderLinkedCosts,
+    enhanceItinerary,
+    openStickyNote,
+    closeStickyNote,
+    suggestFromText,
+    handle,
+    mount,
+    onViewChange
+  });
+})();
+
+;
+(() => {
+  "use strict";
   const $ = id => document.getElementById(id);
   const icon = (body, size=18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   const arrow = icon('<path d="m9 5 7 7-7 7"/>',16);
@@ -14244,9 +16069,27 @@ body, .paper-texture {
       <div class="field-picture">${image}
         <button class="field-cover-edit" type="button" data-action="edit-trip" aria-label="旅行设置">${edit}<span>旅行设置</span></button>
         <div class="field-cover-copy"><h1>${ctx.escapeHtml(trip.name)}</h1><p>${ctx.escapeHtml(info)}</p></div>
-      </div>${next}</section>`;
+      </div>${next}</section>${view === "itinerary" ? pocket(trip,ctx,true) : ""}`;
   }
   const catEmpty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" fill="none" stroke="#23211E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="34" y="74" width="92" height="54" rx="8"/><path d="M62 74v-8a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v8"/><line x1="80" y1="78" x2="80" y2="128"/><line x1="34" y1="101" x2="126" y2="101"/><ellipse cx="80" cy="46" rx="20" ry="18"/><path d="M66 32l-7-12 12 9"/><path d="M94 32l7-12-12 9"/><ellipse cx="73" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><ellipse cx="87" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><path d="M78 50q2 2 4 0"/><line x1="58" y1="46" x2="68" y2="48"/><line x1="58" y1="50" x2="68" y2="51"/><line x1="92" y1="48" x2="102" y2="46"/><line x1="92" y1="51" x2="102" y2="50"/><path d="M99 64q18-8 16-22-1-8-7-6"/><ellipse cx="62" cy="76" rx="7" ry="4.5"/><ellipse cx="98" cy="76" rx="7" ry="4.5"/><path d="M46 92q-3-5 2-8"/><path d="M114 92q3-5-2-8"/></svg>';
+
+  function pocket(trip, {money, escapeHtml: h}, showUnlinked = false) {
+    const plans = new Set((trip.itinerary || []).map(plan => plan.id));
+    const common = trip.expenses.filter(row => row.scope === "common");
+    const other = showUnlinked ? trip.expenses.filter(row => row.scope !== "common" && !plans.has(row.itineraryId)) : [];
+    const total = rows => money(rows.reduce((sum, row) => sum + row.amountCents, 0));
+    const list = rows => rows.map(row => `<button type="button" data-action="edit-expense" data-id="${h(row.id)}">
+      <span>${h(row.date)} · ${h(row.title)}</span><b>${money(row.amountCents)}</b></button>`).join("");
+    return `<div class="common-pocket">
+      <details>
+        <summary>公共开销袋 · ${common.length} 笔 <strong>${total(common)}</strong>${other.length ? `<small>另有 ${other.length} 笔未关联行程</small>` : ""}</summary>
+        <p>公共开销已计入总额，按每笔所选成员分摊。</p>
+        ${list(common)}
+        ${other.length ? `<p>未关联行程 · ${total(other)}</p>${list(other)}` : ""}
+      </details>
+      <button type="button" class="button quiet compact" data-action="new-common">＋ 公共开销</button>
+    </div>`;
+  }
 
   function ledger(trip, summary, ctx) {
     const {balances, totalCents, sharedCents, sharedShares} = summary;
@@ -14258,6 +16101,7 @@ body, .paper-texture {
     const pair = (title,price) => `<div><dt>${title}</dt><dd>${price}</dd></div>`;
     return `<section class="field-bill">
       <div class="field-bill-heading"><h1>${h(trip.name)}</h1><button type="button" class="button" data-action="new-expense">＋ 记一笔</button></div>
+      ${pocket(trip,ctx)}
       ${empty ? `<div class="bill-empty">${catEmpty}<p>还没有记账，出发记第一笔吧 🧾</p></div>` : `
       <dl class="field-numbers">${pair("实际支出",money(totalCents))}${pair("分摊总数",money(sharedCents))}${pair("共同人均参考",sharedAverage)}</dl>
       ${TripBudget.strip(trip,summary,ctx)}
@@ -14278,6 +16122,7 @@ body, .paper-texture {
 
   function handle(action, button, trip, ctx) {
     if (!trip) return false;
+    if (globalThis.TripItineraryBadge?.handle(action, button, trip, ctx)) return true;
     if (action === "field-budget") {
       TripBudget.open(trip,ctx);
       return true;
@@ -14335,6 +16180,7 @@ body, .paper-texture {
   function beforeView(trip, view) {
     currentView = view;
     lastClock = clock(trip);
+    globalThis.TripItineraryBadge?.onViewChange?.(view);
     globalThis.TripWorkshopUI?.beforeView(trip,view);
   }
   function afterView(trip, view, ctx) {
@@ -14397,6 +16243,7 @@ body, .paper-texture {
         add.setAttribute("aria-label", add.textContent + " · " + item.querySelector("h3").textContent);
       }
     }
+    globalThis.TripItineraryBadge?.enhanceItinerary?.(panel, trip, ctx);
   }
 
   // Simple local drafts require a positive, unambiguous price and explicit review.
@@ -14427,14 +16274,10 @@ body, .paper-texture {
       return {message:`${p.date===ctx.today() ? "今天" : p.date} ${p.time}，${p.title}。`,highlights:[p.place && {label:"地点",value:p.place}, p.notes && {label:"备注",value:p.notes}].filter(Boolean)};
     }
     if (globalThis.TravelAI?.hasConnection && navigator.onLine !== false) return;
-    const match = query.match(/^(?:帮我记一笔|记一笔|记下|记|今天)?\s*([^\d\s，,。！？?]{1,14})\s*(\d+(?:\.\d{1,2})?)\s*(?:元|块)?$/);
-    if (match && !/明天|昨天|上周|前天|预算|转账|报销|退款|退回|预计|付给|借|还款|明早|收入|减免|[\-+]/.test(match[1])) {
-      const amountCents = TripLedger.parseAmount(match[2]);
-      const title = match[1];
-      const category = /打车|公交|动车|车票|地铁|出租车/.test(title) ? "交通"
-        : /饭|早餐|午餐|晚餐|咖啡|米线|奶茶|火锅/.test(title) ? "餐饮"
-        : /客栈|酒店|民宿/.test(title) ? "住宿" : /门票/.test(title) ? "门票" : "其他";
-      if (amountCents && (category !== "其他" || /^(记|帮我记)/.test(query))) return {
+    const draft = TripLedger.parseQuickEntry(query.replace(/^(?:帮我记一笔|记一笔|记下|记(?!念品)|今天)\s*/, ""));
+    if (draft && !/明天|昨天|上周|前天|预算|转账|报销|退款|退回|预计|付给|借|还款|明早|收入|减免|[\-+?？]|[年月日号]|每晚|每位/.test(draft.title)) {
+      const {amountCents, title, category} = draft;
+      if (category !== "其他" || /^(记|帮我记)/.test(query)) return {
         message:"已按今天生成草稿，请核对日期、垫付人和分摊人。", actions:[{kind:"expense",title,category,date:ctx.today(),amountCents,currency:"CNY",paymentState:"unknown"}]
       };
     }
@@ -14450,6 +16293,7 @@ body, .paper-texture {
     $("switch-button").textContent = "切换";
     $("ai-heading").textContent = "AI记";
     document.querySelector(".split-tools").insertAdjacentHTML("afterend",'<div id="field-impact" role="status" hidden><span></span><strong></strong></div>');
+    globalThis.TripItineraryBadge?.mount?.(ctx);
     globalThis.TripWorkshopUI?.mount(ctx);
     setInterval(() => {
       const trip = ctx.getTrip();
@@ -14554,6 +16398,7 @@ body, .paper-texture {
   let expenseFromAI = false;
   let expenseOnSaved;
   let expenseLinks = {};
+  let pickedCategory = false;
   let settlementTripId = null;
   let settlementMode = "combined";
   let exportingWorkbook = false;
@@ -14795,7 +16640,7 @@ body, .paper-texture {
 
     const filter = categories.filter((label) => question.includes(label));
     const expenses = trip.expenses.filter(({date, category}) => matchDate(date)
-      && (!filter.length || filter.includes(category)));
+      && (!filter.length || filter.includes(category) || filter.includes(globalThis.TravelCategories.parent(category))));
     let summary;
     try { summary = summarize({...trip, expenses}); }
     catch { return {message: "当前账本金额超出可汇总范围，可以到「记账」核对明细。"}; }
@@ -14837,7 +16682,7 @@ body, .paper-texture {
       <header class="day-heading"><h3>${readableDate(date)}</h3><span>${money(dayItems.reduce((sum, item) => sum + item.amountCents, 0))}</span></header>
       <ul class="expense-list">${dayItems.map((expense) => {
         const category = categories.includes(expense.category) ? expense.category : "其他";
-        const note = [category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
+        const note = [expense.scope === "common" && "公共开销", category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
           expense.participantIds.length > 1 ? `${expense.participantIds.length} 人分摊`
             : (expense.participantIds[0] === expense.payerId ? "个人花销" : "1 人承担")].filter(Boolean);
         const receiptCount = Array.isArray(expense.receiptImages) ? expense.receiptImages.length : 0;
@@ -15136,6 +16981,8 @@ body, .paper-texture {
     if (values.itineraryId) expenseLinks.itineraryId = values.itineraryId;
     if (values.restaurantId) expenseLinks.restaurantId = values.restaurantId;
     $("expense-form").reset();
+    pickedCategory = false;
+    $("expense-common").checked = values.scope === "common";
     receiptEditor.reset(values.receiptImages);
     globalThis.TripWorkshopUI?.prepareEditor(trip,expense,receiptEditor);
     $("expense-heading").textContent = expense ? "编辑支出" : fromAI ? "核对记账草稿" : "记一笔";
@@ -15145,7 +16992,7 @@ body, .paper-texture {
     $("expense-amount").value = values.amountCents ? (values.amountCents / 100).toFixed(2) : "";
     $("expense-title").value = values.title || "";
     $("expense-date").value = values.date || (fromAI ? "" : today());
-    $("expense-category").value = values.category || "其他";
+    $("expense-category").value = categories.includes(values.category) ? values.category : "其他";
     $("expense-place").value = values.place || "";
     const payer = expense?.payerId || (trip.members.length === 1 ? trip.members[0].id : "");
     const selected = new Set(expense?.participantIds || trip.members.map((member) => member.id));
@@ -15199,12 +17046,14 @@ body, .paper-texture {
   function applyQuick() {
     const result = parseQuickEntry($("quick-text").value);
     if (!result) {
-      setMessage($("quick-feedback"), "请写一个项目和一笔金额，例如「打车 120」。");
+      setMessage($("quick-feedback"), "请只写一个项目和实际总额，例如「打车 38.5」。未修改表单。");
       return;
     }
     $("expense-title").value = result.title.slice(0, 70);
     $("expense-amount").value = (result.amountCents / 100).toFixed(2);
-    setMessage($("quick-feedback"), "已填入项目和金额，请确认垫付人和分摊人。");
+    $("expense-category").value = result.category;
+    pickedCategory = false;
+    setMessage($("quick-feedback"), `已填入项目和金额，分类为「${result.category}」。可展开下方分类修改。`);
     expenseSheet.dataset.dirty = "1";
     updateSplitPreview();
     const payer = $("payer-pills").querySelector("input");
@@ -15266,7 +17115,9 @@ body, .paper-texture {
       return showExpenseProblem("地点最多 24 个字。", $("expense-place"));
     }
 
-    const expense = { id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
+    const scope = $("expense-common").checked ? "common"
+      : expenseLinks.itineraryId || expenseLinks.restaurantId ? "node" : "trip";
+    const expense = { scope, id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
     const hasDuplicate = (trip) => trip.expenses.some((entry) => entry.title === title && entry.date === date
       && entry.amountCents === amountCents);
     let confirmedDuplicate = false;
@@ -15317,6 +17168,7 @@ body, .paper-texture {
       }
     }, error));
     if (success) {
+      if (pickedCategory) globalThis.TravelCategories.remember(title, category);
       expenseSheet.close();
       expenseOnSaved?.();
       notify(expenseFormId ? "支出已更新" : "已记下一笔");
@@ -15446,18 +17298,16 @@ body, .paper-texture {
     try {
       const incoming = await globalThis.TravelBackup.read(file);
       if (!incoming.trips.length) return notify("这份备份没有旅行账本。");
-      if (!confirm(`从文件恢复 ${incoming.trips.length} 本旅行账本？本机已有的同一账本会跳过。`)) return;
-      let added = 0;
-      let skipped = 0;
-      const success = await save((current) => {
-        const existing = new Set(current.trips.map(({id}) => id));
-        const trips = incoming.trips.filter(({id}) => !existing.has(id));
-        added = trips.length;
-        skipped = incoming.trips.length - added;
-        current.trips.push(...trips);
-        if (!existing.has(current.activeId)) current.activeId = current.trips.find(({id}) => id === incoming.activeId)?.id ?? current.trips[0]?.id ?? null;
+      const exchange = globalThis.TripExchange;
+      const baseline = await storage.read();
+      const preview = exchange.plan(baseline, incoming);
+      if (!await exchange.review(preview, incoming.share)) return;
+      const success = await save(current => {
+        if (!exchange.equal(current, baseline)) throw new LedgerChangeError("账本刚有变化，请重新选择文件核对差异。");
+        current.trips = preview.next.trips;
+        current.activeId = preview.next.activeId;
       });
-      if (success) notify(skipped ? `已恢复 ${added} 本，跳过 ${skipped} 本已有账本。` : `已恢复 ${added} 本旅行账本。`);
+      if (success) notify(`已合并 ${preview.counts.added} 项，保留本机冲突项 ${preview.counts.conflicts} 项。`);
     } catch (error) {
       notify(error.message || "这份备份无法恢复。");
     }
@@ -15591,7 +17441,7 @@ body, .paper-texture {
           || parseAmount((amountCents / 100).toFixed(2)) !== amountCents) continue;
         if (trip.expenses.some((entry) => entry.date === date && entry.amountCents === amountCents)) continue;
         const category = categories.includes(action.category) ? action.category : "其他";
-        const record = {id: uid(), title, amountCents, payerId, participantIds: [payerId], date,
+        const record = {scope: "trip", id: uid(), title, amountCents, payerId, participantIds: [payerId], date,
           category, place: aiText(action.place).slice(0, 24)};
         const receipt = receipts.normalize(actionReceipts?.get(index));
         if (receipt) record.receiptImages = [receipt];
@@ -15693,6 +17543,7 @@ body, .paper-texture {
       case "edit-trip": if (trip) openTripForm(trip); return;
       case "settings-export": if (hasBill(trip)) void exportSettlement(trip, button); return;
       case "settings-copy": if (hasBill(trip)) void copySettlement(trip, true); return;
+      case "settings-share": if (hasBill(trip)) globalThis.TripExchange.openShare(trip); return;
       case "settings-backup": {
         try { globalThis.TravelBackup.download(state); notify("JSON 备份已生成。"); }
         catch (error) { notify(error.message || "暂时无法生成备份。"); }
@@ -15700,6 +17551,7 @@ body, .paper-texture {
       }
       case "settings-restore": return $("trip-restore-input").click();
       case "settings-updates": return $("app-updates").click();
+      case "new-common": if (trip) openExpenseForm(trip, null, {scope: "common"}); return;
       case "new-expense": if (trip) openExpenseForm(trip); return;
       case "receipt-batch": if (trip?.expenses.length) openReceiptBatch(trip); return;
       case "edit-expense": {
@@ -15744,6 +17596,16 @@ body, .paper-texture {
   });
   $("expense-form").addEventListener("submit", saveExpense);
   $("expense-category").innerHTML = categories.map((name) => `<option>${name}</option>`).join("");
+  $("expense-category").addEventListener("change", () => {
+    pickedCategory = true;
+    if (!$("quick-entry").hidden) setMessage($("quick-feedback"), "保存后，本机会记住同名项目的分类。");
+  });
+  $("expense-title").addEventListener("input", () => {
+    if (!pickedCategory && !$("quick-entry").hidden) {
+      $("expense-category").value = globalThis.TravelCategories.classify($("expense-title").value);
+      setMessage($("quick-feedback"));
+    }
+  });
   $("quick-fill").addEventListener("click", applyQuick);
   $("quick-text").addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.isComposing) {

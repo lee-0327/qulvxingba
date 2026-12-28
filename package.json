@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node src/build.cjs --github-pages",
     "demo": "node src/build.cjs --experience",
-    "test": "node tests/check-ledger.cjs && node tests/check-field-answers.cjs && node tests/check-build.cjs",
+    "test": "node tests/check-ledger.cjs && node tests/check-field-answers.cjs && node tests/check-exchange.cjs && node tests/check-itinerary-badge.cjs && node tests/check-build.cjs",
     "test:browser": "node tests/check-release-ai.cjs && node tests/check-release-ledger.cjs"
   },
   "devDependencies": {
