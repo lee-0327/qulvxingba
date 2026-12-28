@@ -4856,6 +4856,202 @@ body[data-view=restaurants] .field-cover-copy {margin-top:26px}
   .bill-links button:hover,.field-bill-heading .button:hover {color:#ffda9d}
 }
 
+/* ── v29 手账风记账页改版 ───────────────────────────────── */
+
+/* .field-bill 改为有纹理的深绿手账卡片 */
+.field-bill {
+  overflow: visible;
+  color: #FFFDF9;
+  background-color: var(--strong, #235342);
+  background-image: radial-gradient(circle, rgba(255,253,249,.06) 0.8px, transparent 0.8px);
+  background-size: 5px 5px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: var(--radius-panel, 18px);
+  box-shadow: var(--shadow-sticker, 2px 2px 0 #23211E);
+  padding: 14px 16px 10px;
+  position: relative;
+}
+/* 和纸胶带装饰伪元素 */
+.field-bill::before {
+  content: "";
+  position: absolute;
+  top: -9px; left: 50%;
+  transform: translateX(-50%);
+  width: 70px; height: 18px;
+  background-color: rgba(245,223,152,.6);
+  background-image: repeating-linear-gradient(-52deg,rgba(255,253,249,.4) 0 4px,transparent 4px 9px);
+  border-top: 1px solid rgba(35,33,30,.12);
+  border-bottom: 1px solid rgba(35,33,30,.12);
+  clip-path: polygon(3% 0%,97% 0%,100% 15%,96% 30%,100% 46%,96% 62%,100% 78%,97% 100%,3% 100%,0% 85%,4% 70%,0% 54%,4% 38%,0% 22%);
+  opacity: .9;
+}
+.field-bill-heading {
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.field-bill-heading h1 {
+  font-family: var(--font-hand, cursive);
+  font-size: 20px; font-weight: 400;
+  letter-spacing: .04em; overflow-wrap: anywhere;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.18);
+}
+.field-bill-heading .button {
+  flex: none; border: 1.5px solid rgba(255,253,249,.55);
+  border-radius: 12px; background: rgba(255,253,249,.12);
+  color: #FFFDF9; padding: 5px 11px;
+  font-size: 13px; font-weight: 600;
+  transition: background .15s;
+}
+.field-bill-heading .button:hover  { background: rgba(255,253,249,.22); }
+.field-bill-heading .button:active { background: rgba(255,253,249,.32); }
+.field-numbers {
+  display: flex; flex-wrap: wrap; gap: 6px 10px;
+  padding: 10px 0 12px;
+  border-bottom: 1px dashed rgba(255,253,249,.22);
+}
+.field-numbers > div {
+  flex: 1 0 28%; min-width: max-content;
+  background: rgba(255,253,249,.08);
+  border: 1px solid rgba(255,253,249,.16);
+  border-radius: 10px; padding: 6px 10px;
+}
+.field-numbers dt { color: rgba(255,253,249,.65); font-size: 11px; margin-bottom: 2px; }
+.field-numbers dd { font-weight: 660; font-size: clamp(15px,4.6vw,22px); overflow-wrap: anywhere; }
+.field-numbers > div:last-child dd { color: #F5DF98; }
+.bill-links { display: flex; gap: 8px; padding: 12px 0 6px; }
+.bill-link-card {
+  flex: 1; display: flex; align-items: center; justify-content: space-between;
+  gap: 4px; min-height: 44px; padding: 8px 11px;
+  border: 1.5px solid rgba(255,253,249,.4);
+  border-radius: 12px;
+  background: rgba(255,253,249,.1);
+  color: #FFFDF9; font-size: 13px; font-weight: 500;
+  transition: background .15s, transform .1s;
+}
+.bill-link-card:hover  { background: rgba(255,253,249,.2); transform: translateY(-1px); }
+.bill-link-card:active { background: rgba(255,253,249,.28); transform: translateY(0); }
+.bill-link-card svg { width: 13px; opacity: .75; flex: none; }
+.bill-links button:not(.bill-link-card) {
+  min-height: 44px; border: 0; background: transparent;
+  color: inherit; display: flex; gap: 4px; padding-inline: 2px;
+  align-items: center; justify-content: center;
+  font-size: 13px; flex: 1;
+}
+.field-members {
+  margin-top: 12px; padding: 0 14px 6px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 16px;
+  background: var(--surface, #FFFDF9);
+  box-shadow: var(--shadow-sticker-sm, 1px 1px 0 #23211E);
+}
+.field-members header { height: 42px; }
+.field-members header span { color: var(--muted); font-size: 12px; }
+.field-initial {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 13px;
+  background: var(--category-tint, #E5EFE8);
+  color: var(--category-ink, #235342);
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  box-shadow: var(--shadow-sticker-sm, 1px 1px 0 #23211E);
+}
+.field-net[data-net="1"]  { color: var(--accent, #2B6350); font-weight: 600; }
+.field-net[data-net="-1"] { color: var(--cinnabar, #B84A32); font-weight: 600; }
+@media (max-width: 359px) {
+  .field-bill { padding-inline: 10px; }
+  .bill-links { gap: 5px; }
+  .bill-link-card { padding: 6px 8px; font-size: 12px; }
+  .field-numbers > div { padding: 5px 8px; }
+}
+
+/* ==========================================================================
+   去旅行吧 · 手账风全局基础样式 (Handcraft Journal Theme)
+   ========================================================================== */
+
+:root {
+  --paper: #FAF7F0;
+  --surface: #FFFDF9;
+  --surface-warm: #F5EFE3;
+  --ink: #23211E;
+  --ink-stroke: #23211E;
+  --muted: #655F56;
+  --line: #DDD6C8;
+  --line-dashed: rgba(35, 33, 30, 0.22);
+  --shadow-sticker: 2px 2px 0 #23211E;
+  --shadow-sticker-sm: 1px 1px 0 #23211E;
+  --shadow-sticker-lg: 3px 3px 0 #23211E;
+  --border-ink: 1.5px solid var(--ink-stroke);
+  --border-ink-thin: 1px solid var(--ink-stroke);
+  --accent: #2B6350;
+  --strong: #235342;
+  --accent-soft: #E5EFE8;
+  --neutral-soft: #F1ECE1;
+  --soft-ink: #E5EFE8;
+  --cinnabar: #B84A32;
+  --washi-amber: #F5DF98;
+  --washi-mint: #9CD4BA;
+  --washi-sky: #AAD3E6;
+  --washi-peach: #F2C0A9;
+  --elevate: var(--shadow-sticker);
+  --shadow-panel: var(--shadow-sticker);
+  --radius-panel: 18px;
+  --radius-card: 16px;
+  --radius-small: 12px;
+  /* 系统楷体用于装饰性标题，正文保持系统字体 */
+  --font-hand: 'Kaiti SC', 'STKaiti', 'KaiTi', 'FangSong', cursive;
+  --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+html { background-color: var(--paper); }
+body, .paper-texture {
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, #E8E3D8 0.75px, transparent 0.75px);
+  background-size: 4px 4px;
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+.handcraft-card {
+  background: var(--surface);
+  border: var(--border-ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sticker);
+}
+.handcraft-heading { font-family: var(--font-hand); font-weight: 400; letter-spacing: .03em; }
+.washi-tape {
+  --washi-bg: rgba(156,212,186,.42);
+  --washi-stripe: rgba(255,253,249,.45);
+  --washi-rotate: -2.2deg;
+  display: inline-block;
+  width: 82px; height: 20px;
+  pointer-events: none; user-select: none;
+  background-color: var(--washi-bg);
+  background-image: repeating-linear-gradient(-52deg,var(--washi-stripe) 0 5px,transparent 5px 11px);
+  border-top: 1px solid rgba(35,33,30,.14);
+  border-bottom: 1px solid rgba(35,33,30,.14);
+  clip-path: polygon(3% 0%,97% 0%,100% 14%,96% 28%,100% 44%,96% 60%,100% 76%,97% 100%,3% 100%,0% 84%,4% 68%,0% 52%,4% 36%,0% 20%);
+  transform: rotate(var(--washi-rotate));
+  opacity: .92;
+}
+.washi-tape--amber { --washi-bg: rgba(245,223,152,.56); --washi-rotate: 1.8deg; }
+.washi-tape--sky   { --washi-bg: rgba(170,211,230,.52); --washi-rotate: -1.6deg; }
+.washi-tape--peach { --washi-bg: rgba(242,192,169,.54); --washi-rotate: 2.1deg; }
+.washi-tape--top {
+  position: absolute; top: -10px; left: 50%; z-index: 2;
+  transform: translateX(-50%) rotate(var(--washi-rotate));
+}
+.bill-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px;
+  padding: 24px 16px; text-align: center;
+  color: rgba(255,253,249,.8);
+}
+.bill-empty p { margin: 0; font-size: 14px; line-height: 1.6; }
+.bill-empty svg { display: block; width: 140px; max-width: 100%; height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .bill-links button, .field-bill-heading .button, .field-members button { transition: none; }
+}
+
 .person-sheet {
   --person-edge: clamp(16px, 5vw, 26px);
   --person-green: #204d40;
@@ -5609,6 +5805,10 @@ body[data-view=restaurants] .field-cover-copy {margin-top:26px}
   .field-cover-edit:hover::before {background: var(--surface)}
 }
 
+/* ── v29 production 手账风补丁 ───────────────────────────── */
+.field-members button:hover  { background: rgba(245,223,152,.18); }
+.field-members button:active { background: rgba(156,212,186,.22); }
+
 </style>
   <noscript><style>#startup-loading { display: none; }</style></noscript>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -5846,7 +6046,7 @@ body[data-view=restaurants] .field-cover-copy {margin-top:26px}
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":28,"date":"2026-12-14","notes":["行程页显示下一站。每个安排都能直接记账，还能把当天或全程存成图片分享。","记账页可设置全团预算、查看每人明细。核对账单能找出缺凭证和疑似重复的支出。","结算支持登记已转金额、撤销记录和保存待转清单。转账不计入旅行花费。","AI记可以在本机查个人花费、预算和分摊情况。原有账本、凭证和 AI 设置继续使用。"]}</script>
+  <script type="application/json" id="app-release">{"version":29,"date":"2026-12-28","notes":"手账风全新外观：点阵纸底、贴纸描边卡片、和纸胶带与系统楷体标题；记账页数字格化、入口卡片化并新增空账本猫咪引导插图。"}</script>
   <script>
 (() => {
   'use strict';
@@ -14046,16 +14246,26 @@ body[data-view=restaurants] .field-cover-copy {margin-top:26px}
         <div class="field-cover-copy"><h1>${ctx.escapeHtml(trip.name)}</h1><p>${ctx.escapeHtml(info)}</p></div>
       </div>${next}</section>`;
   }
+  const catEmpty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" fill="none" stroke="#23211E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="34" y="74" width="92" height="54" rx="8"/><path d="M62 74v-8a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v8"/><line x1="80" y1="78" x2="80" y2="128"/><line x1="34" y1="101" x2="126" y2="101"/><ellipse cx="80" cy="46" rx="20" ry="18"/><path d="M66 32l-7-12 12 9"/><path d="M94 32l7-12-12 9"/><ellipse cx="73" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><ellipse cx="87" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><path d="M78 50q2 2 4 0"/><line x1="58" y1="46" x2="68" y2="48"/><line x1="58" y1="50" x2="68" y2="51"/><line x1="92" y1="48" x2="102" y2="46"/><line x1="92" y1="51" x2="102" y2="50"/><path d="M99 64q18-8 16-22-1-8-7-6"/><ellipse cx="62" cy="76" rx="7" ry="4.5"/><ellipse cx="98" cy="76" rx="7" ry="4.5"/><path d="M46 92q-3-5 2-8"/><path d="M114 92q3-5-2-8"/></svg>';
+
   function ledger(trip, summary, ctx) {
     const {balances, totalCents, sharedCents, sharedShares} = summary;
     const {money, escapeHtml: h} = ctx;
-    const sharedAverage = sharedShares.size ? "¥" + (sharedCents / 100 / sharedShares.size).toLocaleString("zh-CN",{minimumFractionDigits:1, maximumFractionDigits:1}) : "—";
+    const empty = !trip.expenses?.length;
+    const sharedAverage = !empty && sharedShares.size
+      ? "¥" + (sharedCents / 100 / sharedShares.size).toLocaleString("zh-CN",{minimumFractionDigits:1, maximumFractionDigits:1})
+      : "—";
     const pair = (title,price) => `<div><dt>${title}</dt><dd>${price}</dd></div>`;
     return `<section class="field-bill">
       <div class="field-bill-heading"><h1>${h(trip.name)}</h1><button type="button" class="button" data-action="new-expense">＋ 记一笔</button></div>
+      ${empty ? `<div class="bill-empty">${catEmpty}<p>还没有记账，出发记第一笔吧 🧾</p></div>` : `
       <dl class="field-numbers">${pair("实际支出",money(totalCents))}${pair("分摊总数",money(sharedCents))}${pair("共同人均参考",sharedAverage)}</dl>
       ${TripBudget.strip(trip,summary,ctx)}
-      <div class="bill-links"><button data-action="settle">查看结算 ${arrow}</button><button data-view="audit">核对账单 ${arrow}</button><button data-view="spending">消费统计 ${arrow}</button></div>
+      <div class="bill-links">
+        <button class="bill-link-card" data-action="settle"><span>查看结算</span>${arrow}</button>
+        <button class="bill-link-card" data-view="audit"><span>核对账单</span>${arrow}</button>
+        <button class="bill-link-card" data-view="spending"><span>消费统计</span>${arrow}</button>
+      </div>`}
     </section>
     <section class="field-members" aria-labelledby="field-members-title">
       <header><h2 id="field-members-title">每人花了多少</h2><span>点名字看明细</span></header>

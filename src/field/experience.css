@@ -208,3 +208,112 @@ body[data-view=restaurants] .field-cover-copy {margin-top:26px}
   .field-members button:hover,.plan-cost-row:hover {background:var(--neutral-soft)}
   .bill-links button:hover,.field-bill-heading .button:hover {color:#ffda9d}
 }
+
+/* ── v29 手账风记账页改版 ───────────────────────────────── */
+
+/* .field-bill 改为有纹理的深绿手账卡片 */
+.field-bill {
+  overflow: visible;
+  color: #FFFDF9;
+  background-color: var(--strong, #235342);
+  background-image: radial-gradient(circle, rgba(255,253,249,.06) 0.8px, transparent 0.8px);
+  background-size: 5px 5px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: var(--radius-panel, 18px);
+  box-shadow: var(--shadow-sticker, 2px 2px 0 #23211E);
+  padding: 14px 16px 10px;
+  position: relative;
+}
+/* 和纸胶带装饰伪元素 */
+.field-bill::before {
+  content: "";
+  position: absolute;
+  top: -9px; left: 50%;
+  transform: translateX(-50%);
+  width: 70px; height: 18px;
+  background-color: rgba(245,223,152,.6);
+  background-image: repeating-linear-gradient(-52deg,rgba(255,253,249,.4) 0 4px,transparent 4px 9px);
+  border-top: 1px solid rgba(35,33,30,.12);
+  border-bottom: 1px solid rgba(35,33,30,.12);
+  clip-path: polygon(3% 0%,97% 0%,100% 15%,96% 30%,100% 46%,96% 62%,100% 78%,97% 100%,3% 100%,0% 85%,4% 70%,0% 54%,4% 38%,0% 22%);
+  opacity: .9;
+}
+.field-bill-heading {
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.field-bill-heading h1 {
+  font-family: var(--font-hand, cursive);
+  font-size: 20px; font-weight: 400;
+  letter-spacing: .04em; overflow-wrap: anywhere;
+  text-shadow: 1px 1px 0 rgba(0,0,0,.18);
+}
+.field-bill-heading .button {
+  flex: none; border: 1.5px solid rgba(255,253,249,.55);
+  border-radius: 12px; background: rgba(255,253,249,.12);
+  color: #FFFDF9; padding: 5px 11px;
+  font-size: 13px; font-weight: 600;
+  transition: background .15s;
+}
+.field-bill-heading .button:hover  { background: rgba(255,253,249,.22); }
+.field-bill-heading .button:active { background: rgba(255,253,249,.32); }
+.field-numbers {
+  display: flex; flex-wrap: wrap; gap: 6px 10px;
+  padding: 10px 0 12px;
+  border-bottom: 1px dashed rgba(255,253,249,.22);
+}
+.field-numbers > div {
+  flex: 1 0 28%; min-width: max-content;
+  background: rgba(255,253,249,.08);
+  border: 1px solid rgba(255,253,249,.16);
+  border-radius: 10px; padding: 6px 10px;
+}
+.field-numbers dt { color: rgba(255,253,249,.65); font-size: 11px; margin-bottom: 2px; }
+.field-numbers dd { font-weight: 660; font-size: clamp(15px,4.6vw,22px); overflow-wrap: anywhere; }
+.field-numbers > div:last-child dd { color: #F5DF98; }
+.bill-links { display: flex; gap: 8px; padding: 12px 0 6px; }
+.bill-link-card {
+  flex: 1; display: flex; align-items: center; justify-content: space-between;
+  gap: 4px; min-height: 44px; padding: 8px 11px;
+  border: 1.5px solid rgba(255,253,249,.4);
+  border-radius: 12px;
+  background: rgba(255,253,249,.1);
+  color: #FFFDF9; font-size: 13px; font-weight: 500;
+  transition: background .15s, transform .1s;
+}
+.bill-link-card:hover  { background: rgba(255,253,249,.2); transform: translateY(-1px); }
+.bill-link-card:active { background: rgba(255,253,249,.28); transform: translateY(0); }
+.bill-link-card svg { width: 13px; opacity: .75; flex: none; }
+.bill-links button:not(.bill-link-card) {
+  min-height: 44px; border: 0; background: transparent;
+  color: inherit; display: flex; gap: 4px; padding-inline: 2px;
+  align-items: center; justify-content: center;
+  font-size: 13px; flex: 1;
+}
+.field-members {
+  margin-top: 12px; padding: 0 14px 6px;
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  border-radius: 16px;
+  background: var(--surface, #FFFDF9);
+  box-shadow: var(--shadow-sticker-sm, 1px 1px 0 #23211E);
+}
+.field-members header { height: 42px; }
+.field-members header span { color: var(--muted); font-size: 12px; }
+.field-initial {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 700; font-size: 13px;
+  background: var(--category-tint, #E5EFE8);
+  color: var(--category-ink, #235342);
+  border: 1.5px solid var(--ink-stroke, #23211E);
+  box-shadow: var(--shadow-sticker-sm, 1px 1px 0 #23211E);
+}
+.field-net[data-net="1"]  { color: var(--accent, #2B6350); font-weight: 600; }
+.field-net[data-net="-1"] { color: var(--cinnabar, #B84A32); font-weight: 600; }
+@media (max-width: 359px) {
+  .field-bill { padding-inline: 10px; }
+  .bill-links { gap: 5px; }
+  .bill-link-card { padding: 6px 8px; font-size: 12px; }
+  .field-numbers > div { padding: 5px 8px; }
+}

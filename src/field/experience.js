@@ -65,16 +65,26 @@
         <div class="field-cover-copy"><h1>${ctx.escapeHtml(trip.name)}</h1><p>${ctx.escapeHtml(info)}</p></div>
       </div>${next}</section>`;
   }
+  const catEmpty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" fill="none" stroke="#23211E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="34" y="74" width="92" height="54" rx="8"/><path d="M62 74v-8a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v8"/><line x1="80" y1="78" x2="80" y2="128"/><line x1="34" y1="101" x2="126" y2="101"/><ellipse cx="80" cy="46" rx="20" ry="18"/><path d="M66 32l-7-12 12 9"/><path d="M94 32l7-12-12 9"/><ellipse cx="73" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><ellipse cx="87" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><path d="M78 50q2 2 4 0"/><line x1="58" y1="46" x2="68" y2="48"/><line x1="58" y1="50" x2="68" y2="51"/><line x1="92" y1="48" x2="102" y2="46"/><line x1="92" y1="51" x2="102" y2="50"/><path d="M99 64q18-8 16-22-1-8-7-6"/><ellipse cx="62" cy="76" rx="7" ry="4.5"/><ellipse cx="98" cy="76" rx="7" ry="4.5"/><path d="M46 92q-3-5 2-8"/><path d="M114 92q3-5-2-8"/></svg>';
+
   function ledger(trip, summary, ctx) {
     const {balances, totalCents, sharedCents, sharedShares} = summary;
     const {money, escapeHtml: h} = ctx;
-    const sharedAverage = sharedShares.size ? "¥" + (sharedCents / 100 / sharedShares.size).toLocaleString("zh-CN",{minimumFractionDigits:1, maximumFractionDigits:1}) : "—";
+    const empty = !trip.expenses?.length;
+    const sharedAverage = !empty && sharedShares.size
+      ? "¥" + (sharedCents / 100 / sharedShares.size).toLocaleString("zh-CN",{minimumFractionDigits:1, maximumFractionDigits:1})
+      : "—";
     const pair = (title,price) => `<div><dt>${title}</dt><dd>${price}</dd></div>`;
     return `<section class="field-bill">
       <div class="field-bill-heading"><h1>${h(trip.name)}</h1><button type="button" class="button" data-action="new-expense">＋ 记一笔</button></div>
+      ${empty ? `<div class="bill-empty">${catEmpty}<p>还没有记账，出发记第一笔吧 🧾</p></div>` : `
       <dl class="field-numbers">${pair("实际支出",money(totalCents))}${pair("分摊总数",money(sharedCents))}${pair("共同人均参考",sharedAverage)}</dl>
       ${TripBudget.strip(trip,summary,ctx)}
-      <div class="bill-links"><button data-action="settle">查看结算 ${arrow}</button><button data-view="audit">核对账单 ${arrow}</button><button data-view="spending">消费统计 ${arrow}</button></div>
+      <div class="bill-links">
+        <button class="bill-link-card" data-action="settle"><span>查看结算</span>${arrow}</button>
+        <button class="bill-link-card" data-view="audit"><span>核对账单</span>${arrow}</button>
+        <button class="bill-link-card" data-view="spending"><span>消费统计</span>${arrow}</button>
+      </div>`}
     </section>
     <section class="field-members" aria-labelledby="field-members-title">
       <header><h2 id="field-members-title">每人花了多少</h2><span>点名字看明细</span></header>

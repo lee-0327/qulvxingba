@@ -34,7 +34,7 @@ const scripts = ["ledger.js", "ledger-storage.js", "categories.js", "xlsx.js", "
   }).join("\n;\n");
 const runtime = artwork.reduce((source, asset) => source.replace(asset.placeholder,
   () => hosted ? asset.path : `data:image/webp;base64,${asset.contents.toString("base64")}`), scripts);
-const fieldStyles = ["experience", "person", "budget", "duplicates", "review", "payments"];
+const fieldStyles = ["experience", "handcraft", "person", "budget", "duplicates", "review", "payments"];
 if (!experience) fieldStyles.push("production");
 const localStyles = [styles, ...fieldStyles.map(mod=>file(`field/${mod}.css`))].join("\n");
 const localRuntime = experience ? `(() => {

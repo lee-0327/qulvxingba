@@ -131,3 +131,7 @@
   .plan-date-choice:not([aria-pressed="true"]):hover {background: var(--neutral-soft)}
   .field-cover-edit:hover::before {background: var(--surface)}
 }
+
+/* ── v29 production 手账风补丁 ───────────────────────────── */
+.field-members button:hover  { background: rgba(245,223,152,.18); }
+.field-members button:active { background: rgba(156,212,186,.22); }
