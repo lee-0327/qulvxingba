@@ -86,15 +86,13 @@
           <label class="field">金额（元）<input id="expense-amount" name="amount" type="text" inputmode="decimal" maxlength="24" placeholder="0.00" required></label>
           <label class="field">项目<input id="expense-title" name="title" maxlength="70" placeholder="例如 晚饭、客栈" required></label>
         </div>
-        <label class="common-choice"><input type="checkbox" id="expense-common">
-          <span>放入公共开销袋<small>全程汇总，仍按下方所选的人分摊</small></span>
-        </label>
         <fieldset class="field-set">
           <legend>谁垫付</legend>
           <div class="pills" id="payer-pills"></div>
         </fieldset>
         <fieldset class="field-set">
-          <legend>谁分摊</legend>
+          <legend>谁分摊（可多选）</legend>
+          <p class="hint">默认全员平摊。只有垫付人消费时，选「仅垫付人」。</p>
           <div class="pills" id="split-pills"></div>
           <div class="split-tools">
             <button type="button" class="button quiet compact" data-split="all">全员</button>

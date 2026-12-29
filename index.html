@@ -5753,34 +5753,6 @@ body, .paper-texture {
   }
 }
 
-.common-pocket {
-  display: flex;
-  gap: 4px 10px;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  margin-block: 12px;
-  background: var(--accent-soft);
-  color: var(--strong);
-  border: 1px dashed var(--accent);
-  border-radius: var(--radius-small);
-  padding: 5px 10px;
-  font-size: 14px;
-}
-.common-pocket details {flex: 1 1 170px; min-width: 0}
-.common-pocket details[open] {flex-basis: 100%}
-.common-pocket summary {cursor: pointer; padding-block: 11px; overflow-wrap: anywhere}
-.common-pocket summary small {display: block; color: var(--muted); margin-top: 4px}
-.common-pocket strong {display: inline-block; margin-left: 4px; font-variant-numeric: tabular-nums}
-.common-pocket p {margin: 0 0 8px; color: var(--muted); font-size: 13px}
-.common-pocket > button {margin-left: auto; min-height: 44px}
-.common-pocket details button {
-  width: 100%; display: flex; gap: 10px; justify-content: space-between;
-  text-align: left; padding: 10px 0; min-height: 44px; color: var(--ink);
-  background: transparent; border: 0; border-top: 1px solid var(--line); overflow-wrap: anywhere;
-}
-.common-choice {display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px}
-.common-choice input {width: 20px; height: 20px; accent-color: var(--accent)}
-.common-choice small {display: block; color: var(--muted); font-size: 13px}
 #merge-details {overflow-wrap: anywhere; white-space: pre-line; font-size: 14px; line-height: 1.7}
 #merge-details summary {cursor: pointer; padding-block: 10px; font-weight: 650}
 #merge-details details {border-top: 1px solid var(--line)}
@@ -6636,15 +6608,13 @@ body, .paper-texture {
           <label class="field">金额（元）<input id="expense-amount" name="amount" type="text" inputmode="decimal" maxlength="24" placeholder="0.00" required></label>
           <label class="field">项目<input id="expense-title" name="title" maxlength="70" placeholder="例如 晚饭、客栈" required></label>
         </div>
-        <label class="common-choice"><input type="checkbox" id="expense-common">
-          <span>放入公共开销袋<small>全程汇总，仍按下方所选的人分摊</small></span>
-        </label>
         <fieldset class="field-set">
           <legend>谁垫付</legend>
           <div class="pills" id="payer-pills"></div>
         </fieldset>
         <fieldset class="field-set">
-          <legend>谁分摊</legend>
+          <legend>谁分摊（可多选）</legend>
+          <p class="hint">默认全员平摊。只有垫付人消费时，选「仅垫付人」。</p>
           <div class="pills" id="split-pills"></div>
           <div class="split-tools">
             <button type="button" class="button quiet compact" data-split="all">全员</button>
@@ -6819,7 +6789,7 @@ body, .paper-texture {
 
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
   <noscript>请在支持 JavaScript 的浏览器中打开旅行账本。</noscript>
-  <script type="application/json" id="app-release">{"version":30,"date":"2026-12-28","notes":["一句话填写可在本机识别金额和分类，保存后记住手动改选的分类。","行程和记账页新增公共开销袋，跨天汇总，按每笔指定的同行人分摊。","行程卡片新增锯齿小票角标展开（默认展示前 3 笔）、餐厅排期贴纸与和纸便利贴速记。","支持轻量分享和完整归档。导入 JSON 可先预览差异，合并新增记录。"]}</script>
+  <script type="application/json" id="app-release">{"version":31,"date":"2026-12-29","notes":["个人支出和多人 AA 都从「＋ 记一笔」填写，勾选实际分摊的人即可。","原有公共开销仍在记账明细中，金额和分摊人不变。"]}</script>
   <script>
 (() => {
   'use strict';
@@ -16069,27 +16039,9 @@ body, .paper-texture {
       <div class="field-picture">${image}
         <button class="field-cover-edit" type="button" data-action="edit-trip" aria-label="旅行设置">${edit}<span>旅行设置</span></button>
         <div class="field-cover-copy"><h1>${ctx.escapeHtml(trip.name)}</h1><p>${ctx.escapeHtml(info)}</p></div>
-      </div>${next}</section>${view === "itinerary" ? pocket(trip,ctx,true) : ""}`;
+      </div>${next}</section>`;
   }
   const catEmpty = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140" fill="none" stroke="#23211E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="34" y="74" width="92" height="54" rx="8"/><path d="M62 74v-8a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v8"/><line x1="80" y1="78" x2="80" y2="128"/><line x1="34" y1="101" x2="126" y2="101"/><ellipse cx="80" cy="46" rx="20" ry="18"/><path d="M66 32l-7-12 12 9"/><path d="M94 32l7-12-12 9"/><ellipse cx="73" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><ellipse cx="87" cy="44" rx="2.4" ry="3.2" fill="#23211E" stroke="none"/><path d="M78 50q2 2 4 0"/><line x1="58" y1="46" x2="68" y2="48"/><line x1="58" y1="50" x2="68" y2="51"/><line x1="92" y1="48" x2="102" y2="46"/><line x1="92" y1="51" x2="102" y2="50"/><path d="M99 64q18-8 16-22-1-8-7-6"/><ellipse cx="62" cy="76" rx="7" ry="4.5"/><ellipse cx="98" cy="76" rx="7" ry="4.5"/><path d="M46 92q-3-5 2-8"/><path d="M114 92q3-5-2-8"/></svg>';
-
-  function pocket(trip, {money, escapeHtml: h}, showUnlinked = false) {
-    const plans = new Set((trip.itinerary || []).map(plan => plan.id));
-    const common = trip.expenses.filter(row => row.scope === "common");
-    const other = showUnlinked ? trip.expenses.filter(row => row.scope !== "common" && !plans.has(row.itineraryId)) : [];
-    const total = rows => money(rows.reduce((sum, row) => sum + row.amountCents, 0));
-    const list = rows => rows.map(row => `<button type="button" data-action="edit-expense" data-id="${h(row.id)}">
-      <span>${h(row.date)} · ${h(row.title)}</span><b>${money(row.amountCents)}</b></button>`).join("");
-    return `<div class="common-pocket">
-      <details>
-        <summary>公共开销袋 · ${common.length} 笔 <strong>${total(common)}</strong>${other.length ? `<small>另有 ${other.length} 笔未关联行程</small>` : ""}</summary>
-        <p>公共开销已计入总额，按每笔所选成员分摊。</p>
-        ${list(common)}
-        ${other.length ? `<p>未关联行程 · ${total(other)}</p>${list(other)}` : ""}
-      </details>
-      <button type="button" class="button quiet compact" data-action="new-common">＋ 公共开销</button>
-    </div>`;
-  }
 
   function ledger(trip, summary, ctx) {
     const {balances, totalCents, sharedCents, sharedShares} = summary;
@@ -16101,7 +16053,6 @@ body, .paper-texture {
     const pair = (title,price) => `<div><dt>${title}</dt><dd>${price}</dd></div>`;
     return `<section class="field-bill">
       <div class="field-bill-heading"><h1>${h(trip.name)}</h1><button type="button" class="button" data-action="new-expense">＋ 记一笔</button></div>
-      ${pocket(trip,ctx)}
       ${empty ? `<div class="bill-empty">${catEmpty}<p>还没有记账，出发记第一笔吧 🧾</p></div>` : `
       <dl class="field-numbers">${pair("实际支出",money(totalCents))}${pair("分摊总数",money(sharedCents))}${pair("共同人均参考",sharedAverage)}</dl>
       ${TripBudget.strip(trip,summary,ctx)}
@@ -16682,7 +16633,7 @@ body, .paper-texture {
       <header class="day-heading"><h3>${readableDate(date)}</h3><span>${money(dayItems.reduce((sum, item) => sum + item.amountCents, 0))}</span></header>
       <ul class="expense-list">${dayItems.map((expense) => {
         const category = categories.includes(expense.category) ? expense.category : "其他";
-        const note = [expense.scope === "common" && "公共开销", category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
+        const note = [category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
           expense.participantIds.length > 1 ? `${expense.participantIds.length} 人分摊`
             : (expense.participantIds[0] === expense.payerId ? "个人花销" : "1 人承担")].filter(Boolean);
         const receiptCount = Array.isArray(expense.receiptImages) ? expense.receiptImages.length : 0;
@@ -16982,7 +16933,6 @@ body, .paper-texture {
     if (values.restaurantId) expenseLinks.restaurantId = values.restaurantId;
     $("expense-form").reset();
     pickedCategory = false;
-    $("expense-common").checked = values.scope === "common";
     receiptEditor.reset(values.receiptImages);
     globalThis.TripWorkshopUI?.prepareEditor(trip,expense,receiptEditor);
     $("expense-heading").textContent = expense ? "编辑支出" : fromAI ? "核对记账草稿" : "记一笔";
@@ -17115,8 +17065,7 @@ body, .paper-texture {
       return showExpenseProblem("地点最多 24 个字。", $("expense-place"));
     }
 
-    const scope = $("expense-common").checked ? "common"
-      : expenseLinks.itineraryId || expenseLinks.restaurantId ? "node" : "trip";
+    const scope = expenseLinks.itineraryId || expenseLinks.restaurantId ? "node" : "trip";
     const expense = { scope, id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
     const hasDuplicate = (trip) => trip.expenses.some((entry) => entry.title === title && entry.date === date
       && entry.amountCents === amountCents);
@@ -17154,6 +17103,7 @@ body, .paper-texture {
       if (expenseFormId) {
         const index = trip.expenses.findIndex((item) => item.id === expenseFormId);
         if (index < 0) throw new LedgerChangeError("这笔支出已删除，请重新记一笔。");
+        if (trip.expenses[index].scope === "common") expense.scope = "common";
         const currentImages = receipts.normalizeList(trip.expenses[index].receiptImages) || [];
         if (receiptChange.changed && (currentImages.length !== receiptChange.original.length
           || currentImages.some((image, i) => image !== receiptChange.original[i]))) {
@@ -17551,7 +17501,6 @@ body, .paper-texture {
       }
       case "settings-restore": return $("trip-restore-input").click();
       case "settings-updates": return $("app-updates").click();
-      case "new-common": if (trip) openExpenseForm(trip, null, {scope: "common"}); return;
       case "new-expense": if (trip) openExpenseForm(trip); return;
       case "receipt-batch": if (trip?.expenses.length) openReceiptBatch(trip); return;
       case "edit-expense": {

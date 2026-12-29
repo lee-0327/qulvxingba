@@ -36,6 +36,8 @@ try {
     assert.ok(read(temp, name).equals(read(repo, name)), name + " is stale. Run npm run build.");
   }
   const page = read(temp, "index.html").toString("utf8");
+  const retiredEntry = /new-common|common-pocket|expense-common|common-choice|公共开销袋/;
+  assert.doesNotMatch(page, retiredEntry);
   const info = JSON.parse(read(temp, "release.json"));
   assert.deepEqual(JSON.parse(page.match(/id="app-release">(.+?)<\/script>/)[1]), info);
   assert.deepEqual(JSON.parse(read(repo, "src/release.json")), info);
@@ -43,6 +45,7 @@ try {
   assert.ok(!/dali-sandbox|TripDemoScene|__TRIP_COVER_DATA__|__AI_EMPTY_ART__/.test(page));
   build("--experience");
   const demo = read(temp, "outputs/去旅行吧-体验版.html").toString("utf8");
+  assert.doesNotMatch(demo, retiredEntry);
   // Both adapters expose the same interface. Only the real one signals other tabs.
   assert.ok(demo.includes("dali-sandbox") && demo.includes("state = validate(example())"));
   assert.ok(!/register-offline\.js|qingji-trip-ledger-change-v1/.test(demo));

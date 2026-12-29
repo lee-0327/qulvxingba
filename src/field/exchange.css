@@ -1,0 +1,10 @@
+#merge-details {overflow-wrap: anywhere; white-space: pre-line; font-size: 14px; line-height: 1.7}
+#merge-details summary {cursor: pointer; padding-block: 10px; font-weight: 650}
+#merge-details details {border-top: 1px solid var(--line)}
+#merge-sheet .sheet-body {overflow: auto; max-height: 58dvh}
+#share-files {display: grid; gap: 8px}
+#share-images label {display: flex; align-items: center; gap: 10px; padding-block: 8px; overflow-wrap: anywhere}
+#share-images img {width: 64px; height: 76px; object-fit: contain}
+#share-images input {width: 20px; height: 20px; flex: none; accent-color: var(--accent)}
+#share-pictures summary {cursor: pointer; color: var(--strong); padding-block: 10px}
+#share-status {font-size: 14px; overflow-wrap: anywhere}

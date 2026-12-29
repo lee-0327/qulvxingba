@@ -364,7 +364,7 @@
       <header class="day-heading"><h3>${readableDate(date)}</h3><span>${money(dayItems.reduce((sum, item) => sum + item.amountCents, 0))}</span></header>
       <ul class="expense-list">${dayItems.map((expense) => {
         const category = categories.includes(expense.category) ? expense.category : "其他";
-        const note = [expense.scope === "common" && "公共开销", category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
+        const note = [category, expense.place, `${names[expense.payerId] || "成员"}垫付`,
           expense.participantIds.length > 1 ? `${expense.participantIds.length} 人分摊`
             : (expense.participantIds[0] === expense.payerId ? "个人花销" : "1 人承担")].filter(Boolean);
         const receiptCount = Array.isArray(expense.receiptImages) ? expense.receiptImages.length : 0;
@@ -664,7 +664,6 @@
     if (values.restaurantId) expenseLinks.restaurantId = values.restaurantId;
     $("expense-form").reset();
     pickedCategory = false;
-    $("expense-common").checked = values.scope === "common";
     receiptEditor.reset(values.receiptImages);
     globalThis.TripWorkshopUI?.prepareEditor(trip,expense,receiptEditor);
     $("expense-heading").textContent = expense ? "编辑支出" : fromAI ? "核对记账草稿" : "记一笔";
@@ -797,8 +796,7 @@
       return showExpenseProblem("地点最多 24 个字。", $("expense-place"));
     }
 
-    const scope = $("expense-common").checked ? "common"
-      : expenseLinks.itineraryId || expenseLinks.restaurantId ? "node" : "trip";
+    const scope = expenseLinks.itineraryId || expenseLinks.restaurantId ? "node" : "trip";
     const expense = { scope, id: expenseFormId || uid(), title, amountCents, payerId, participantIds, date, category, place, ...expenseLinks };
     const hasDuplicate = (trip) => trip.expenses.some((entry) => entry.title === title && entry.date === date
       && entry.amountCents === amountCents);
@@ -836,6 +834,7 @@
       if (expenseFormId) {
         const index = trip.expenses.findIndex((item) => item.id === expenseFormId);
         if (index < 0) throw new LedgerChangeError("这笔支出已删除，请重新记一笔。");
+        if (trip.expenses[index].scope === "common") expense.scope = "common";
         const currentImages = receipts.normalizeList(trip.expenses[index].receiptImages) || [];
         if (receiptChange.changed && (currentImages.length !== receiptChange.original.length
           || currentImages.some((image, i) => image !== receiptChange.original[i]))) {
@@ -1233,7 +1232,6 @@
       }
       case "settings-restore": return $("trip-restore-input").click();
       case "settings-updates": return $("app-updates").click();
-      case "new-common": if (trip) openExpenseForm(trip, null, {scope: "common"}); return;
       case "new-expense": if (trip) openExpenseForm(trip); return;
       case "receipt-batch": if (trip?.expenses.length) openReceiptBatch(trip); return;
       case "edit-expense": {

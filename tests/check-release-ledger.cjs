@@ -321,8 +321,10 @@ async function exercise(engine, executablePath, width, {routes,release}) {
       assert.equal(await $(".expense-row").count(),count);
     }
     assert.deepEqual(await read(page),before);
-    await tap('[data-action="new-common"]');
-    assert.equal(await $("#expense-common").isChecked(),true);
+    const retiredEntry = '[data-action="new-common"],.common-pocket,#expense-common';
+    assert.equal(await $(retiredEntry).count(),0);
+    await tap('.field-bill [data-action="new-expense"]');
+    assert.equal(await $("#split-pills input:checked").count(),3);
     await $("#quick-text").fill("打车 38.50");
     await tap("#quick-fill");
     assert.equal(await $("#expense-amount").inputValue(),"38.50");
@@ -334,20 +336,25 @@ async function exercise(engine, executablePath, width, {routes,release}) {
     await $("#expense-category").selectOption("租车");
     await tap('#payer-pills label:has(input[value="x"])');
     await tap('[data-split="payer"]');
-    await fits("common editor");
+    assert.equal(await text("#split-preview"),"本笔计为个人花销");
+    await tap('[data-split="all"]');
+    assert.equal(await text("#split-preview"),"3人，每人¥12.83–¥12.84");
+    await tap('#split-pills label:has(input[value="z"])');
+    assert.equal(await text("#split-preview"),"2人，每人¥19.25");
+    await fits("unified expense editor");
     await tap('#expense-form [type="submit"]');
     await closed("#expense-sheet");
-    assert.match(await text(".common-pocket summary"),/1笔¥38.50/);
     const updated = await read(page);
     const added = updated.trips[1].expenses.at(-1);
-    assert.equal(added.scope,"common");
-    assert.deepEqual(added.participantIds,["x"]);
+    assert.equal(added.scope,"trip");
+    assert.equal(added.payerId,"x");
+    assert.deepEqual(added.participantIds,["x","y"]);
+    assert.match(await text('.expense-row[data-id="'+added.id+'"]'),/2人分摊/);
     assert.equal(added.category,"租车");
     assert.equal(await page.evaluate(()=>TravelCategories.classify("打车")),"租车");
     await nav("itinerary");
-    await tap(".common-pocket summary");
-    assert.match(await text(".common-pocket details"),/打车/);
-    await fits("pocket");
+    assert.equal(await $(retiredEntry).count(),0);
+    await fits("itinerary");
     await nav("settings");
     await tap('[data-action="settings-share"]');
     await tap("#share-create");
@@ -380,7 +387,7 @@ async function exercise(engine, executablePath, width, {routes,release}) {
     await tap("#share-sheet [data-close]");
     const delta = {...json,data:structuredClone(updated)};
     delta.data.trips[1].expenses[0].amountCents = 90001;
-    delta.data.trips[1].expenses.push({...added,id:"delta",title:"<b>仅文本</b>",amountCents:100});
+    delta.data.trips[1].expenses.push({...added,id:"delta",title:"<b>仅文本</b>",amountCents:100,scope:"common",itineraryId:"train"});
     const load = async () => {
       await $("#trip-restore-input").setInputFiles({name:"delta.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(delta))});
       await $("#merge-sheet[open]").waitFor();
@@ -408,13 +415,16 @@ async function exercise(engine, executablePath, width, {routes,release}) {
     assert.equal(await $('.expense-row[data-id="delta"] b').count(),0);
     assert.equal(await $('.expense-row[data-id="delta"] strong').innerText(),"<b>仅文本</b>");
     await tap('.expense-row[data-id="delta"]');
-    await tap("#expense-common");
+    await $("#expense-title").fill("旧账改名");
     await tap('#expense-form [type="submit"]');
     await closed("#expense-sheet");
-    assert.equal((await read(page)).trips[1].expenses.at(-1).scope,"trip");
-    assert.match(await text(".common-pocket summary"),/1笔¥38.50/);
+    const edited = (await read(page)).trips[1].expenses.at(-1);
+    assert.equal(edited.title,"旧账改名");
+    assert.equal(edited.scope,"common");
+    assert.equal(edited.itineraryId,"train");
+    assert.deepEqual(edited.participantIds,["x","y"]);
     assert.deepEqual(errors,[]);
-    console.log("PASS",engine.name(),"quick fill, common expenses, anonymous share, thumbnails, preview, cancellation and incremental merge");
+    console.log("PASS",engine.name(),"unified entry, split preview, legacy expenses, quick fill, anonymous share, thumbnails, preview, cancellation and incremental merge");
     console.log("PASS",engine.name(),width,"v"+release.version,"old storage + receipts, budget, audit and duplicate guard, partial transfer, reload + undo, AI, JPEG-backed XLSX and JSON.");
   } catch (error) {
     console.error(engine.name(),width,errors,await $("body").innerText().then(s=>s.slice(-900)).catch(()=>""));
